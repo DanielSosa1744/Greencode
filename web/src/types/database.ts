@@ -33,6 +33,7 @@ export interface MasterSpecies {
   pets: string;
   description: string;
   default_image_url: string | null;
+  gallery_urls?: string[] | null;
 }
 
 export interface Plant {
@@ -51,6 +52,7 @@ export interface Plant {
   pets: string;
   description: string;
   image_url: string | null;
+  gallery_urls?: string[] | null;
   qr_active: boolean;
   created_at: string;
   updated_at: string;

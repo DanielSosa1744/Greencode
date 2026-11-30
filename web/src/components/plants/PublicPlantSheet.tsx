@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Nursery, Plant } from '@/types/database';
 
 interface PublicPlantSheetProps {
@@ -9,6 +10,12 @@ interface PublicPlantSheetProps {
 }
 
 export function PublicPlantSheet({ plant, nursery }: PublicPlantSheetProps) {
+  const photos = [plant.image_url, ...(plant.gallery_urls || [])].filter(
+    (u): u is string => Boolean(u && u.trim())
+  ).slice(0, 3);
+
+  const [activeIdx, setActiveIdx] = useState(0);
+
   useEffect(() => {
     // Registro no bloqueante del escaneo
     fetch('/api/events', {
@@ -51,27 +58,31 @@ export function PublicPlantSheet({ plant, nursery }: PublicPlantSheetProps) {
     ? `https://wa.me/${phone}?text=${message}`
     : `https://wa.me/?text=${message}`;
 
+  const currentPhoto = photos[activeIdx] || photos[0] || null;
+
   return (
     <article className="mx-auto max-w-xl overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-lg">
       <div className="relative h-72 w-full bg-[#E8F5E9] sm:h-80">
-        {plant.image_url ? (
+        {currentPhoto ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={plant.image_url}
-            alt={plant.name}
-            className="h-full w-full object-cover"
+            src={currentPhoto}
+            alt={`${plant.name} - vista ${activeIdx + 1}`}
+            className="h-full w-full object-cover transition-opacity duration-300"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-sm font-medium text-[#2E7D32]">
             {plant.name}
           </div>
         )}
+
         <span
           className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold shadow-sm backdrop-blur"
           style={{ color: nursery.brand_color || '#2E7D32' }}
         >
           {plant.category}
         </span>
+
         {nursery.logo_url && (
           <div className="absolute right-4 top-4 flex items-center gap-2 rounded-full bg-white/95 px-2.5 py-1 shadow-sm backdrop-blur">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -85,7 +96,68 @@ export function PublicPlantSheet({ plant, nursery }: PublicPlantSheetProps) {
             </span>
           </div>
         )}
+
+        {photos.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={() =>
+                setActiveIdx((prev) => (prev - 1 + photos.length) % photos.length)
+              }
+              aria-label="Foto anterior"
+              className="absolute left-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-neutral-800 shadow-sm backdrop-blur transition hover:bg-white"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveIdx((prev) => (prev + 1) % photos.length)}
+              aria-label="Siguiente foto"
+              className="absolute right-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-neutral-800 shadow-sm backdrop-blur transition hover:bg-white"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+
+            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1 backdrop-blur-sm">
+              {photos.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setActiveIdx(idx)}
+                  aria-label={`Ver foto ${idx + 1}`}
+                  className={`h-1.5 rounded-full transition-all ${
+                    idx === activeIdx ? 'w-4 bg-white' : 'w-1.5 bg-white/60'
+                  }`}
+                />
+              ))}
+            </div>
+          </>
+        )}
       </div>
+
+      {photos.length > 1 && (
+        <div className="flex gap-2 border-b border-neutral-100 bg-neutral-50/70 px-6 py-2.5">
+          {photos.map((url, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => setActiveIdx(idx)}
+              className={`relative h-14 w-16 overflow-hidden rounded-xl border-2 transition ${
+                idx === activeIdx
+                  ? 'border-[#2E7D32] shadow-sm'
+                  : 'border-transparent opacity-70 hover:opacity-100'
+              }`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={url}
+                alt={`${plant.name} miniatura ${idx + 1}`}
+                className="h-full w-full object-cover"
+              />
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="p-6 sm:p-8">
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">

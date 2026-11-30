@@ -40,6 +40,7 @@ create table if not exists public.master_species (
   pets text not null,
   description text not null,
   default_image_url text,
+  gallery_urls text[] not null default '{}',
   created_at timestamptz not null default now()
 );
 
@@ -62,6 +63,7 @@ create table if not exists public.plants (
   pets text not null default 'Consultar',
   description text not null,
   image_url text,
+  gallery_urls text[] not null default '{}',
   qr_active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),

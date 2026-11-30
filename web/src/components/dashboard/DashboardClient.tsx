@@ -46,6 +46,8 @@ const EMPTY_FORM = {
   substrate: 'Universal bien drenado',
   pets: 'Consultar',
   image_url: '',
+  image_url_2: '',
+  image_url_3: '',
   description: '',
   qr_active: true,
 };
@@ -133,33 +135,37 @@ export function DashboardClient({
       substrate: p.substrate,
       pets: p.pets,
       image_url: p.image_url || '',
+      image_url_2: p.gallery_urls?.[0] || '',
+      image_url_3: p.gallery_urls?.[1] || '',
       description: p.description,
       qr_active: p.qr_active,
     });
     setShowPlantModal(true);
   };
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    field: 'image_url' | 'image_url_2' | 'image_url_3' = 'image_url'
+  ) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadingImg(true);
     try {
       const supabase = createClient();
       const ext = file.name.split('.').pop() || 'jpg';
-      const path = `${nursery.id}/${Date.now()}.${ext}`;
+      const path = `${nursery.id}/${Date.now()}-${field}.${ext}`;
       const { error: uploadErr } = await supabase.storage
         .from('plant-images')
         .upload(path, file, { upsert: true });
 
       if (!uploadErr) {
         const { data } = supabase.storage.from('plant-images').getPublicUrl(path);
-        setForm((prev) => ({ ...prev, image_url: data.publicUrl }));
+        setForm((prev) => ({ ...prev, [field]: data.publicUrl }));
       } else {
-        // Fallback local comprimido si el bucket no existe
         const reader = new FileReader();
         reader.onload = () => {
           if (typeof reader.result === 'string') {
-            setForm((prev) => ({ ...prev, image_url: reader.result as string }));
+            setForm((prev) => ({ ...prev, [field]: reader.result as string }));
           }
         };
         reader.readAsDataURL(file);
@@ -175,6 +181,8 @@ export function DashboardClient({
     try {
       const supabase = createClient();
 
+      const gallery_urls = [form.image_url_2.trim(), form.image_url_3.trim()].filter(Boolean);
+
       if (editingPlantId) {
         const { data, error } = await supabase
           .from('plants')
@@ -189,6 +197,7 @@ export function DashboardClient({
             substrate: form.substrate.trim(),
             pets: form.pets.trim(),
             image_url: form.image_url.trim() || null,
+            gallery_urls,
             description: form.description.trim(),
             qr_active: form.qr_active,
             updated_at: new Date().toISOString(),
@@ -223,6 +232,7 @@ export function DashboardClient({
             substrate: form.substrate.trim(),
             pets: form.pets.trim(),
             image_url: form.image_url.trim() || null,
+            gallery_urls,
             description: form.description.trim(),
             qr_active: form.qr_active,
           })
@@ -984,31 +994,39 @@ export function DashboardClient({
                 </div>
               </div>
 
-              <div>
-                <label className="mb-1 block text-xs font-semibold">
-                  Foto de la planta (subir archivo o pegar URL)
+              <div className="space-y-2">
+                <label className="block text-xs font-semibold">
+                  Fotos de la planta (hasta 3 vistas: portada, detalle, ambiente)
                 </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={form.image_url}
-                    onChange={(e) =>
-                      setForm({ ...form, image_url: e.target.value })
-                    }
-                    placeholder="https://..."
-                    className="flex-1 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm"
-                  />
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50">
-                    <Upload className="h-3.5 w-3.5" />
-                    {uploadingImg ? 'Subiendo...' : 'Subir'}
+                {(
+                  [
+                    { key: 'image_url', placeholder: 'Foto 1 (Principal / portada) https://...' },
+                    { key: 'image_url_2', placeholder: 'Foto 2 (Detalle de hoja/flor) opcional' },
+                    { key: 'image_url_3', placeholder: 'Foto 3 (En maceta/ambiente) opcional' },
+                  ] as const
+                ).map((slot) => (
+                  <div key={slot.key} className="flex gap-2">
                     <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={handleImageUpload}
+                      type="text"
+                      value={form[slot.key]}
+                      onChange={(e) =>
+                        setForm({ ...form, [slot.key]: e.target.value })
+                      }
+                      placeholder={slot.placeholder}
+                      className="flex-1 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs"
                     />
-                  </label>
-                </div>
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50">
+                      <Upload className="h-3.5 w-3.5" />
+                      {uploadingImg ? '...' : 'Subir'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => handleImageUpload(e, slot.key)}
+                      />
+                    </label>
+                  </div>
+                ))}
               </div>
 
               <div>
