@@ -292,6 +292,7 @@ export function DashboardClient({
           pets: spec.pets,
           description: spec.description,
           image_url: spec.default_image_url,
+          gallery_urls: spec.gallery_urls || [],
           qr_active: true,
         })
         .select()
