@@ -1,0 +1,1069 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import {
+  Plus,
+  QrCode,
+  Printer,
+  Search,
+  Sparkles,
+  ExternalLink,
+  Pencil,
+  Trash2,
+  Upload,
+  X,
+  CheckSquare,
+} from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
+import { createShortCode, getPublicPlantUrl, slugify } from '@/lib/short-code';
+import { QrSvg } from '@/components/qr/QrSvg';
+import { DashboardNav } from '@/components/dashboard/DashboardNav';
+import type {
+  MasterSpecies,
+  Nursery,
+  Plant,
+  PlantAnalytics,
+  PlantCategory,
+  PlantDifficulty,
+} from '@/types/database';
+
+interface DashboardClientProps {
+  nursery: Nursery;
+  initialPlants: Plant[];
+  masterSpecies: MasterSpecies[];
+  analytics: PlantAnalytics[];
+}
+
+const EMPTY_FORM = {
+  name: '',
+  scientific_name: '',
+  category: 'Interior' as PlantCategory,
+  difficulty: 'Fácil' as PlantDifficulty,
+  light: 'Luz indirecta brillante',
+  water: 'Moderado (1 vez/sem)',
+  location: 'Interior luminoso',
+  substrate: 'Universal bien drenado',
+  pets: 'Consultar',
+  image_url: '',
+  description: '',
+  qr_active: true,
+};
+
+export function DashboardClient({
+  nursery,
+  initialPlants,
+  masterSpecies,
+  analytics,
+}: DashboardClientProps) {
+  const [plants, setPlants] = useState<Plant[]>(initialPlants);
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<string>('Todas');
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [printingPdf, setPrintingPdf] = useState(false);
+
+  // Modals
+  const [showPlantModal, setShowPlantModal] = useState(false);
+  const [editingPlantId, setEditingPlantId] = useState<string | null>(null);
+  const [showCatalogModal, setShowCatalogModal] = useState(false);
+  const [showPrintModal, setShowPrintModal] = useState(false);
+  const [printMode, setPrintMode] = useState<'fill_page' | 'copies' | 'once'>('fill_page');
+  const [printLayout, setPrintLayout] = useState<'3x4' | '4x6' | 'thermal_60x40'>('3x4');
+  const [copiesPerPlant, setCopiesPerPlant] = useState<number>(6);
+  const [qrPlant, setQrPlant] = useState<Plant | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [uploadingImg, setUploadingImg] = useState(false);
+
+  const [form, setForm] = useState(EMPTY_FORM);
+
+  const totalScans = analytics.reduce((acc, a) => acc + Number(a.total_scans || 0), 0);
+  const totalWa = analytics.reduce(
+    (acc, a) => acc + Number(a.total_whatsapp_clicks || 0),
+    0
+  );
+
+  const categories = ['Todas', 'Interior', 'Exterior', 'Suculentas', 'Aromáticas', 'Cactus'];
+
+  const filtered = plants.filter((p) => {
+    const matchCat = category === 'Todas' || p.category === category;
+    const q = query.trim().toLowerCase();
+    const matchText =
+      !q ||
+      p.name.toLowerCase().includes(q) ||
+      p.scientific_name.toLowerCase().includes(q);
+    return matchCat && matchText;
+  });
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedIds.length === filtered.length) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(filtered.map((p) => p.id));
+    }
+  };
+
+  const isFreeLimitReached = nursery.plan === 'free' && plants.length >= 10;
+
+  const openNewModal = () => {
+    if (isFreeLimitReached) {
+      alert('Alcanzaste el límite de 10 plantas del Plan FREE. Actualizá a Plan PRO para crear especies y QR ilimitados.');
+      return;
+    }
+    setEditingPlantId(null);
+    setForm(EMPTY_FORM);
+    setShowPlantModal(true);
+  };
+
+  const openEditModal = (p: Plant) => {
+    setEditingPlantId(p.id);
+    setForm({
+      name: p.name,
+      scientific_name: p.scientific_name,
+      category: p.category,
+      difficulty: p.difficulty,
+      light: p.light,
+      water: p.water,
+      location: p.location,
+      substrate: p.substrate,
+      pets: p.pets,
+      image_url: p.image_url || '',
+      description: p.description,
+      qr_active: p.qr_active,
+    });
+    setShowPlantModal(true);
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingImg(true);
+    try {
+      const supabase = createClient();
+      const ext = file.name.split('.').pop() || 'jpg';
+      const path = `${nursery.id}/${Date.now()}.${ext}`;
+      const { error: uploadErr } = await supabase.storage
+        .from('plant-images')
+        .upload(path, file, { upsert: true });
+
+      if (!uploadErr) {
+        const { data } = supabase.storage.from('plant-images').getPublicUrl(path);
+        setForm((prev) => ({ ...prev, image_url: data.publicUrl }));
+      } else {
+        // Fallback local comprimido si el bucket no existe
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === 'string') {
+            setForm((prev) => ({ ...prev, image_url: reader.result as string }));
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+    } finally {
+      setUploadingImg(false);
+    }
+  };
+
+  const handleSavePlant = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const supabase = createClient();
+
+      if (editingPlantId) {
+        const { data, error } = await supabase
+          .from('plants')
+          .update({
+            name: form.name.trim(),
+            scientific_name: form.scientific_name.trim(),
+            category: form.category,
+            difficulty: form.difficulty,
+            light: form.light.trim(),
+            water: form.water.trim(),
+            location: form.location.trim(),
+            substrate: form.substrate.trim(),
+            pets: form.pets.trim(),
+            image_url: form.image_url.trim() || null,
+            description: form.description.trim(),
+            qr_active: form.qr_active,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', editingPlantId)
+          .select()
+          .single();
+
+        if (error) throw error;
+        if (data) {
+          setPlants((prev) =>
+            prev.map((item) => (item.id === editingPlantId ? (data as Plant) : item))
+          );
+        }
+      } else {
+        const short_code = createShortCode();
+        const slug = `${slugify(form.name) || 'planta'}-${short_code}`;
+
+        const { data, error } = await supabase
+          .from('plants')
+          .insert({
+            nursery_id: nursery.id,
+            short_code,
+            slug,
+            name: form.name.trim(),
+            scientific_name: form.scientific_name.trim(),
+            category: form.category,
+            difficulty: form.difficulty,
+            light: form.light.trim(),
+            water: form.water.trim(),
+            location: form.location.trim(),
+            substrate: form.substrate.trim(),
+            pets: form.pets.trim(),
+            image_url: form.image_url.trim() || null,
+            description: form.description.trim(),
+            qr_active: form.qr_active,
+          })
+          .select()
+          .single();
+
+        if (error) throw error;
+        if (data) {
+          setPlants((prev) => [data as Plant, ...prev]);
+        }
+      }
+
+      setShowPlantModal(false);
+      setEditingPlantId(null);
+      setForm(EMPTY_FORM);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Error guardando planta');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeletePlant = async (p: Plant) => {
+    if (!confirm(`¿Eliminar "${p.name}"? Su código QR dejará de funcionar.`)) return;
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.from('plants').delete().eq('id', p.id);
+      if (error) throw error;
+      setPlants((prev) => prev.filter((item) => item.id !== p.id));
+      setSelectedIds((prev) => prev.filter((id) => id !== p.id));
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Error eliminando planta');
+    }
+  };
+
+  const handleImportSpecies = async (spec: MasterSpecies) => {
+    setSaving(true);
+    try {
+      const supabase = createClient();
+      const short_code = createShortCode();
+      const slug = `${slugify(spec.name) || 'planta'}-${short_code}`;
+
+      const { data, error } = await supabase
+        .from('plants')
+        .insert({
+          nursery_id: nursery.id,
+          short_code,
+          slug,
+          name: spec.name,
+          scientific_name: spec.scientific_name,
+          category: spec.category,
+          difficulty: spec.difficulty,
+          light: spec.light,
+          water: spec.water,
+          location: spec.location,
+          substrate: spec.substrate,
+          pets: spec.pets,
+          description: spec.description,
+          image_url: spec.default_image_url,
+          qr_active: true,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      if (data) {
+        setPlants((prev) => [data as Plant, ...prev]);
+        setShowCatalogModal(false);
+      }
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Error importando especie');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDownloadPdf = async () => {
+    if (selectedIds.length === 0) return;
+    setPrintingPdf(true);
+    try {
+      const res = await fetch('/api/labels/pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          plantIds: selectedIds,
+          mode: printMode,
+          layout: printLayout,
+          copiesPerPlant,
+        }),
+      });
+      if (!res.ok) throw new Error('Error generando PDF');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `greencode-etiquetas-${nursery.slug}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setShowPrintModal(false);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'No se pudo generar el PDF');
+    } finally {
+      setPrintingPdf(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F5F5F5] text-[#333333]">
+      <DashboardNav nurseryName={nursery.name} plan={nursery.plan} />
+
+      <main className="mx-auto max-w-6xl px-5 py-8">
+        {/* Header & Actions */}
+        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
+              Panel del Vivero
+            </h1>
+            <p className="text-sm text-neutral-500">
+              Administrá tus especies, descargá planchas QR en PDF y medí escaneos.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <button
+              onClick={() => setShowCatalogModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-semibold text-neutral-800 shadow-sm transition hover:bg-neutral-50"
+            >
+              <Sparkles className="h-4 w-4 text-[#2E7D32]" />
+              Importar Catálogo
+            </button>
+            <button
+              onClick={openNewModal}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#2E7D32] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#256628]"
+            >
+              <Plus className="h-4 w-4" />
+              Nueva Planta
+            </button>
+          </div>
+        </div>
+
+        {/* KPIs */}
+        <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
+            <div className="text-xs font-medium text-neutral-500">Especies</div>
+            <div className="mt-1 text-2xl font-bold">{plants.length}</div>
+          </div>
+          <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
+            <div className="text-xs font-medium text-neutral-500">QR Activos</div>
+            <div className="mt-1 text-2xl font-bold">
+              {plants.filter((p) => p.qr_active).length}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
+            <div className="text-xs font-medium text-neutral-500">Escaneos</div>
+            <div className="mt-1 text-2xl font-bold text-[#2E7D32]">
+              {totalScans}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
+            <div className="text-xs font-medium text-neutral-500">
+              Clics WhatsApp
+            </div>
+            <div className="mt-1 text-2xl font-bold text-[#2E7D32]">
+              {totalWa}
+            </div>
+          </div>
+        </div>
+
+        {/* Toolbar */}
+        <div className="mb-5 flex flex-col justify-between gap-3 rounded-2xl border border-neutral-200 bg-white p-3.5 shadow-sm md:flex-row md:items-center">
+          <div className="relative flex-1 md:max-w-sm">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar por nombre..."
+              className="w-full rounded-xl border border-neutral-200 bg-neutral-50 py-2 pl-9 pr-3 text-sm outline-none focus:border-[#2E7D32] focus:bg-white"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {categories.map((c) => (
+              <button
+                key={c}
+                onClick={() => setCategory(c)}
+                className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                  category === c
+                    ? 'bg-[#2E7D32] text-white'
+                    : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                }`}
+              >
+                {c}
+              </button>
+            ))}
+
+            {filtered.length > 0 && (
+              <button
+                onClick={toggleSelectAll}
+                className="inline-flex items-center gap-1 rounded-full border border-neutral-200 px-3 py-1 text-xs font-semibold text-neutral-600 hover:bg-neutral-50"
+              >
+                <CheckSquare className="h-3.5 w-3.5" />
+                {selectedIds.length === filtered.length ? 'Ninguna' : 'Todas'}
+              </button>
+            )}
+
+            {selectedIds.length > 0 && (
+              <button
+                onClick={() => setShowPrintModal(true)}
+                className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-neutral-900 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-800"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                Imprimir PDF ({selectedIds.length})
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Species Grid */}
+        {filtered.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-neutral-300 bg-white p-12 text-center">
+            <p className="font-semibold text-neutral-800">
+              Todavía no tenés plantas cargadas
+            </p>
+            <p className="mt-1 text-sm text-neutral-500">
+              Usá &ldquo;Importar Catálogo&rdquo; para sumar especies en 1 clic o
+              creá una nueva planta.
+            </p>
+          </div>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((p) => {
+              const checked = selectedIds.includes(p.id);
+              return (
+                <article
+                  key={p.id}
+                  className={`flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition ${
+                    checked
+                      ? 'border-[#2E7D32] ring-2 ring-[#2E7D32]/15'
+                      : 'border-neutral-200'
+                  }`}
+                >
+                  <div className="flex items-center gap-3.5 p-4">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleSelect(p.id)}
+                      className="h-4 w-4 accent-[#2E7D32]"
+                      title="Seleccionar para imprimir PDF"
+                    />
+                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#E8F5E9]">
+                      {p.image_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={p.image_url}
+                          alt={p.name}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : null}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="truncate text-sm font-bold text-neutral-900">
+                        {p.name}
+                      </h3>
+                      <p className="truncate text-xs italic text-neutral-500">
+                        {p.scientific_name}
+                      </p>
+                      <div className="mt-1.5 flex items-center gap-1.5">
+                        <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-700">
+                          {p.category}
+                        </span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                            p.qr_active
+                              ? 'bg-[#E8F5E9] text-[#2E7D32]'
+                              : 'bg-neutral-100 text-neutral-500'
+                          }`}
+                        >
+                          {p.qr_active ? `/q/${p.short_code}` : 'Pausado'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-auto flex items-center gap-1.5 border-t border-neutral-100 bg-neutral-50/70 px-3 py-2.5">
+                    <button
+                      onClick={() => setQrPlant(p)}
+                      className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-[#E8F5E9] py-1.5 text-xs font-semibold text-[#2E7D32] transition hover:bg-[#d8eedb]"
+                    >
+                      <QrCode className="h-3.5 w-3.5" />
+                      QR
+                    </button>
+                    <Link
+                      href={`/q/${p.short_code}`}
+                      target="_blank"
+                      className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-neutral-200 bg-white py-1.5 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-100"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      Ficha
+                    </Link>
+                    <button
+                      onClick={() => openEditModal(p)}
+                      className="inline-flex items-center justify-center rounded-lg border border-neutral-200 bg-white p-1.5 text-neutral-600 transition hover:bg-neutral-100"
+                      title="Editar"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      onClick={() => handleDeletePlant(p)}
+                      className="inline-flex items-center justify-center rounded-lg border border-neutral-200 bg-white p-1.5 text-neutral-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                      title="Eliminar"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </main>
+
+      {/* Modal QR */}
+      {qrPlant && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-xl">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-xs font-bold tracking-widest text-[#2E7D32]">
+                {nursery.name.toUpperCase()}
+              </span>
+              <button
+                onClick={() => setQrPlant(null)}
+                className="rounded-lg p-1 text-neutral-400 hover:bg-neutral-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mx-auto mb-4 inline-block rounded-2xl border border-neutral-200 p-3">
+              <QrSvg value={getPublicPlantUrl(qrPlant.short_code)} size={190} />
+            </div>
+            <h3 className="text-lg font-bold text-neutral-900">{qrPlant.name}</h3>
+            <p className="text-xs italic text-neutral-500">
+              {qrPlant.scientific_name}
+            </p>
+            <p className="mt-3 break-all rounded-lg bg-neutral-100 px-3 py-1.5 text-xs text-neutral-600">
+              {getPublicPlantUrl(qrPlant.short_code)}
+            </p>
+            <div className="mt-4 flex gap-2">
+              <Link
+                href={`/q/${qrPlant.short_code}`}
+                target="_blank"
+                className="flex-1 rounded-xl bg-[#2E7D32] py-2 text-xs font-semibold text-white hover:bg-[#256628]"
+              >
+                Abrir Ficha
+              </Link>
+              <button
+                onClick={() => {
+                  setSelectedIds([qrPlant.id]);
+                  setQrPlant(null);
+                  setShowPrintModal(true);
+                }}
+                className="flex-1 rounded-xl border border-neutral-200 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50"
+              >
+                Imprimir PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Opciones de Impresión PDF */}
+      {showPrintModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-neutral-900">
+                Imprimir Etiquetas PDF
+              </h2>
+              <button
+                onClick={() => setShowPrintModal(false)}
+                className="rounded-lg p-1 text-neutral-400 hover:bg-neutral-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="mb-2 block text-xs font-semibold text-neutral-700">
+                  Formato de etiqueta
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPrintLayout('3x4')}
+                    className={`rounded-xl border p-2.5 text-left transition ${
+                      printLayout === '3x4'
+                        ? 'border-[#2E7D32] bg-[#E8F5E9]/60'
+                        : 'border-neutral-200 hover:bg-neutral-50'
+                    }`}
+                  >
+                    <div className="text-xs font-bold text-neutral-900">
+                      A4 (3×4)
+                    </div>
+                    <div className="text-[11px] text-neutral-500">
+                      12 por hoja
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPrintLayout('4x6')}
+                    className={`rounded-xl border p-2.5 text-left transition ${
+                      printLayout === '4x6'
+                        ? 'border-[#2E7D32] bg-[#E8F5E9]/60'
+                        : 'border-neutral-200 hover:bg-neutral-50'
+                    }`}
+                  >
+                    <div className="text-xs font-bold text-neutral-900">
+                      A4 (4×6)
+                    </div>
+                    <div className="text-[11px] text-neutral-500">
+                      24 por hoja
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPrintLayout('thermal_60x40');
+                      if (printMode === 'fill_page') setPrintMode('copies');
+                    }}
+                    className={`rounded-xl border p-2.5 text-left transition ${
+                      printLayout === 'thermal_60x40'
+                        ? 'border-[#2E7D32] bg-[#E8F5E9]/60'
+                        : 'border-neutral-200 hover:bg-neutral-50'
+                    }`}
+                  >
+                    <div className="text-xs font-bold text-neutral-900">
+                      Térmica
+                    </div>
+                    <div className="text-[11px] text-neutral-500">
+                      60×40mm
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-xs font-semibold text-neutral-700">
+                  Cantidad de etiquetas
+                </label>
+                <div className="space-y-2">
+                  <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-neutral-200 p-3 hover:bg-neutral-50">
+                    <input
+                      type="radio"
+                      name="printMode"
+                      checked={printMode === 'fill_page'}
+                      onChange={() => setPrintMode('fill_page')}
+                      className="mt-0.5 accent-[#2E7D32]"
+                    />
+                    <div>
+                      <div className="text-xs font-bold text-neutral-900">
+                        Hoja llena (sin desperdicio)
+                      </div>
+                      <div className="text-[11px] text-neutral-500">
+                        Repite las {selectedIds.length} planta(s) hasta completar toda la hoja A4.
+                      </div>
+                    </div>
+                  </label>
+
+                  <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-neutral-200 p-3 hover:bg-neutral-50">
+                    <input
+                      type="radio"
+                      name="printMode"
+                      checked={printMode === 'copies'}
+                      onChange={() => setPrintMode('copies')}
+                      className="mt-0.5 accent-[#2E7D32]"
+                    />
+                    <div className="flex-1">
+                      <div className="text-xs font-bold text-neutral-900">
+                        Cantidad fija por planta
+                      </div>
+                      {printMode === 'copies' && (
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                          {[4, 6, 12, 24].map((n) => (
+                            <button
+                              key={n}
+                              type="button"
+                              onClick={() => setCopiesPerPlant(n)}
+                              className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                                copiesPerPlant === n
+                                  ? 'bg-[#2E7D32] text-white'
+                                  : 'bg-neutral-100 text-neutral-700'
+                              }`}
+                            >
+                              {n}
+                            </button>
+                          ))}
+                          <input
+                            type="number"
+                            min={1}
+                            max={120}
+                            value={copiesPerPlant}
+                            onChange={(e) =>
+                              setCopiesPerPlant(Math.max(1, Number(e.target.value) || 1))
+                            }
+                            className="w-16 rounded-lg border border-neutral-200 px-2 py-1 text-xs"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </label>
+
+                  <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-neutral-200 p-3 hover:bg-neutral-50">
+                    <input
+                      type="radio"
+                      name="printMode"
+                      checked={printMode === 'once'}
+                      onChange={() => setPrintMode('once')}
+                      className="mt-0.5 accent-[#2E7D32]"
+                    />
+                    <div>
+                      <div className="text-xs font-bold text-neutral-900">
+                        1 etiqueta por planta seleccionada
+                      </div>
+                      <div className="text-[11px] text-neutral-500">
+                        Genera exactamente {selectedIds.length} etiqueta(s).
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-[#E8F5E9] px-3.5 py-2.5 text-xs font-semibold text-[#2E7D32]">
+                {(() => {
+                  const perPage =
+                    printLayout === '4x6'
+                      ? 24
+                      : printLayout === 'thermal_60x40'
+                      ? 1
+                      : 12;
+                  const total =
+                    printMode === 'fill_page'
+                      ? Math.ceil(selectedIds.length / perPage) * perPage
+                      : printMode === 'copies'
+                      ? selectedIds.length * copiesPerPlant
+                      : selectedIds.length;
+                  const pages = Math.ceil(total / perPage);
+                  if (printLayout === 'thermal_60x40') {
+                    return `Se descargarán ${total} etiqueta(s) individuales de 60×40mm.`;
+                  }
+                  return `Se descargará ${pages} hoja(s) A4 con ${total} etiqueta(s).`;
+                })()}
+              </div>
+            </div>
+
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowPrintModal(false)}
+                className="rounded-xl border border-neutral-200 px-4 py-2 text-sm font-semibold"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={printingPdf}
+                onClick={handleDownloadPdf}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#2E7D32] px-4 py-2 text-sm font-semibold text-white hover:bg-[#256628] disabled:opacity-60"
+              >
+                <Printer className="h-4 w-4" />
+                {printingPdf ? 'Generando...' : 'Descargar PDF'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Importar Catálogo */}
+      {showCatalogModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+          <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6 shadow-xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-bold">Importar desde Catálogo</h2>
+              <button
+                onClick={() => setShowCatalogModal(false)}
+                className="rounded-lg p-1 text-neutral-400 hover:bg-neutral-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="space-y-2.5">
+              {masterSpecies.map((spec) => (
+                <div
+                  key={spec.id}
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-neutral-200 p-3"
+                >
+                  <div className="flex items-center gap-3">
+                    {spec.default_image_url && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={spec.default_image_url}
+                        alt={spec.name}
+                        className="h-10 w-10 rounded-lg object-cover"
+                      />
+                    )}
+                    <div>
+                      <div className="text-sm font-bold text-neutral-900">
+                        {spec.name}
+                      </div>
+                      <div className="text-xs italic text-neutral-500">
+                        {spec.scientific_name} · {spec.category}
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    disabled={saving}
+                    onClick={() => handleImportSpecies(spec)}
+                    className="rounded-lg bg-[#E8F5E9] px-3 py-1.5 text-xs font-semibold text-[#2E7D32] hover:bg-[#d8eedb] disabled:opacity-50"
+                  >
+                    Importar
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Nueva / Editar Planta */}
+      {showPlantModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6 shadow-xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-bold">
+                {editingPlantId ? 'Editar Planta' : 'Nueva Planta'}
+              </h2>
+              <button
+                onClick={() => setShowPlantModal(false)}
+                className="rounded-lg p-1 text-neutral-400 hover:bg-neutral-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <form onSubmit={handleSavePlant} className="space-y-3.5">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold">
+                    Nombre común *
+                  </label>
+                  <input
+                    required
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold">
+                    Nombre científico *
+                  </label>
+                  <input
+                    required
+                    value={form.scientific_name}
+                    onChange={(e) =>
+                      setForm({ ...form, scientific_name: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold">
+                    Categoría
+                  </label>
+                  <select
+                    value={form.category}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        category: e.target.value as PlantCategory,
+                      })
+                    }
+                    className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm"
+                  >
+                    <option value="Interior">Interior</option>
+                    <option value="Exterior">Exterior</option>
+                    <option value="Suculentas">Suculentas</option>
+                    <option value="Aromáticas">Aromáticas</option>
+                    <option value="Cactus">Cactus</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold">
+                    Dificultad
+                  </label>
+                  <select
+                    value={form.difficulty}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        difficulty: e.target.value as PlantDifficulty,
+                      })
+                    }
+                    className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm"
+                  >
+                    <option value="Fácil">🟢 Fácil</option>
+                    <option value="Intermedia">🟡 Intermedia</option>
+                    <option value="Avanzada">🔴 Avanzada</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold">Luz *</label>
+                  <input
+                    required
+                    value={form.light}
+                    onChange={(e) => setForm({ ...form, light: e.target.value })}
+                    className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold">Riego *</label>
+                  <input
+                    required
+                    value={form.water}
+                    onChange={(e) => setForm({ ...form, water: e.target.value })}
+                    className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold">
+                    Ubicación
+                  </label>
+                  <input
+                    value={form.location}
+                    onChange={(e) =>
+                      setForm({ ...form, location: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold">
+                    Sustrato
+                  </label>
+                  <input
+                    value={form.substrate}
+                    onChange={(e) =>
+                      setForm({ ...form, substrate: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold">
+                  Foto de la planta (subir archivo o pegar URL)
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={form.image_url}
+                    onChange={(e) =>
+                      setForm({ ...form, image_url: e.target.value })
+                    }
+                    placeholder="https://..."
+                    className="flex-1 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm"
+                  />
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50">
+                    <Upload className="h-3.5 w-3.5" />
+                    {uploadingImg ? 'Subiendo...' : 'Subir'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleImageUpload}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold">
+                  Descripción *
+                </label>
+                <textarea
+                  required
+                  rows={3}
+                  value={form.description}
+                  onChange={(e) =>
+                    setForm({ ...form, description: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm"
+                />
+              </div>
+
+              {editingPlantId && (
+                <label className="flex items-center gap-2 text-xs font-semibold text-neutral-700">
+                  <input
+                    type="checkbox"
+                    checked={form.qr_active}
+                    onChange={(e) =>
+                      setForm({ ...form, qr_active: e.target.checked })
+                    }
+                    className="h-4 w-4 accent-[#2E7D32]"
+                  />
+                  QR Activo (ficha visible al público)
+                </label>
+              )}
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowPlantModal(false)}
+                  className="rounded-xl border border-neutral-200 px-4 py-2 text-sm font-semibold"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving || uploadingImg}
+                  className="rounded-xl bg-[#2E7D32] px-4 py-2 text-sm font-semibold text-white hover:bg-[#256628] disabled:opacity-60"
+                >
+                  {saving
+                    ? 'Guardando...'
+                    : editingPlantId
+                    ? 'Guardar Cambios'
+                    : 'Guardar y Generar QR'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

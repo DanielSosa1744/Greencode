@@ -1,0 +1,78 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { Leaf, LayoutGrid, BarChart3, Settings, LogOut } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
+
+interface DashboardNavProps {
+  nurseryName: string;
+  plan: string;
+}
+
+export function DashboardNav({ nurseryName, plan }: DashboardNavProps) {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const handleSignOut = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push('/login');
+    router.refresh();
+  };
+
+  const navItems = [
+    { href: '/dashboard', label: 'Panel', icon: LayoutGrid },
+    { href: '/analytics', label: 'Estadísticas', icon: BarChart3 },
+    { href: '/settings', label: 'Configuración', icon: Settings },
+  ];
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3">
+        <Link href="/dashboard" className="flex items-center gap-2.5">
+          <div className="grid h-9 w-9 place-items-center rounded-xl bg-[#2E7D32] text-white shadow-sm">
+            <Leaf className="h-5 w-5" />
+          </div>
+          <div>
+            <span className="text-base font-bold tracking-tight text-neutral-900">
+              {nurseryName}
+            </span>
+            <span className="block text-[11px] font-medium text-[#2E7D32]">
+              GreenCode · Plan {plan.toUpperCase()}
+            </span>
+          </div>
+        </Link>
+
+        <nav className="flex items-center gap-1 rounded-full bg-neutral-100 p-1">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  active
+                    ? 'bg-white text-[#2E7D32] shadow-sm'
+                    : 'text-neutral-600 hover:text-neutral-900'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <button
+          onClick={handleSignOut}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          Salir
+        </button>
+      </div>
+    </header>
+  );
+}

@@ -1,0 +1,2684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenCode — Plataforma SaaS de Fichas QR para Viveros</title>
+  <style>
+    :root {
+      --green-primary: #2E7D32;
+      --green-primary-hover: #256628;
+      --green-light: #E8F5E9;
+      --green-tint: #F1F8F2;
+      --white: #FFFFFF;
+      --gray-dark: #333333;
+      --gray-muted: #666666;
+      --gray-subtle: #8C8C8C;
+      --gray-light: #F5F5F5;
+      --border-color: #E6E8E6;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.03);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.10), 0 4px 12px rgba(0, 0, 0, 0.04);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 9999px;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--gray-light);
+      color: var(--gray-dark);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--green-primary);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 10px rgba(46, 125, 50, 0.22);
+      transition: transform 0.25s var(--ease);
+    }
+
+    .brand:hover .brand-icon {
+      transform: scale(1.04);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 1.125rem;
+      letter-spacing: -0.02em;
+      color: var(--gray-dark);
+    }
+
+    .brand-tag {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--green-primary);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--gray-light);
+      padding: 0.25rem;
+      border-radius: var(--radius-pill);
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--gray-muted);
+      transition: all 0.22s var(--ease);
+    }
+
+    .nav-tab:hover {
+      color: var(--gray-dark);
+    }
+
+    .nav-tab.active {
+      background: var(--white);
+      color: var(--green-primary);
+      box-shadow: var(--shadow-sm);
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    /* Client Mode Switch */
+    .client-switch-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
+    }
+
+    .client-switch-wrap.active {
+      background: var(--green-light);
+      border-color: rgba(46, 125, 50, 0.3);
+    }
+
+    .client-switch-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--gray-dark);
+      user-select: none;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #D1D5DB;
+      border-radius: var(--radius-pill);
+      transition: background-color 0.25s var(--ease);
+    }
+
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: var(--white);
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.25s var(--ease);
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--green-primary);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(18px);
+    }
+
+    /* Main Container */
+    .main-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      flex: 1;
+    }
+
+    /* SPA View Animation */
+    .view-section {
+      display: none;
+      animation: viewEnter 0.32s var(--ease) forwards;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes viewEnter {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.6rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: all 0.2s var(--ease);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--green-primary);
+      color: var(--white);
+      box-shadow: 0 2px 8px rgba(46, 125, 50, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--green-primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(46, 125, 50, 0.28);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--gray-dark);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-secondary:hover {
+      background: var(--gray-light);
+      border-color: #D0D4D0;
+      transform: translateY(-1px);
+    }
+
+    .btn-soft {
+      background: var(--green-light);
+      color: var(--green-primary);
+    }
+
+    .btn-soft:hover {
+      background: #DCEEE0;
+      transform: translateY(-1px);
+    }
+
+    .btn-sm {
+      padding: 0.42rem 0.75rem;
+      font-size: 0.8rem;
+      border-radius: 7px;
+    }
+
+    .btn-icon {
+      padding: 0.45rem;
+      border-radius: 8px;
+      color: var(--gray-muted);
+    }
+
+    .btn-icon:hover {
+      background: var(--gray-light);
+      color: var(--gray-dark);
+    }
+
+    /* Page Header */
+    .page-header {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .page-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--gray-dark);
+    }
+
+    .page-subtitle {
+      font-size: 0.9rem;
+      color: var(--gray-muted);
+      margin-top: 0.15rem;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    @media (min-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .kpi-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--gray-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .kpi-value {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--gray-dark);
+      line-height: 1.1;
+    }
+
+    .kpi-trend {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--green-primary);
+      margin-top: 0.4rem;
+    }
+
+    .kpi-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--green-light);
+      color: var(--green-primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Toolbar (Search & Category Pills) */
+    .toolbar {
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    @media (min-width: 768px) {
+      .toolbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 420px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray-subtle);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.58rem 0.9rem 0.58rem 2.45rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--gray-light);
+      font-size: 0.875rem;
+      transition: all 0.2s var(--ease);
+      outline: none;
+    }
+
+    .search-input:focus {
+      background: var(--white);
+      border-color: var(--green-primary);
+      box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.12);
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .filter-pill {
+      padding: 0.38rem 0.8rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--gray-muted);
+      background: var(--gray-light);
+      white-space: nowrap;
+      transition: all 0.2s var(--ease);
+    }
+
+    .filter-pill:hover {
+      background: #EAEAEA;
+      color: var(--gray-dark);
+    }
+
+    .filter-pill.active {
+      background: var(--green-primary);
+      color: var(--white);
+    }
+
+    /* Species Grid / List */
+    .species-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .species-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .species-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .plant-card {
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+    }
+
+    .plant-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .plant-card-top {
+      display: flex;
+      gap: 0.9rem;
+      padding: 1rem 1rem 0.75rem;
+      align-items: center;
+    }
+
+    .plant-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: var(--green-light);
+      flex-shrink: 0;
+      border: 1px solid var(--border-color);
+    }
+
+    .plant-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .plant-name {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--gray-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .plant-scientific {
+      font-size: 0.8rem;
+      font-style: italic;
+      color: var(--gray-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 0.4rem;
+    }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .badge-category {
+      background: var(--gray-light);
+      color: var(--gray-dark);
+    }
+
+    .badge-qr {
+      background: var(--green-light);
+      color: var(--green-primary);
+    }
+
+    .qr-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green-primary);
+    }
+
+    .plant-card-actions {
+      margin-top: auto;
+      padding: 0.75rem 1rem;
+      background: #FAFAFA;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .plant-card-actions .btn {
+      flex: 1;
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--white);
+      border: 1px dashed #D0D5D0;
+      border-radius: var(--radius-lg);
+      padding: 3rem 1.5rem;
+      text-align: center;
+      color: var(--gray-muted);
+    }
+
+    /* QR View & Pot Label */
+    .qr-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (min-width: 860px) {
+      .qr-layout {
+        grid-template-columns: 1fr 1.1fr;
+      }
+    }
+
+    .panel-card {
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .qr-url-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: var(--gray-light);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+      margin: 1rem 0 1.25rem;
+      font-size: 0.82rem;
+      color: var(--gray-dark);
+      word-break: break-all;
+    }
+
+    .qr-actions-stack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.65rem;
+    }
+
+    @media (min-width: 480px) {
+      .qr-actions-stack {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .qr-actions-stack .btn-full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    /* Pot Label Design */
+    .label-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: var(--gray-light);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+    }
+
+    .label-stage-hint {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--gray-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 1rem;
+    }
+
+    .pot-label {
+      width: 100%;
+      max-width: 280px;
+      background: var(--white);
+      border: 2px dashed #C8D6C9;
+      border-radius: 22px;
+      padding: 1.65rem 1.35rem 1.5rem;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+
+    .pot-label-hole {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--gray-light);
+      border: 1px solid #D0D5D0;
+      margin: -0.5rem auto 0.85rem;
+    }
+
+    .pot-label-brand {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--green-primary);
+      margin-bottom: 1rem;
+    }
+
+    .pot-label-qr {
+      background: var(--white);
+      padding: 0.65rem;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+
+    .pot-label-qr canvas,
+    .pot-label-qr svg {
+      display: block;
+      width: 170px;
+      height: 170px;
+    }
+
+    .pot-label-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--gray-dark);
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .pot-label-sci {
+      font-size: 0.78rem;
+      font-style: italic;
+      color: var(--gray-muted);
+      margin-top: 0.2rem;
+    }
+
+    .pot-label-cta {
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--green-primary);
+    }
+
+    /* Public Plant Sheet (Ficha Pública) */
+    .public-wrapper {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .public-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .public-card {
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .public-hero {
+      position: relative;
+      height: 300px;
+      background: var(--green-light);
+      overflow: hidden;
+    }
+
+    @media (min-width: 640px) {
+      .public-hero {
+        height: 360px;
+      }
+    }
+
+    .public-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s var(--ease);
+    }
+
+    .public-card:hover .public-hero img {
+      transform: scale(1.02);
+    }
+
+    .public-hero-badge {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 0.35rem 0.8rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--gray-dark);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .public-body {
+      padding: 1.5rem 1.35rem 2rem;
+    }
+
+    @media (min-width: 640px) {
+      .public-body {
+        padding: 2rem 2.25rem 2.25rem;
+      }
+    }
+
+    .public-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .public-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--gray-dark);
+      line-height: 1.15;
+    }
+
+    .public-scientific {
+      font-size: 0.98rem;
+      font-style: italic;
+      color: var(--gray-muted);
+      margin-top: 0.25rem;
+    }
+
+    .difficulty-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--gray-light);
+      border: 1px solid var(--border-color);
+    }
+
+    .care-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (min-width: 540px) {
+      .care-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .care-card {
+      background: var(--gray-light);
+      border-radius: var(--radius-md);
+      padding: 0.9rem;
+      border: 1px solid transparent;
+      transition: all 0.2s var(--ease);
+    }
+
+    .care-card:hover {
+      background: var(--green-tint);
+      border-color: rgba(46, 125, 50, 0.2);
+    }
+
+    .care-card-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--gray-muted);
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .care-card-value {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--gray-dark);
+      line-height: 1.35;
+    }
+
+    .public-desc-box {
+      margin-bottom: 1.75rem;
+    }
+
+    .public-desc-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--gray-dark);
+      margin-bottom: 0.45rem;
+    }
+
+    .public-desc-text {
+      font-size: 0.95rem;
+      color: var(--gray-muted);
+      line-height: 1.65;
+    }
+
+    .btn-whatsapp {
+      width: 100%;
+      padding: 0.9rem 1.25rem;
+      border-radius: var(--radius-md);
+      background: #25D366;
+      color: #FFFFFF;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      box-shadow: 0 6px 18px rgba(37, 211, 102, 0.28);
+      transition: all 0.22s var(--ease);
+    }
+
+    .btn-whatsapp:hover {
+      background: #20BD5A;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(37, 211, 102, 0.35);
+    }
+
+    .public-footer-brand {
+      text-align: center;
+      margin-top: 1.25rem;
+      font-size: 0.78rem;
+      color: var(--gray-subtle);
+    }
+
+    /* Client Mode Banner & Selector */
+    .client-mode-bar {
+      display: none;
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    body.client-mode .admin-only {
+      display: none !important;
+    }
+
+    body.client-mode .client-mode-bar {
+      display: flex;
+    }
+
+    .client-select {
+      padding: 0.42rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--gray-light);
+      font-size: 0.85rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    /* Statistics View (Pure HTML + CSS Bar Chart) */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 900px) {
+      .stats-grid {
+        grid-template-columns: 1.35fr 1fr;
+      }
+    }
+
+    .chart-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .chart-sub {
+      font-size: 0.82rem;
+      color: var(--gray-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .css-bar-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 130px 1fr 48px;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 540px) {
+      .bar-row {
+        grid-template-columns: 165px 1fr 56px;
+      }
+    }
+
+    .bar-label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--gray-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-track {
+      height: 14px;
+      background: var(--gray-light);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green-primary), #4CAF50);
+      border-radius: var(--radius-pill);
+      transition: width 0.6s var(--ease);
+    }
+
+    .bar-value {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--green-primary);
+      text-align: right;
+    }
+
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .ranking-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: var(--gray-light);
+      transition: background-color 0.2s var(--ease);
+    }
+
+    .ranking-item:hover {
+      background: var(--green-tint);
+    }
+
+    .ranking-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .rank-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 1px solid var(--border-color);
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gray-dark);
+      flex-shrink: 0;
+    }
+
+    .ranking-item:nth-child(1) .rank-num {
+      background: var(--green-primary);
+      color: var(--white);
+      border-color: var(--green-primary);
+    }
+
+    .ranking-item:nth-child(2) .rank-num,
+    .ranking-item:nth-child(3) .rank-num {
+      background: var(--green-light);
+      color: var(--green-primary);
+      border-color: rgba(46, 125, 50, 0.25);
+    }
+
+    .ranking-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ranking-views {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--gray-muted);
+      white-space: nowrap;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(20, 28, 22, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      transition: opacity 0.22s var(--ease);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-color);
+      transform: scale(0.96) translateY(8px);
+      transition: transform 0.25s var(--ease);
+    }
+
+    .modal-backdrop.open .modal-dialog {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 1.25rem 1.5rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.95rem;
+    }
+
+    @media (min-width: 520px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .form-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--gray-dark);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.58rem 0.78rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--gray-light);
+      font-size: 0.875rem;
+      outline: none;
+      transition: all 0.2s var(--ease);
+    }
+
+    .form-control:focus {
+      background: var(--white);
+      border-color: var(--green-primary);
+      box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.12);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 82px;
+    }
+
+    .modal-footer {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.65rem;
+      background: #FAFAFA;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 80;
+      background: var(--gray-dark);
+      color: var(--white);
+      padding: 0.75rem 1.15rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s var(--ease);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Print Styles for Pot Label */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #printable-label, #printable-label * {
+        visibility: visible !important;
+      }
+      #printable-label {
+        position: fixed !important;
+        left: 50% !important;
+        top: 50% !important;
+        transform: translate(-50%, -50%) !important;
+        box-shadow: none !important;
+        border: 2px dashed #2E7D32 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="navigateTo('dashboard')" title="Ir al Dashboard">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">GreenCode</span>
+          <span class="brand-tag">Smart Nursery SaaS</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs admin-only" aria-label="Navegación principal">
+        <button class="nav-tab active" data-view="dashboard" onclick="navigateTo('dashboard')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Dashboard
+        </button>
+        <button class="nav-tab" data-view="stats" onclick="navigateTo('stats')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Estadísticas
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="client-switch-wrap" id="client-switch-wrap">
+          <span class="client-switch-label">Modo Cliente</span>
+          <label class="switch" title="Simular experiencia real del cliente final">
+            <input type="checkbox" id="client-mode-toggle" onchange="toggleClientMode(this.checked)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main SPA Container -->
+  <main class="main-container">
+
+    <!-- Client Mode Bar (visible only in Modo Cliente) -->
+    <div class="client-mode-bar" id="client-mode-bar">
+      <div style="display:flex;align-items:center;gap:0.5rem;">
+        <span class="badge badge-qr"><span class="qr-dot"></span> Vista Cliente Final</span>
+        <span style="font-size:0.84rem;color:var(--gray-muted);">Simulando escaneo de QR en tienda</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.5rem;">
+        <label for="client-plant-select" style="font-size:0.8rem;font-weight:600;color:var(--gray-muted);">Probar otra ficha:</label>
+        <select id="client-plant-select" class="client-select" onchange="openPublicSheet(this.value)"></select>
+      </div>
+    </div>
+
+    <!-- MÓDULO 1: DASHBOARD DEL VIVERO -->
+    <section id="view-dashboard" class="view-section active admin-only">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Panel del Vivero</h1>
+          <p class="page-subtitle">Gestioná tus especies, códigos QR y fichas digitales de cuidados.</p>
+        </div>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="resetDemoData()" title="Restaurar las 10 plantas iniciales">
+            Restaurar Demo
+          </button>
+          <button class="btn btn-primary" onclick="openPlantModal()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            + Nueva Planta
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Total de especies</div>
+            <div class="kpi-value" id="kpi-species">0</div>
+            <div class="kpi-trend">Catálogo activo</div>
+          </div>
+          <div class="kpi-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-7"/><path d="M9 12c-3.5 0-6-2.5-6-6 3.5 0 6 2.5 6 6Z"/><path d="M15 12c3.5 0 6-2.5 6-6-3.5 0-6 2.5-6 6Z"/><path d="M12 15c0-4 2-7 2-10-2 0-4 3-4 10Z"/></svg>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">QR generados</div>
+            <div class="kpi-value" id="kpi-qrs">0</div>
+            <div class="kpi-trend">100% activos</div>
+          </div>
+          <div class="kpi-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3h-3"/><path d="M14 20h7"/></svg>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Visualizaciones simuladas</div>
+            <div class="kpi-value" id="kpi-views">0</div>
+            <div class="kpi-trend">Escaneos en vivero</div>
+          </div>
+          <div class="kpi-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Filter Toolbar -->
+      <div class="toolbar">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="search-input" class="search-input" placeholder="Buscar por nombre común, científico o categoría..." oninput="renderDashboard()" />
+        </div>
+        <div class="filter-pills" id="category-filters"></div>
+      </div>
+
+      <!-- Species List -->
+      <div class="species-grid" id="species-grid"></div>
+    </section>
+
+    <!-- MÓDULO 4: VISTA QR -->
+    <section id="view-qr" class="view-section admin-only">
+      <div style="margin-bottom:1.25rem;">
+        <button class="btn btn-secondary btn-sm" onclick="navigateTo('dashboard')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Volver al Dashboard
+        </button>
+      </div>
+
+      <div class="qr-layout">
+        <div class="panel-card">
+          <span class="badge badge-qr" style="margin-bottom:0.75rem;"><span class="qr-dot"></span> Código QR Activo</span>
+          <h2 class="page-title" id="qr-plant-name">Monstera Deliciosa</h2>
+          <p class="page-subtitle" id="qr-plant-sci" style="font-style:italic;">Monstera deliciosa</p>
+
+          <div class="qr-url-box">
+            <span id="qr-url-text">https://greencode.app/planta/monstera-deliciosa</span>
+            <button class="btn btn-soft btn-sm" onclick="copyQrUrl()">Copiar</button>
+          </div>
+
+          <p style="font-size:0.86rem;color:var(--gray-muted);margin-bottom:1.25rem;">
+            Este código QR redirige a la ficha pública optimizada para móviles. Podés descargarlo en alta calidad o imprimir la etiqueta lista para colocar en la maceta.
+          </p>
+
+          <div class="qr-actions-stack">
+            <button class="btn btn-primary" onclick="downloadQrPng()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Descargar QR
+            </button>
+            <button class="btn btn-secondary" onclick="window.print()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Imprimir Etiqueta
+            </button>
+            <button class="btn btn-soft btn-full" onclick="openPublicSheet(currentQrPlantId)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              Abrir Ficha Pública
+            </button>
+          </div>
+        </div>
+
+        <!-- Etiqueta para Maceta -->
+        <div class="label-stage">
+          <div class="label-stage-hint">Vista previa — Etiqueta para maceta</div>
+          <div class="pot-label" id="printable-label">
+            <div class="pot-label-hole"></div>
+            <div class="pot-label-brand">GREENCODE</div>
+            <div class="pot-label-qr" id="pot-label-qr-container"></div>
+            <div class="pot-label-name" id="label-plant-name">Monstera Deliciosa</div>
+            <div class="pot-label-sci" id="label-plant-sci">Monstera deliciosa</div>
+            <div class="pot-label-cta">Escanee para ver cuidados</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÓDULO 5: FICHA PÚBLICA -->
+    <section id="view-public" class="view-section">
+      <div class="public-wrapper">
+        <div class="public-topbar admin-only">
+          <button class="btn btn-secondary btn-sm" onclick="navigateTo('dashboard')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            Volver al Panel
+          </button>
+          <button class="btn btn-soft btn-sm" onclick="openQrView(currentPublicPlantId)">
+            Ver QR de esta planta
+          </button>
+        </div>
+
+        <article class="public-card" id="public-sheet-card"></article>
+
+        <div class="public-footer-brand">
+          Ficha digital generada con <strong>GreenCode</strong> · Cuidados verificados por tu vivero
+        </div>
+      </div>
+    </section>
+
+    <!-- MÓDULO 6: ESTADÍSTICAS DEMO -->
+    <section id="view-stats" class="view-section admin-only">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Estadísticas de Escaneos</h1>
+          <p class="page-subtitle">Rendimiento de tus códigos QR y especies más consultadas por clientes.</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="panel-card">
+          <h2 class="chart-title">Top plantas más vistas</h2>
+          <p class="chart-sub">Visualizaciones acumuladas por escaneo QR</p>
+          <div class="css-bar-chart" id="stats-bar-chart"></div>
+        </div>
+
+        <div class="panel-card">
+          <h2 class="chart-title">Ranking de Popularidad</h2>
+          <p class="chart-sub">Ordenado por interés de los visitantes</p>
+          <div class="ranking-list" id="stats-ranking-list"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MÓDULO 3: MODAL NUEVA / EDITAR PLANTA -->
+  <div class="modal-backdrop" id="plant-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">Nueva Planta</h2>
+        <button class="btn-icon" onclick="closePlantModal()" aria-label="Cerrar modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="plant-form" onsubmit="savePlant(event)">
+        <div class="modal-body">
+          <input type="hidden" id="field-id" />
+          <div class="form-grid">
+            <div class="form-grid form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="field-name">Nombre común *</label>
+                <input class="form-control" id="field-name" type="text" required placeholder="Ej. Monstera Deliciosa" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="field-sci">Nombre científico *</label>
+                <input class="form-control" id="field-sci" type="text" required placeholder="Ej. Monstera deliciosa" />
+              </div>
+            </div>
+
+            <div class="form-grid form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="field-category">Categoría *</label>
+                <select class="form-control" id="field-category" required>
+                  <option value="Interior">Interior</option>
+                  <option value="Exterior">Exterior</option>
+                  <option value="Suculentas">Suculentas</option>
+                  <option value="Aromáticas">Aromáticas</option>
+                  <option value="Cactus">Cactus</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="field-difficulty">Dificultad</label>
+                <select class="form-control" id="field-difficulty">
+                  <option value="Fácil">🟢 Fácil</option>
+                  <option value="Intermedia">🟡 Intermedia</option>
+                  <option value="Avanzada">🔴 Avanzada</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="field-light">Luz *</label>
+                <input class="form-control" id="field-light" type="text" required placeholder="Ej. Luz indirecta brillante" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="field-water">Riego *</label>
+                <input class="form-control" id="field-water" type="text" required placeholder="Ej. Moderado (1-2 veces/sem)" />
+              </div>
+            </div>
+
+            <div class="form-grid form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="field-location">Ubicación</label>
+                <input class="form-control" id="field-location" type="text" placeholder="Ej. Living o galería luminosa" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="field-substrate">Sustrato</label>
+                <input class="form-control" id="field-substrate" type="text" placeholder="Ej. Aireado con turba y perlita" />
+              </div>
+            </div>
+
+            <div class="form-grid form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="field-pets">Mascotas</label>
+                <select class="form-control" id="field-pets">
+                  <option value="Segura para mascotas">Segura para mascotas</option>
+                  <option value="Precaución (levemente tóxica)">Precaución (levemente tóxica)</option>
+                  <option value="Tóxica si se ingiere">Tóxica si se ingiere</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="field-image">URL Imagen (opcional)</label>
+                <input class="form-control" id="field-image" type="url" placeholder="https://... (dejar vacío para ilustración)" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="field-description">Descripción *</label>
+              <textarea class="form-control" id="field-description" required placeholder="Describe sus características principales y consejos clave para el cliente..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closePlantModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="modal-submit-btn">Guardar y Generar QR</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // 1. PURE VANILLA JS QR CODE GENERATOR (Byte Mode, ECC Level M, Auto-Version)
+    //    Zero external dependencies. Produces real scannable QR matrices.
+    // =========================================================================
+    const QRGen = (() => {
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]]);
+
+      function rsGenPoly(deg) {
+        let poly = [1];
+        for (let i = 0; i < deg; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], EXP[i]);
+          }
+          poly = next;
+        }
+        return poly;
+      }
+
+      function rsEncode(data, ecLen) {
+        const gen = rsGenPoly(ecLen);
+        const res = new Uint8Array(data.length + ecLen);
+        res.set(data);
+        for (let i = 0; i < data.length; i++) {
+          const coef = res[i];
+          if (coef !== 0) {
+            for (let j = 0; j < gen.length; j++) {
+              res[i + j] ^= gfMul(gen[j], coef);
+            }
+          }
+        }
+        return res.slice(data.length);
+      }
+
+      // Version configs for ECC Level M: [version, totalDataBytes, ecBytesPerBlock, numBlocks, alignPositions]
+      const VERSIONS = [
+        null,
+        [1, 16, 10, 1, []],
+        [2, 28, 16, 1, [6, 18]],
+        [3, 44, 26, 1, [6, 22]],
+        [4, 64, 18, 2, [6, 26]],
+        [5, 86, 24, 2, [6, 30]],
+        [6, 108, 16, 4, [6, 34]]
+      ];
+
+      function buildMatrix(text) {
+        const bytes = new TextEncoder().encode(text);
+        let cfg = null;
+        for (let v = 1; v < VERSIONS.length; v++) {
+          const cap = VERSIONS[v][1];
+          // 4 bits mode + 8 bits len + data + 4 bits terminator
+          if (Math.ceil((12 + bytes.length * 8) / 8) <= cap) {
+            cfg = VERSIONS[v];
+            break;
+          }
+        }
+        if (!cfg) cfg = VERSIONS[6];
+
+        const [ver, totalData, ecPerBlock, numBlocks, alignPos] = cfg;
+        const size = ver * 4 + 17;
+
+        // Build bitstream
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+        };
+        pushBits(0b0100, 4); // Byte mode
+        pushBits(bytes.length, 8);
+        for (const b of bytes) pushBits(b, 8);
+        const maxBits = totalData * 8;
+        for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+        while (bits.length % 8 !== 0) bits.push(0);
+        const padBytes = [0xec, 0x11];
+        let pIdx = 0;
+        while (bits.length < maxBits) {
+          pushBits(padBytes[pIdx % 2], 8);
+          pIdx++;
+        }
+
+        const dataBytes = new Uint8Array(totalData);
+        for (let i = 0; i < totalData; i++) {
+          let b = 0;
+          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i * 8 + j];
+          dataBytes[i] = b;
+        }
+
+        // Split into blocks & compute ECC
+        const blockSize = Math.floor(totalData / numBlocks);
+        const extraBlocks = totalData % numBlocks;
+        const dataBlocks = [];
+        const ecBlocks = [];
+        let offset = 0;
+        for (let b = 0; b < numBlocks; b++) {
+          const len = blockSize + (b >= numBlocks - extraBlocks ? 1 : 0);
+          const slice = dataBytes.slice(offset, offset + len);
+          offset += len;
+          dataBlocks.push(slice);
+          ecBlocks.push(rsEncode(slice, ecPerBlock));
+        }
+
+        // Interleave
+        const finalBytes = [];
+        const maxBlockLen = Math.max(...dataBlocks.map(d => d.length));
+        for (let i = 0; i < maxBlockLen; i++) {
+          for (const d of dataBlocks) if (i < d.length) finalBytes.push(d[i]);
+        }
+        for (let i = 0; i < ecPerBlock; i++) {
+          for (const e of ecBlocks) finalBytes.push(e[i]);
+        }
+
+        // Initialize grid (-1 = unset, 0 = light, 1 = dark)
+        const grid = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+        const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+        const setFunc = (r, c, val) => {
+          if (r >= 0 && r < size && c >= 0 && c < size) {
+            grid[r][c] = val;
+            isFunc[r][c] = 1;
+          }
+        };
+
+        const placeFinder = (r0, c0) => {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const rr = r0 + r, cc = c0 + c;
+              if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+              const inOuter = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+              const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+              const inCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              setFunc(rr, cc, inOuter && (onBorder || inCenter) ? 1 : 0);
+            }
+          }
+        };
+
+        placeFinder(0, 0);
+        placeFinder(0, size - 7);
+        placeFinder(size - 7, 0);
+
+        // Alignment patterns
+        for (const r of alignPos) {
+          for (const c of alignPos) {
+            if ((r === 6 && c === 6) || (r === 6 && c === size - 7) || (r === size - 7 && c === 6)) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+                setFunc(r + dr, c + dc, dark ? 1 : 0);
+              }
+            }
+          }
+        }
+
+        // Timing patterns
+        for (let i = 8; i < size - 8; i++) {
+          setFunc(6, i, i % 2 === 0 ? 1 : 0);
+          setFunc(i, 6, i % 2 === 0 ? 1 : 0);
+        }
+
+        // Dark module & reserve format info
+        setFunc(size - 8, 8, 1);
+        for (let i = 0; i < 9; i++) {
+          if (!isFunc[8][i]) setFunc(8, i, 0);
+          if (!isFunc[i][8]) setFunc(i, 8, 0);
+        }
+        for (let i = size - 8; i < size; i++) {
+          if (!isFunc[8][i]) setFunc(8, i, 0);
+          if (!isFunc[i][8]) setFunc(i, 8, 0);
+        }
+
+        // Place data bits (zigzag)
+        let bitIdx = 0;
+        const totalBits = finalBytes.length * 8;
+        let dir = -1;
+        for (let col = size - 1; col > 0; col -= 2) {
+          if (col === 6) col--;
+          for (let i = 0; i < size; i++) {
+            const row = dir === -1 ? size - 1 - i : i;
+            for (let dc = 0; dc < 2; dc++) {
+              const c = col - dc;
+              if (!isFunc[row][c]) {
+                let bit = 0;
+                if (bitIdx < totalBits) {
+                  bit = (finalBytes[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+                  bitIdx++;
+                }
+                // Apply mask 0: (row + col) % 2 === 0
+                if ((row + c) % 2 === 0) bit ^= 1;
+                grid[row][c] = bit;
+              }
+            }
+          }
+          dir = -dir;
+        }
+
+        // Format info for ECC M (00) + Mask 0 (000) => 15-bit BCH: 0b101010000010010
+        const fmt = 0b101010000010010;
+        for (let i = 0; i < 15; i++) {
+          const bit = (fmt >> (14 - i)) & 1;
+          if (i < 6) grid[8][i] = bit;
+          else if (i < 8) grid[8][i + 1] = bit;
+          else grid[8][size - 15 + i] = bit;
+
+          if (i < 8) grid[size - 1 - i][8] = bit;
+          else if (i < 9) grid[15 - i][8] = bit;
+          else grid[14 - i][8] = bit;
+        }
+
+        return grid;
+      }
+
+      function renderToCanvas(text, sizePx = 320, fg = '#1B3B1E', bg = '#FFFFFF') {
+        const matrix = buildMatrix(text);
+        const n = matrix.length;
+        const quiet = 2;
+        const total = n + quiet * 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = sizePx;
+        canvas.height = sizePx;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, sizePx, sizePx);
+        const cell = sizePx / total;
+        ctx.fillStyle = fg;
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (matrix[r][c] === 1) {
+              ctx.fillRect(
+                Math.floor((c + quiet) * cell),
+                Math.floor((r + quiet) * cell),
+                Math.ceil(cell),
+                Math.ceil(cell)
+              );
+            }
+          }
+        }
+        return canvas;
+      }
+
+      return { renderToCanvas };
+    })();
+
+    // =========================================================================
+    // 2. BOTANICAL SVG ART GENERATOR (Offline-proof, crisp editorial artwork)
+    // =========================================================================
+    function createBotanicalDataUrl(plantType, accent = '#2E7D32', bg = '#E8F5E9') {
+      const shapes = {
+        monstera: `
+          <ellipse cx="200" cy="245" rx="68" ry="12" fill="rgba(0,0,0,0.06)"/>
+          <path d="M155 210 L245 210 L233 245 L167 245 Z" fill="#D7CCC8"/>
+          <path d="M150 202 H250 V214 H150 Z" rx="6" fill="#EFEBE9"/>
+          <path d="M200 202 C200 155 180 120 150 95" stroke="#1B5E20" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M200 202 C205 145 225 110 250 85" stroke="#2E7D32" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M150 95 C115 70 95 105 112 135 C128 160 165 152 172 125 C175 110 165 102 150 95 Z" fill="#2E7D32"/>
+          <path d="M250 85 C288 62 308 100 288 134 C272 162 232 152 225 122 C222 105 234 95 250 85 Z" fill="#388E3C"/>
+          <path d="M200 125 C178 58 222 58 200 125 Z" fill="#43A047"/>
+          <circle cx="128" cy="118" r="6" fill="${bg}"/><circle cx="272" cy="112" r="7" fill="${bg}"/>
+        `,
+        potus: `
+          <ellipse cx="200" cy="245" rx="64" ry="10" fill="rgba(0,0,0,0.06)"/>
+          <path d="M155 170 L245 170 L232 235 L168 235 Z" fill="#EFEBE9"/>
+          <path d="M175 170 C150 130 130 155 120 205" stroke="#2E7D32" stroke-width="4" fill="none"/>
+          <path d="M225 170 C255 130 278 160 282 215" stroke="#388E3C" stroke-width="4" fill="none"/>
+          <path d="M145 138 C130 122 108 138 125 156 C138 168 156 150 145 138 Z" fill="#43A047"/>
+          <path d="M122 188 C102 178 92 204 114 212 C130 218 136 196 122 188 Z" fill="#66BB6A"/>
+          <path d="M255 138 C272 122 292 140 274 158 C260 170 242 152 255 138 Z" fill="#2E7D32"/>
+          <path d="M280 192 C300 184 308 210 286 218 C270 222 266 198 280 192 Z" fill="#81C784"/>
+          <path d="M200 118 C178 90 222 90 200 118 Z" fill="#4CAF50"/>
+        `,
+        sansevieria: `
+          <ellipse cx="200" cy="245" rx="64" ry="10" fill="rgba(0,0,0,0.06)"/>
+          <path d="M160 190 L240 190 L230 242 L170 242 Z" fill="#E0E0E0"/>
+          <path d="M178 190 L165 82 L188 190 Z" fill="#2E7D32"/>
+          <path d="M192 190 L200 58 L212 190 Z" fill="#388E3C"/>
+          <path d="M212 190 L234 78 L226 190 Z" fill="#43A047"/>
+          <path d="M165 82 L173 190" stroke="#A5D6A7" stroke-width="3"/>
+          <path d="M200 58 L204 190" stroke="#C8E6C9" stroke-width="3"/>
+        `,
+        ficus: `
+          <ellipse cx="200" cy="245" rx="66" ry="10" fill="rgba(0,0,0,0.06)"/>
+          <path d="M162 195 L238 195 L228 242 L172 242 Z" fill="#D7CCC8"/>
+          <path d="M200 195 V105" stroke="#5D4037" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="165" cy="135" rx="34" ry="18" transform="rotate(-25 165 135)" fill="#1B5E20"/>
+          <ellipse cx="235" cy="130" rx="34" ry="18" transform="rotate(25 235 130)" fill="#2E7D32"/>
+          <ellipse cx="200" cy="88" rx="26" ry="38" fill="#388E3C"/>
+          <line x1="200" y1="60" x2="200" y2="120" stroke="#A5D6A7" stroke-width="2"/>
+        `,
+        aloe: `
+          <ellipse cx="200" cy="245" rx="64" ry="10" fill="rgba(0,0,0,0.06)"/>
+          <path d="M160 195 L240 195 L228 242 L172 242 Z" fill="#FFCCBC"/>
+          <path d="M188 195 C170 155 142 125 128 110 C152 135 172 165 182 195 Z" fill="#43A047"/>
+          <path d="M212 195 C230 155 258 125 272 110 C248 135 228 165 218 195 Z" fill="#43A047"/>
+          <path d="M192 195 C188 140 194 95 200 68 C206 95 212 140 208 195 Z" fill="#66BB6A"/>
+          <path d="M175 195 C155 165 130 150 115 145 C140 158 158 175 170 195 Z" fill="#2E7D32"/>
+          <path d="M225 195 C245 165 270 150 285 145 C260 158 242 175 230 195 Z" fill="#2E7D32"/>
+        `,
+        lavanda: `
+          <ellipse cx="200" cy="245" rx="64" ry="10" fill="rgba(0,0,0,0.06)"/>
+          <path d="M162 195 L238 195 L228 242 L172 242 Z" fill="#E0E0E0"/>
+          <path d="M185 195 L168 95 M200 195 L200 78 M215 195 L232 95" stroke="#558B2F" stroke-width="3.5" stroke-linecap="round"/>
+          <g fill="#7E57C2">
+            <ellipse cx="168" cy="95" rx="9" ry="18"/><ellipse cx="168" cy="115" rx="8" ry="12"/>
+            <ellipse cx="200" cy="78" rx="10" ry="22"/><ellipse cx="200" cy="104" rx="9" ry="14"/>
+            <ellipse cx="232" cy="95" rx="9" ry="18"/><ellipse cx="232" cy="115" rx="8" ry="12"/>
+          </g>
+        `,
+        romero: `
+          <ellipse cx="200" cy="245" rx="64" ry="10" fill="rgba(0,0,0,0.06)"/>
+          <path d="M162 195 L238 195 L228 242 L172 242 Z" fill="#D7CCC8"/>
+          <path d="M200 195 V80 M200 160 L155 112 M200 150 L245 108" stroke="#5D4037" stroke-width="4" stroke-linecap="round"/>
+          <g stroke="#2E7D32" stroke-width="4" stroke-linecap="round">
+            <line x1="200" y1="90" x2="184" y2="76"/><line x1="200" y1="90" x2="216" y2="76"/>
+            <line x1="200" y1="115" x2="180" y2="100"/><line x1="200" y1="115" x2="220" y2="100"/>
+            <line x1="175" y1="132" x2="152" y2="128"/><line x1="225" y1="128" x2="248" y2="124"/>
+          </g>
+        `,
+        jazmin: `
+          <ellipse cx="200" cy="245" rx="64" ry="10" fill="rgba(0,0,0,0.06)"/>
+          <path d="M162 195 L238 195 L228 242 L172 242 Z" fill="#EFEBE9"/>
+          <path d="M200 195 C180 155 160 120 175 88 C190 110 215 125 225 92" stroke="#2E7D32" stroke-width="4" fill="none"/>
+          <ellipse cx="165" cy="142" rx="18" ry="10" fill="#388E3C"/>
+          <ellipse cx="230" cy="148" rx="18" ry="10" fill="#43A047"/>
+          <g fill="#FFFFFF" stroke="#E0E0E0" stroke-width="1.5">
+            <circle cx="175" cy="88" r="14"/><circle cx="225" cy="92" r="14"/><circle cx="202" cy="122" r="12"/>
+          </g>
+          <circle cx="175" cy="88" r="4" fill="#FBC02D"/><circle cx="225" cy="92" r="4" fill="#FBC02D"/><circle cx="202" cy="122" r="3.5" fill="#FBC02D"/>
+        `,
+        cactus: `
+          <ellipse cx="200" cy="245" rx="64" ry="10" fill="rgba(0,0,0,0.06)"/>
+          <path d="M158 195 L242 195 L230 242 L170 242 Z" fill="#FFCCBC"/>
+          <ellipse cx="200" cy="155" rx="48" ry="52" fill="#2E7D32"/>
+          <ellipse cx="200" cy="155" rx="28" ry="52" fill="#388E3C"/>
+          <ellipse cx="200" cy="155" rx="10" ry="52" fill="#43A047"/>
+          <circle cx="200" cy="96" r="13" fill="#EC407A"/>
+          <circle cx="200" cy="96" r="5" fill="#FBC02D"/>
+        `,
+        crassula: `
+          <ellipse cx="200" cy="245" rx="64" ry="10" fill="rgba(0,0,0,0.06)"/>
+          <path d="M162 195 L238 195 L228 242 L172 242 Z" fill="#E0E0E0"/>
+          <path d="M200 195 V120 M200 155 L165 125 M200 148 L235 120" stroke="#795548" stroke-width="7" stroke-linecap="round"/>
+          <g fill="#43A047">
+            <ellipse cx="156" cy="118" rx="16" ry="11" transform="rotate(-20 156 118)"/>
+            <ellipse cx="176" cy="108" rx="15" ry="10" transform="rotate(15 176 108)"/>
+            <ellipse cx="200" cy="96" rx="18" ry="12"/>
+            <ellipse cx="226" cy="108" rx="15" ry="10" transform="rotate(-15 226 108)"/>
+            <ellipse cx="244" cy="120" rx="16" ry="11" transform="rotate(20 244 120)"/>
+          </g>
+        `
+      };
+
+      const art = shapes[plantType] || shapes.monstera;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bg}"/>
+            <stop offset="100%" stop-color="#FFFFFF"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="280" fill="url(#g)"/>
+        <circle cx="320" cy="60" r="70" fill="${accent}" opacity="0.06"/>
+        <circle cx="80" cy="220" r="55" fill="${accent}" opacity="0.05"/>
+        ${art}
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    // =========================================================================
+    // 3. MÓDULO 2: BASE DE DATOS DE DEMO (10 ESPECIES PRECARGADAS)
+    // =========================================================================
+    const STORAGE_KEY = 'greencode_plants_v2';
+
+    const INITIAL_PLANTS = [
+      {
+        id: 'monstera-deliciosa',
+        name: 'Monstera Deliciosa',
+        scientificName: 'Monstera deliciosa',
+        category: 'Interior',
+        difficulty: 'Fácil',
+        light: 'Luz indirecta brillante',
+        water: 'Moderado (1 vez/sem)',
+        location: 'Interior luminoso, sin sol directo',
+        substrate: 'Sustrato aireado con turba y perlita',
+        pets: 'Tóxica si se ingiere',
+        description: 'Famosa por sus hojas grandes con cortes naturales (fenestraciones). Es resistente, purifica el aire y aporta un estilo tropical sofisticado a cualquier ambiente.',
+        image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Monstera_deliciosa2.jpg/960px-Monstera_deliciosa2.jpg',
+        views: 186,
+        qrActive: true
+      },
+      {
+        id: 'potus',
+        name: 'Potus',
+        scientificName: 'Epipremnum aureum',
+        category: 'Interior',
+        difficulty: 'Fácil',
+        light: 'Luz media a indirecta',
+        water: 'Cada 7 a 10 días',
+        location: 'Estantes altos o macetas colgantes',
+        substrate: 'Universal bien drenado',
+        pets: 'Tóxica si se ingiere',
+        description: 'La planta colgante más agradecida para principiantes. Crece rápido incluso en espacios con poca luz y avisa doblando ligeramente sus hojas cuando necesita agua.',
+        image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Money_Plant_%28Epipremnum_aureum%29_4.jpg/960px-Money_Plant_%28Epipremnum_aureum%29_4.jpg',
+        views: 142,
+        qrActive: true
+      },
+      {
+        id: 'sansevieria',
+        name: 'Sansevieria',
+        scientificName: 'Dracaena trifasciata',
+        category: 'Interior',
+        difficulty: 'Fácil',
+        light: 'Tolera poca luz o sol suave',
+        water: 'Escaso (cada 15-20 días)',
+        location: 'Dormitorios, oficinas o recibidores',
+        substrate: 'Con buen drenaje y arena',
+        pets: 'Precaución (levemente tóxica)',
+        description: 'Conocida como Lengua de Suegra. Extremadamente resistente, ideal para quienes viajan o recién empiezan. Libera oxígeno durante la noche.',
+        image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Snake_Plant_%28Sansevieria_trifasciata_%27Laurentii%27%29.jpg/960px-Snake_Plant_%28Sansevieria_trifasciata_%27Laurentii%27%29.jpg',
+        views: 98,
+        qrActive: true
+      },
+      {
+        id: 'ficus-elastica',
+        name: 'Ficus Elástica',
+        scientificName: 'Ficus elastica',
+        category: 'Interior',
+        difficulty: 'Intermedia',
+        light: 'Luz abundante sin sol fuerte',
+        water: 'Cuando seque la capa superior',
+        location: 'Interior cerca de ventanas',
+        substrate: 'Fértil, suelto y drenante',
+        pets: 'Tóxica si se ingiere',
+        description: 'Árbol de caucho de porte elegante con hojas gruesas y brillantes. Limpiar sus hojas con un paño húmedo potencia su brillo y fotosíntesis.',
+        image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Ficus_elastica_leaves_02.JPG/960px-Ficus_elastica_leaves_02.JPG',
+        views: 84,
+        qrActive: true
+      },
+      {
+        id: 'aloe-vera',
+        name: 'Aloe Vera',
+        scientificName: 'Aloe barbadensis miller',
+        category: 'Suculentas',
+        difficulty: 'Fácil',
+        light: 'Sol directo suave o mucha luz',
+        water: 'Cada 15 días en verano',
+        location: 'Balcón luminoso o ventana soleada',
+        substrate: 'Para cactus y suculentas',
+        pets: 'Precaución (levemente tóxica)',
+        description: 'Suculenta medicinal muy valorada por el gel calmante de sus hojas. Requiere maceta con excelente drenaje para evitar encharcamientos.',
+        image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Aloe_Vera.jpg/960px-Aloe_Vera.jpg',
+        views: 76,
+        qrActive: true
+      },
+      {
+        id: 'lavanda',
+        name: 'Lavanda',
+        scientificName: 'Lavandula angustifolia',
+        category: 'Aromáticas',
+        difficulty: 'Intermedia',
+        light: 'Pleno sol (6+ horas)',
+        water: 'Moderado, sin encharcar',
+        location: 'Exterior, jardín o balcón soleado',
+        substrate: 'Ligero, alcalino y drenante',
+        pets: 'Segura para mascotas',
+        description: 'Aromática mediterránea de flores violetas intensas y fragancia relajante. Atrae polinizadores y requiere buena ventilación.',
+        image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/%28MHNT%29_Bombus_pascuorum_on_Lavandula_angustifolia.jpg/960px-%28MHNT%29_Bombus_pascuorum_on_Lavandula_angustifolia.jpg',
+        views: 110,
+        qrActive: true
+      },
+      {
+        id: 'romero',
+        name: 'Romero',
+        scientificName: 'Salvia rosmarinus',
+        category: 'Aromáticas',
+        difficulty: 'Fácil',
+        light: 'Sol directo abundante',
+        water: 'Bajo, tolera sequía',
+        location: 'Balcón, terraza o huerta',
+        substrate: 'Arenoso con excelente drenaje',
+        pets: 'Segura para mascotas',
+        description: 'Arbusto aromático culinario muy rústico y perfumado. Ideal para tener cerca de la cocina con buena exposición solar.',
+        image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Rosemary_in_bloom.JPG/960px-Rosemary_in_bloom.JPG',
+        views: 64,
+        qrActive: true
+      },
+      {
+        id: 'jazmin',
+        name: 'Jazmín',
+        scientificName: 'Jasminum officinale',
+        category: 'Exterior',
+        difficulty: 'Intermedia',
+        light: 'Sol directo o semisombra luminosa',
+        water: 'Frecuente en primavera/verano',
+        location: 'Pérgolas, cercos o macetas grandes',
+        substrate: 'Rico en materia orgánica',
+        pets: 'Segura para mascotas',
+        description: 'Trepadora clásica de flores blancas estrelladas y perfume inconfundible al atardecer. Agradece tutores para guiar su crecimiento.',
+        image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Jasminum_officinale.JPG/960px-Jasminum_officinale.JPG',
+        views: 92,
+        qrActive: true
+      },
+      {
+        id: 'echinopsis',
+        name: 'Echinopsis',
+        scientificName: 'Echinopsis oxygona',
+        category: 'Cactus',
+        difficulty: 'Fácil',
+        light: 'Mucho sol directo',
+        water: 'Muy escaso (cada 20-30 días)',
+        location: 'Exterior protegido o ventana sur',
+        substrate: 'Mineral, 50% arena gruesa/perlita',
+        pets: 'Segura (cuidado con espinas)',
+        description: 'Cactus globoso famoso por producir enormes flores rosadas o blancas en forma de trompeta durante el verano.',
+        image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Echinopsis_oxygona_%285%29.jpg/960px-Echinopsis_oxygona_%285%29.jpg',
+        views: 53,
+        qrActive: true
+      },
+      {
+        id: 'crassula-ovata',
+        name: 'Crassula Ovata',
+        scientificName: 'Crassula ovata',
+        category: 'Suculentas',
+        difficulty: 'Fácil',
+        light: 'Luz intensa o sol de mañana',
+        water: 'Cuando el sustrato esté 100% seco',
+        location: 'Interior muy luminoso o exterior suave',
+        substrate: 'Especial para suculentas',
+        pets: 'Precaución (levemente tóxica)',
+        description: 'Conocida como Árbol de Jade. Sus hojas carnosas almacenan agua y sus tallos se vuelven leñosos con los años, tomando forma de pequeño bonsái.',
+        image: 'https://upload.wikimedia.org/wikipedia/commons/5/5a/Crassula_ovata_700.jpg',
+        views: 71,
+        qrActive: true
+      }
+    ];
+
+    // =========================================================================
+    // 4. STATE & PERSISTENCE (LOCAL STORAGE)
+    // =========================================================================
+    let plants = [];
+    let activeCategory = 'Todas';
+    let currentView = 'dashboard';
+    let currentQrPlantId = null;
+    let currentPublicPlantId = null;
+    let isClientMode = false;
+
+    function loadPlants() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            plants = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Error leyendo LocalStorage:', e);
+      }
+      plants = JSON.parse(JSON.stringify(INITIAL_PLANTS));
+      savePlants();
+    }
+
+    function savePlants() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(plants));
+      } catch (e) {
+        console.warn('Error guardando en LocalStorage:', e);
+      }
+    }
+
+    function resetDemoData() {
+      plants = JSON.parse(JSON.stringify(INITIAL_PLANTS));
+      savePlants();
+      activeCategory = 'Todas';
+      document.getElementById('search-input').value = '';
+      renderDashboard();
+      renderStats();
+      showToast('Base de datos de demo restaurada (10 especies)');
+    }
+
+    function slugify(str) {
+      return str
+        .toString()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
+    // =========================================================================
+    // 5. SPA NAVIGATION & CLIENT MODE
+    // =========================================================================
+    function navigateTo(viewName) {
+      if (isClientMode && viewName !== 'public') {
+        viewName = 'public';
+      }
+      currentView = viewName;
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.view === viewName);
+      });
+
+      if (viewName === 'dashboard') renderDashboard();
+      if (viewName === 'stats') renderStats();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleClientMode(enabled) {
+      isClientMode = enabled;
+      document.body.classList.toggle('client-mode', enabled);
+      document.getElementById('client-switch-wrap').classList.toggle('active', enabled);
+
+      if (enabled) {
+        populateClientSelect();
+        const targetId = currentPublicPlantId || plants[0]?.id;
+        if (targetId) {
+          openPublicSheet(targetId, false);
+        }
+        showToast('Modo Cliente activado: vista limpia de comprador');
+      } else {
+        navigateTo('dashboard');
+        showToast('Modo Administrador restaurado');
+      }
+    }
+
+    function populateClientSelect() {
+      const sel = document.getElementById('client-plant-select');
+      sel.innerHTML = plants
+        .map(p => `<option value="${p.id}" ${p.id === currentPublicPlantId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`)
+        .join('');
+    }
+
+    // =========================================================================
+    // 6. MÓDULO 1: RENDER DASHBOARD
+    // =========================================================================
+    function renderDashboard() {
+      const totalSpecies = plants.length;
+      const totalQrs = plants.filter(p => p.qrActive).length;
+      const totalViews = plants.reduce((sum, p) => sum + (p.views || 0), 0);
+
+      document.getElementById('kpi-species').textContent = totalSpecies;
+      document.getElementById('kpi-qrs').textContent = totalQrs;
+      document.getElementById('kpi-views').textContent = totalViews.toLocaleString('es-AR');
+
+      // Category filters
+      const categories = ['Todas', ...new Set(plants.map(p => p.category))];
+      if (!categories.includes(activeCategory)) activeCategory = 'Todas';
+      document.getElementById('category-filters').innerHTML = categories
+        .map(cat => `<button class="filter-pill ${cat === activeCategory ? 'active' : ''}" onclick="setCategory('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>`)
+        .join('');
+
+      // Filter list
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const filtered = plants.filter(p => {
+        const matchCat = activeCategory === 'Todas' || p.category === activeCategory;
+        const matchText =
+          !query ||
+          p.name.toLowerCase().includes(query) ||
+          p.scientificName.toLowerCase().includes(query) ||
+          p.category.toLowerCase().includes(query);
+        return matchCat && matchText;
+      });
+
+      const grid = document.getElementById('species-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1;">
+            <p style="font-weight:600;color:var(--gray-dark);margin-bottom:0.35rem;">No se encontraron especies</p>
+            <p style="font-size:0.86rem;">Probá con otro término de búsqueda o agregá una nueva planta.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map(p => `
+          <article class="plant-card">
+            <div class="plant-card-top">
+              <img class="plant-thumb" src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" onerror="this.src='${createBotanicalDataUrl('monstera')}'" />
+              <div class="plant-meta">
+                <h3 class="plant-name">${escapeHtml(p.name)}</h3>
+                <div class="plant-scientific">${escapeHtml(p.scientificName)}</div>
+                <div class="badges-row">
+                  <span class="badge badge-category">${escapeHtml(p.category)}</span>
+                  <span class="badge badge-qr"><span class="qr-dot"></span> QR Activo</span>
+                </div>
+              </div>
+            </div>
+            <div class="plant-card-actions">
+              <button class="btn btn-soft btn-sm" onclick="openQrView('${p.id}')">Ver QR</button>
+              <button class="btn btn-secondary btn-sm" onclick="openPublicSheet('${p.id}')">Ver Ficha</button>
+              <button class="btn btn-secondary btn-sm" onclick="openPlantModal('${p.id}')">Editar</button>
+            </div>
+          </article>
+        `)
+        .join('');
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderDashboard();
+    }
+
+    // =========================================================================
+    // 7. MÓDULO 3: MODAL NUEVA / EDITAR PLANTA
+    // =========================================================================
+    function openPlantModal(plantId = null) {
+      const modal = document.getElementById('plant-modal');
+      const form = document.getElementById('plant-form');
+      form.reset();
+
+      if (plantId) {
+        const p = plants.find(item => item.id === plantId);
+        if (!p) return;
+        document.getElementById('modal-title').textContent = 'Editar Planta';
+        document.getElementById('modal-submit-btn').textContent = 'Guardar Cambios';
+        document.getElementById('field-id').value = p.id;
+        document.getElementById('field-name').value = p.name;
+        document.getElementById('field-sci').value = p.scientificName;
+        document.getElementById('field-category').value = p.category;
+        document.getElementById('field-difficulty').value = p.difficulty;
+        document.getElementById('field-light').value = p.light;
+        document.getElementById('field-water').value = p.water;
+        document.getElementById('field-location').value = p.location || '';
+        document.getElementById('field-substrate').value = p.substrate || '';
+        document.getElementById('field-pets').value = p.pets || 'Segura para mascotas';
+        document.getElementById('field-image').value = p.image.startsWith('data:') ? '' : p.image;
+        document.getElementById('field-description').value = p.description;
+      } else {
+        document.getElementById('modal-title').textContent = 'Nueva Planta';
+        document.getElementById('modal-submit-btn').textContent = 'Guardar y Generar QR';
+        document.getElementById('field-id').value = '';
+      }
+
+      modal.classList.add('open');
+      setTimeout(() => document.getElementById('field-name').focus(), 100);
+    }
+
+    function closePlantModal() {
+      document.getElementById('plant-modal').classList.remove('open');
+    }
+
+    function savePlant(e) {
+      e.preventDefault();
+      const existingId = document.getElementById('field-id').value;
+      const name = document.getElementById('field-name').value.trim();
+      const scientificName = document.getElementById('field-sci').value.trim();
+      const category = document.getElementById('field-category').value;
+      const difficulty = document.getElementById('field-difficulty').value;
+      const light = document.getElementById('field-light').value.trim();
+      const water = document.getElementById('field-water').value.trim();
+      const location = document.getElementById('field-location').value.trim() || 'Ambiente luminoso';
+      const substrate = document.getElementById('field-substrate').value.trim() || 'Sustrato universal drenante';
+      const pets = document.getElementById('field-pets').value;
+      const imageInput = document.getElementById('field-image').value.trim();
+      const description = document.getElementById('field-description').value.trim();
+
+      const fallbackArt = createBotanicalDataUrl(
+        category === 'Suculentas' ? 'crassula' : category === 'Cactus' ? 'cactus' : category === 'Aromáticas' ? 'lavanda' : 'monstera'
+      );
+
+      if (existingId) {
+        const idx = plants.findIndex(p => p.id === existingId);
+        if (idx !== -1) {
+          plants[idx] = {
+            ...plants[idx],
+            name,
+            scientificName,
+            category,
+            difficulty,
+            light,
+            water,
+            location,
+            substrate,
+            pets,
+            description,
+            image: imageInput || (plants[idx].image.startsWith('data:') ? plants[idx].image : fallbackArt)
+          };
+          savePlants();
+          closePlantModal();
+          renderDashboard();
+          showToast(`"${name}" actualizada correctamente`);
+        }
+      } else {
+        let baseSlug = slugify(name) || 'planta';
+        let uniqueSlug = baseSlug;
+        let counter = 2;
+        while (plants.some(p => p.id === uniqueSlug)) {
+          uniqueSlug = `${baseSlug}-${counter++}`;
+        }
+
+        const newPlant = {
+          id: uniqueSlug,
+          name,
+          scientificName,
+          category,
+          difficulty,
+          light,
+          water,
+          location,
+          substrate,
+          pets,
+          description,
+          image: imageInput || fallbackArt,
+          views: 1,
+          qrActive: true
+        };
+        plants.unshift(newPlant);
+        savePlants();
+        closePlantModal();
+        renderDashboard();
+        showToast(`"${name}" agregada y QR generado`);
+      }
+    }
+
+    // =========================================================================
+    // 8. MÓDULO 4: VISTA QR & ETIQUETA PARA MACETA
+    // =========================================================================
+    function getPlantUrl(plantId) {
+      return `https://greencode.app/planta/${plantId}`;
+    }
+
+    function openQrView(plantId) {
+      const p = plants.find(item => item.id === plantId);
+      if (!p) return;
+      currentQrPlantId = p.id;
+
+      const url = getPlantUrl(p.id);
+      document.getElementById('qr-plant-name').textContent = p.name;
+      document.getElementById('qr-plant-sci').textContent = p.scientificName;
+      document.getElementById('qr-url-text').textContent = url;
+      document.getElementById('label-plant-name').textContent = p.name;
+      document.getElementById('label-plant-sci').textContent = p.scientificName;
+
+      const container = document.getElementById('pot-label-qr-container');
+      container.innerHTML = '';
+      const canvas = QRGen.renderToCanvas(url, 340, '#1F2937', '#FFFFFF');
+      container.appendChild(canvas);
+
+      navigateTo('qr');
+    }
+
+    function copyQrUrl() {
+      const url = getPlantUrl(currentQrPlantId);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => showToast('URL copiada al portapapeles'));
+      } else {
+        showToast(url);
+      }
+    }
+
+    function downloadQrPng() {
+      const p = plants.find(item => item.id === currentQrPlantId);
+      if (!p) return;
+      const canvas = QRGen.renderToCanvas(getPlantUrl(p.id), 600, '#1B3B1E', '#FFFFFF');
+      const link = document.createElement('a');
+      link.download = `greencode-qr-${p.id}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Código QR descargado en PNG');
+    }
+
+    // =========================================================================
+    // 9. MÓDULO 5: FICHA PÚBLICA (EXPERIENCIA CLIENTE FINAL)
+    // =========================================================================
+    function getDifficultyBadge(diff) {
+      if (diff === 'Avanzada') return '🔴 Avanzada';
+      if (diff === 'Intermedia') return '🟡 Intermedia';
+      return '🟢 Fácil';
+    }
+
+    function openPublicSheet(plantId, countView = true) {
+      const p = plants.find(item => item.id === plantId);
+      if (!p) return;
+      currentPublicPlantId = p.id;
+
+      if (countView) {
+        p.views = (p.views || 0) + 1;
+        savePlants();
+      }
+
+      if (isClientMode) {
+        populateClientSelect();
+      }
+
+      const waMsg = encodeURIComponent(`Hola! Escaneé el QR de GreenCode y quiero consultar por la planta "${p.name}".`);
+      const waUrl = `https://wa.me/5491100000000?text=${waMsg}`;
+
+      document.getElementById('public-sheet-card').innerHTML = `
+        <div class="public-hero">
+          <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" onerror="this.src='${createBotanicalDataUrl('monstera')}'" />
+          <span class="public-hero-badge">${escapeHtml(p.category)}</span>
+        </div>
+        <div class="public-body">
+          <div class="public-title-row">
+            <div>
+              <h1 class="public-title">${escapeHtml(p.name)}</h1>
+              <div class="public-scientific">${escapeHtml(p.scientificName)}</div>
+            </div>
+            <span class="difficulty-pill">${getDifficultyBadge(p.difficulty)}</span>
+          </div>
+
+          <div class="care-grid">
+            <div class="care-card">
+              <div class="care-card-label">☀️ Luz</div>
+              <div class="care-card-value">${escapeHtml(p.light)}</div>
+            </div>
+            <div class="care-card">
+              <div class="care-card-label">💧 Riego</div>
+              <div class="care-card-value">${escapeHtml(p.water)}</div>
+            </div>
+            <div class="care-card">
+              <div class="care-card-label">🏠 Ubicación</div>
+              <div class="care-card-value">${escapeHtml(p.location || 'Interior luminoso')}</div>
+            </div>
+            <div class="care-card">
+              <div class="care-card-label">🌱 Sustrato</div>
+              <div class="care-card-value">${escapeHtml(p.substrate || 'Universal drenante')}</div>
+            </div>
+            <div class="care-card" style="grid-column: span 2;">
+              <div class="care-card-label">🐾 Mascotas</div>
+              <div class="care-card-value">${escapeHtml(p.pets || 'Consultar')}</div>
+            </div>
+          </div>
+
+          <div class="public-desc-box">
+            <div class="public-desc-title">Sobre esta especie</div>
+            <p class="public-desc-text">${escapeHtml(p.description)}</p>
+          </div>
+
+          <a class="btn-whatsapp" href="${waUrl}" target="_blank" rel="noopener noreferrer" onclick="handleWhatsAppClick(event, '${escapeHtml(p.name)}')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            Consultar al vivero por WhatsApp
+          </a>
+        </div>
+      `;
+
+      navigateTo('public');
+    }
+
+    function handleWhatsAppClick(e, plantName) {
+      e.preventDefault();
+      showToast(`Simulación WhatsApp: consulta enviada sobre "${plantName}"`);
+    }
+
+    // =========================================================================
+    // 10. MÓDULO 6: ESTADÍSTICAS DEMO (GRÁFICO HTML + CSS)
+    // =========================================================================
+    function renderStats() {
+      const sorted = [...plants].sort((a, b) => (b.views || 0) - (a.views || 0));
+      const top = sorted.slice(0, 7);
+      const maxViews = Math.max(...top.map(p => p.views || 0), 1);
+
+      document.getElementById('stats-bar-chart').innerHTML = top
+        .map(p => {
+          const pct = Math.round(((p.views || 0) / maxViews) * 100);
+          return `
+            <div class="bar-row">
+              <div class="bar-label" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: ${pct}%"></div>
+              </div>
+              <div class="bar-value">${p.views || 0}</div>
+            </div>
+          `;
+        })
+        .join('');
+
+      document.getElementById('stats-ranking-list').innerHTML = sorted
+        .slice(0, 8)
+        .map((p, idx) => `
+          <div class="ranking-item" style="cursor:pointer;" onclick="openPublicSheet('${p.id}', false)">
+            <div class="ranking-left">
+              <span class="rank-num">${idx + 1}</span>
+              <span class="ranking-name">${escapeHtml(p.name)}</span>
+            </div>
+            <span class="ranking-views">${p.views || 0} vistas</span>
+          </div>
+        `)
+        .join('');
+    }
+
+    // =========================================================================
+    // 11. HELPERS & INIT
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str == null) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    // Close modal on backdrop click or Escape
+    document.getElementById('plant-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'plant-modal') closePlantModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closePlantModal();
+    });
+
+    // Boot
+    loadPlants();
+    renderDashboard();
+  </script>
+</body>
+</html>
