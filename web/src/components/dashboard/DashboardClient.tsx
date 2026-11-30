@@ -68,6 +68,8 @@ export function DashboardClient({
   const [showPlantModal, setShowPlantModal] = useState(false);
   const [editingPlantId, setEditingPlantId] = useState<string | null>(null);
   const [showCatalogModal, setShowCatalogModal] = useState(false);
+  const [catalogQuery, setCatalogQuery] = useState('');
+  const [catalogCategory, setCatalogCategory] = useState('Todas');
   const [showPrintModal, setShowPrintModal] = useState(false);
   const [printMode, setPrintMode] = useState<'fill_page' | 'copies' | 'once'>('fill_page');
   const [printLayout, setPrintLayout] = useState<'3x4' | '4x6' | 'thermal_60x40'>('3x4');
@@ -813,9 +815,14 @@ export function DashboardClient({
       {/* Modal Importar Catálogo */}
       {showCatalogModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-          <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold">Importar desde Catálogo</h2>
+          <div className="flex max-h-[85vh] w-full max-w-xl flex-col rounded-3xl bg-white p-6 shadow-xl">
+            <div className="mb-3 flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-bold">Importar desde Catálogo</h2>
+                <p className="text-xs text-neutral-500">
+                  {masterSpecies.length} especies disponibles para importar en 1 clic
+                </p>
+              </div>
               <button
                 onClick={() => setShowCatalogModal(false)}
                 className="rounded-lg p-1 text-neutral-400 hover:bg-neutral-100"
@@ -823,39 +830,89 @@ export function DashboardClient({
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="space-y-2.5">
-              {masterSpecies.map((spec) => (
-                <div
-                  key={spec.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-neutral-200 p-3"
-                >
-                  <div className="flex items-center gap-3">
-                    {spec.default_image_url && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={spec.default_image_url}
-                        alt={spec.name}
-                        className="h-10 w-10 rounded-lg object-cover"
-                      />
-                    )}
-                    <div>
-                      <div className="text-sm font-bold text-neutral-900">
-                        {spec.name}
-                      </div>
-                      <div className="text-xs italic text-neutral-500">
-                        {spec.scientific_name} · {spec.category}
+
+            <div className="mb-3 space-y-2">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+                <input
+                  type="text"
+                  value={catalogQuery}
+                  onChange={(e) => setCatalogQuery(e.target.value)}
+                  placeholder="Buscar especie (ej. Ceibo, Limonero, Lavanda, Potus)..."
+                  className="w-full rounded-xl border border-neutral-200 bg-neutral-50 py-2 pl-9 pr-3 text-sm outline-none focus:border-[#2E7D32] focus:bg-white"
+                />
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {categories.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setCatalogCategory(c)}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                      catalogCategory === c
+                        ? 'bg-[#2E7D32] text-white'
+                        : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                    }`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex-1 space-y-2 overflow-y-auto pr-1">
+              {(() => {
+                const cq = catalogQuery.trim().toLowerCase();
+                const matches = masterSpecies.filter((s) => {
+                  const okCat = catalogCategory === 'Todas' || s.category === catalogCategory;
+                  const okTxt =
+                    !cq ||
+                    s.name.toLowerCase().includes(cq) ||
+                    s.scientific_name.toLowerCase().includes(cq);
+                  return okCat && okTxt;
+                });
+
+                if (matches.length === 0) {
+                  return (
+                    <div className="py-8 text-center text-xs text-neutral-500">
+                      No se encontraron especies con ese filtro.
+                    </div>
+                  );
+                }
+
+                return matches.slice(0, 60).map((spec) => (
+                  <div
+                    key={spec.id}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-neutral-200 p-3"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      {spec.default_image_url && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={spec.default_image_url}
+                          alt={spec.name}
+                          className="h-10 w-10 shrink-0 rounded-lg object-cover"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-bold text-neutral-900">
+                          {spec.name}
+                        </div>
+                        <div className="truncate text-xs italic text-neutral-500">
+                          {spec.scientific_name} · {spec.category}
+                        </div>
                       </div>
                     </div>
+                    <button
+                      disabled={saving}
+                      onClick={() => handleImportSpecies(spec)}
+                      className="shrink-0 rounded-lg bg-[#E8F5E9] px-3 py-1.5 text-xs font-semibold text-[#2E7D32] hover:bg-[#d8eedb] disabled:opacity-50"
+                    >
+                      Importar
+                    </button>
                   </div>
-                  <button
-                    disabled={saving}
-                    onClick={() => handleImportSpecies(spec)}
-                    className="rounded-lg bg-[#E8F5E9] px-3 py-1.5 text-xs font-semibold text-[#2E7D32] hover:bg-[#d8eedb] disabled:opacity-50"
-                  >
-                    Importar
-                  </button>
-                </div>
-              ))}
+                ));
+              })()}
             </div>
           </div>
         </div>
