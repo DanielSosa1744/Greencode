@@ -347,7 +347,7 @@ export function DashboardClient({
     <div className="min-h-screen bg-[#F5F5F5] text-[#333333]">
       <DashboardNav nurseryName={nursery.name} plan={nursery.plan} />
 
-      <main className="mx-auto max-w-6xl px-5 py-8">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         {/* Header & Actions */}
         <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
@@ -466,7 +466,7 @@ export function DashboardClient({
             </p>
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filtered.map((p) => {
               const checked = selectedIds.includes(p.id);
               return (

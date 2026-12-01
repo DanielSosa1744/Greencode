@@ -108,388 +108,408 @@ export function PublicPlantSheet({ plant, nursery }: PublicPlantSheetProps) {
   ];
 
   return (
-    <article className="mx-auto max-w-xl overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-lg">
-      {/* Galería */}
-      <div className="relative h-72 w-full bg-[#E8F5E9] sm:h-80">
-        {currentPhoto ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={currentPhoto}
-            alt={`${plant.name} - vista ${activeIdx + 1}`}
-            className="h-full w-full object-cover transition-opacity duration-300"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-sm font-medium text-[#2E7D32]">
-            {plant.name}
-          </div>
-        )}
+    <article className="mx-auto max-w-xl overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-lg lg:max-w-6xl lg:p-8">
+      <div className="lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
+        {/* Columna Izquierda: Galería + Píldoras + WhatsApp en Desktop */}
+        <div className="lg:sticky lg:top-8 lg:col-span-5">
+          <div className="relative h-72 w-full overflow-hidden bg-[#E8F5E9] sm:h-80 lg:h-[420px] lg:rounded-2xl">
+            {currentPhoto ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={currentPhoto}
+                alt={`${plant.name} - vista ${activeIdx + 1}`}
+                className="h-full w-full object-cover transition-opacity duration-300"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-sm font-medium text-[#2E7D32]">
+                {plant.name}
+              </div>
+            )}
 
-        <span
-          className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold shadow-sm backdrop-blur"
-          style={{ color: accent }}
-        >
-          {plant.category}
-        </span>
-
-        {nursery.logo_url && (
-          <div className="absolute right-4 top-4 flex items-center gap-2 rounded-full bg-white/95 px-2.5 py-1 shadow-sm backdrop-blur">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={nursery.logo_url}
-              alt={nursery.name}
-              className="h-5 w-5 rounded-full object-cover"
-            />
-            <span className="text-[11px] font-bold text-neutral-800">
-              {nursery.name}
+            <span
+              className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold shadow-sm backdrop-blur"
+              style={{ color: accent }}
+            >
+              {plant.category}
             </span>
+
+            {nursery.logo_url && (
+              <div className="absolute right-4 top-4 flex items-center gap-2 rounded-full bg-white/95 px-2.5 py-1 shadow-sm backdrop-blur">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={nursery.logo_url}
+                  alt={nursery.name}
+                  className="h-5 w-5 rounded-full object-cover"
+                />
+                <span className="text-[11px] font-bold text-neutral-800">
+                  {nursery.name}
+                </span>
+              </div>
+            )}
+
+            {photos.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveIdx((prev) => (prev - 1 + photos.length) % photos.length)
+                  }
+                  aria-label="Foto anterior"
+                  className="absolute left-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-neutral-800 shadow-sm backdrop-blur transition hover:bg-white"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveIdx((prev) => (prev + 1) % photos.length)}
+                  aria-label="Siguiente foto"
+                  className="absolute right-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-neutral-800 shadow-sm backdrop-blur transition hover:bg-white"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+
+                <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1 backdrop-blur-sm">
+                  {photos.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setActiveIdx(idx)}
+                      aria-label={`Ver foto ${idx + 1}`}
+                      className={`h-1.5 rounded-full transition-all ${
+                        idx === activeIdx ? 'w-4 bg-white' : 'w-1.5 bg-white/60'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
           </div>
-        )}
 
-        {photos.length > 1 && (
-          <>
-            <button
-              type="button"
-              onClick={() =>
-                setActiveIdx((prev) => (prev - 1 + photos.length) % photos.length)
-              }
-              aria-label="Foto anterior"
-              className="absolute left-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-neutral-800 shadow-sm backdrop-blur transition hover:bg-white"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveIdx((prev) => (prev + 1) % photos.length)}
-              aria-label="Siguiente foto"
-              className="absolute right-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-neutral-800 shadow-sm backdrop-blur transition hover:bg-white"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-
-            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1 backdrop-blur-sm">
-              {photos.map((_, idx) => (
+          {photos.length > 1 && (
+            <div className="flex gap-2 border-b border-neutral-100 bg-neutral-50/70 px-6 py-2.5 lg:mt-3 lg:border-b-0 lg:bg-transparent lg:px-0 lg:py-0">
+              {photos.map((url, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => setActiveIdx(idx)}
-                  aria-label={`Ver foto ${idx + 1}`}
-                  className={`h-1.5 rounded-full transition-all ${
-                    idx === activeIdx ? 'w-4 bg-white' : 'w-1.5 bg-white/60'
+                  className={`relative h-14 w-16 overflow-hidden rounded-xl border-2 transition ${
+                    idx === activeIdx
+                      ? 'border-[#2E7D32] shadow-sm'
+                      : 'border-transparent opacity-70 hover:opacity-100'
                   }`}
-                />
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={url}
+                    alt={`${plant.name} miniatura ${idx + 1}`}
+                    className="h-full w-full object-cover"
+                  />
+                </button>
               ))}
             </div>
-          </>
-        )}
-      </div>
+          )}
 
-      {photos.length > 1 && (
-        <div className="flex gap-2 border-b border-neutral-100 bg-neutral-50/70 px-6 py-2.5">
-          {photos.map((url, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => setActiveIdx(idx)}
-              className={`relative h-14 w-16 overflow-hidden rounded-xl border-2 transition ${
-                idx === activeIdx
-                  ? 'border-[#2E7D32] shadow-sm'
-                  : 'border-transparent opacity-70 hover:opacity-100'
-              }`}
+          {/* CTA WhatsApp fijo en desktop debajo de la galería */}
+          <div className="mt-5 hidden lg:block">
+            <a
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={handleWhatsAppClick}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-5 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-[#20BD5A]"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={url}
-                alt={`${plant.name} miniatura ${idx + 1}`}
-                className="h-full w-full object-cover"
-              />
-            </button>
-          ))}
+              <MessageCircle className="h-4 w-4" />
+              Consultar a {nursery.name} por WhatsApp
+            </a>
+          </div>
         </div>
-      )}
 
-      <div className="p-6 sm:p-8">
-        {/* Encabezado */}
-        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl">
-              {plant.name}
-            </h1>
-            <p className="mt-1 text-sm italic text-neutral-500">
-              {plant.scientific_name}
+        {/* Columna Derecha: Encabezado, Especificaciones, Descripción y Pestañas */}
+        <div className="p-6 sm:p-8 lg:col-span-7 lg:p-0">
+          {/* Encabezado */}
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h1 className="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl lg:text-4xl">
+                {plant.name}
+              </h1>
+              <p className="mt-1 text-sm italic text-neutral-500">
+                {plant.scientific_name}
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-3.5 py-1.5 text-xs font-bold text-neutral-800">
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: diffDotColor }}
+              />
+              {plant.difficulty}
+            </span>
+          </div>
+
+          {/* Píldoras rápidas de decisión */}
+          <div className="mb-5 flex flex-wrap gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1 text-[11px] font-semibold text-neutral-700">
+              <Snowflake className="h-3.5 w-3.5 text-neutral-500" />
+              {care.frost_resistance}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1 text-[11px] font-semibold text-neutral-700">
+              <PawPrint className="h-3.5 w-3.5 text-neutral-500" />
+              {plant.pets}
+            </span>
+          </div>
+
+          {/* Grilla 6 tarjetas esenciales */}
+          <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="rounded-2xl bg-neutral-100/80 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-500">
+                <Sun className="h-3.5 w-3.5 text-neutral-600" /> Luz
+              </div>
+              <div className="mt-1 text-sm font-semibold text-neutral-900">
+                {plant.light}
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-neutral-100/80 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-500">
+                <Droplets className="h-3.5 w-3.5 text-neutral-600" /> Riego
+              </div>
+              <div className="mt-1 text-sm font-semibold text-neutral-900">
+                {plant.water}
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-neutral-100/80 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-500">
+                <Ruler className="h-3.5 w-3.5 text-neutral-600" /> Porte en 5 años
+              </div>
+              <div className="mt-1 text-sm font-semibold text-neutral-900">
+                {care.size_5_years}
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-neutral-100/80 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-500">
+                <Flower2 className="h-3.5 w-3.5 text-neutral-600" /> Floración
+              </div>
+              <div className="mt-1 text-sm font-semibold text-neutral-900">
+                {care.flowering}
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-neutral-100/80 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-500">
+                <Home className="h-3.5 w-3.5 text-neutral-600" /> Ubicación
+              </div>
+              <div className="mt-1 text-sm font-semibold text-neutral-900">
+                {plant.location}
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-neutral-100/80 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-500">
+                <Sprout className="h-3.5 w-3.5 text-neutral-600" /> Sustrato
+              </div>
+              <div className="mt-1 text-sm font-semibold text-neutral-900">
+                {plant.substrate}
+              </div>
+            </div>
+          </div>
+
+          {/* Descripción */}
+          <div className="mb-6">
+            <h2 className="mb-1.5 text-sm font-bold text-neutral-900">
+              Sobre esta especie
+            </h2>
+            <p className="text-sm leading-relaxed text-neutral-600">
+              {plant.description}
             </p>
           </div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-3.5 py-1.5 text-xs font-bold text-neutral-800">
-            <span
-              className="h-2 w-2 rounded-full"
-              style={{ backgroundColor: diffDotColor }}
-            />
-            {plant.difficulty}
-          </span>
-        </div>
 
-        {/* Píldoras rápidas de decisión (sin emojis) */}
-        <div className="mb-5 flex flex-wrap gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1 text-[11px] font-semibold text-neutral-700">
-            <Snowflake className="h-3.5 w-3.5 text-neutral-500" />
-            {care.frost_resistance}
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1 text-[11px] font-semibold text-neutral-700">
-            <PawPrint className="h-3.5 w-3.5 text-neutral-500" />
-            {plant.pets}
-          </span>
-        </div>
+          {/* Pestañas Posventa */}
+          <div className="mb-6 lg:mb-0">
+            <div className="mb-4 grid grid-cols-3 gap-1 rounded-2xl bg-neutral-100 p-1">
+              <button
+                type="button"
+                onClick={() => setActiveTab('care')}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition ${
+                  activeTab === 'care'
+                    ? 'bg-white text-neutral-900 shadow-sm'
+                    : 'text-neutral-600 hover:text-neutral-900'
+                }`}
+              >
+                <Calendar className="h-3.5 w-3.5" />
+                Calendario
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('diagnosis')}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition ${
+                  activeTab === 'diagnosis'
+                    ? 'bg-white text-neutral-900 shadow-sm'
+                    : 'text-neutral-600 hover:text-neutral-900'
+                }`}
+              >
+                <Stethoscope className="h-3.5 w-3.5" />
+                Diagnóstico
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('faq')}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition ${
+                  activeTab === 'faq'
+                    ? 'bg-white text-neutral-900 shadow-sm'
+                    : 'text-neutral-600 hover:text-neutral-900'
+                }`}
+              >
+                <HelpCircle className="h-3.5 w-3.5" />
+                Preguntas
+              </button>
+            </div>
 
-        {/* Grilla 6 tarjetas esenciales */}
-        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl bg-neutral-100/80 p-3.5">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-500">
-              <Sun className="h-3.5 w-3.5 text-neutral-600" /> Luz
-            </div>
-            <div className="mt-1 text-sm font-semibold text-neutral-900">
-              {plant.light}
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-neutral-100/80 p-3.5">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-500">
-              <Droplets className="h-3.5 w-3.5 text-neutral-600" /> Riego
-            </div>
-            <div className="mt-1 text-sm font-semibold text-neutral-900">
-              {plant.water}
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-neutral-100/80 p-3.5">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-500">
-              <Ruler className="h-3.5 w-3.5 text-neutral-600" /> Porte en 5 años
-            </div>
-            <div className="mt-1 text-sm font-semibold text-neutral-900">
-              {care.size_5_years}
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-neutral-100/80 p-3.5">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-500">
-              <Flower2 className="h-3.5 w-3.5 text-neutral-600" /> Floración
-            </div>
-            <div className="mt-1 text-sm font-semibold text-neutral-900">
-              {care.flowering}
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-neutral-100/80 p-3.5">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-500">
-              <Home className="h-3.5 w-3.5 text-neutral-600" /> Ubicación
-            </div>
-            <div className="mt-1 text-sm font-semibold text-neutral-900">
-              {plant.location}
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-neutral-100/80 p-3.5">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-500">
-              <Sprout className="h-3.5 w-3.5 text-neutral-600" /> Sustrato
-            </div>
-            <div className="mt-1 text-sm font-semibold text-neutral-900">
-              {plant.substrate}
-            </div>
-          </div>
-        </div>
-
-        {/* Descripción */}
-        <div className="mb-6">
-          <h2 className="mb-1.5 text-sm font-bold text-neutral-900">
-            Sobre esta especie
-          </h2>
-          <p className="text-sm leading-relaxed text-neutral-600">
-            {plant.description}
-          </p>
-        </div>
-
-        {/* Pestañas Posventa */}
-        <div className="mb-6">
-          <div className="mb-4 grid grid-cols-3 gap-1 rounded-2xl bg-neutral-100 p-1">
-            <button
-              type="button"
-              onClick={() => setActiveTab('care')}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition ${
-                activeTab === 'care'
-                  ? 'bg-white text-neutral-900 shadow-sm'
-                  : 'text-neutral-600 hover:text-neutral-900'
-              }`}
-            >
-              <Calendar className="h-3.5 w-3.5" />
-              Calendario
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('diagnosis')}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition ${
-                activeTab === 'diagnosis'
-                  ? 'bg-white text-neutral-900 shadow-sm'
-                  : 'text-neutral-600 hover:text-neutral-900'
-              }`}
-            >
-              <Stethoscope className="h-3.5 w-3.5" />
-              Diagnóstico
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('faq')}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition ${
-                activeTab === 'faq'
-                  ? 'bg-white text-neutral-900 shadow-sm'
-                  : 'text-neutral-600 hover:text-neutral-900'
-              }`}
-            >
-              <HelpCircle className="h-3.5 w-3.5" />
-              Preguntas
-            </button>
-          </div>
-
-          {activeTab === 'care' && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <div className="rounded-2xl border border-neutral-200 p-3.5">
-                  <div className="text-xs font-bold text-[#2E7D32]">Primavera</div>
-                  <p className="mt-1 text-xs leading-relaxed text-neutral-600">
-                    {care.calendar.spring}
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-neutral-200 p-3.5">
-                  <div className="text-xs font-bold text-neutral-900">Verano</div>
-                  <p className="mt-1 text-xs leading-relaxed text-neutral-600">
-                    {care.calendar.summer}
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-neutral-200 p-3.5">
-                  <div className="text-xs font-bold text-neutral-900">Otoño</div>
-                  <p className="mt-1 text-xs leading-relaxed text-neutral-600">
-                    {care.calendar.autumn}
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-neutral-200 p-3.5">
-                  <div className="text-xs font-bold text-neutral-900">Invierno</div>
-                  <p className="mt-1 text-xs leading-relaxed text-neutral-600">
-                    {care.calendar.winter}
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-2.5 rounded-2xl bg-neutral-50 p-4">
-                <div className="flex items-start gap-2.5">
-                  <Scissors className="mt-0.5 h-4 w-4 shrink-0 text-neutral-600" />
-                  <div>
-                    <div className="text-xs font-bold text-neutral-900">Poda</div>
-                    <p className="text-xs text-neutral-600">{care.pruning}</p>
+            {activeTab === 'care' && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-neutral-200 p-3.5">
+                    <div className="text-xs font-bold text-[#2E7D32]">Primavera</div>
+                    <p className="mt-1 text-xs leading-relaxed text-neutral-600">
+                      {care.calendar.spring}
+                    </p>
                   </div>
-                </div>
-                <div className="flex items-start gap-2.5">
-                  <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-neutral-600" />
-                  <div>
-                    <div className="text-xs font-bold text-neutral-900">
-                      Fertilización
-                    </div>
-                    <p className="text-xs text-neutral-600">
-                      {care.fertilization}
+                  <div className="rounded-2xl border border-neutral-200 p-3.5">
+                    <div className="text-xs font-bold text-neutral-900">Verano</div>
+                    <p className="mt-1 text-xs leading-relaxed text-neutral-600">
+                      {care.calendar.summer}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-neutral-200 p-3.5">
+                    <div className="text-xs font-bold text-neutral-900">Otoño</div>
+                    <p className="mt-1 text-xs leading-relaxed text-neutral-600">
+                      {care.calendar.autumn}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-neutral-200 p-3.5">
+                    <div className="text-xs font-bold text-neutral-900">Invierno</div>
+                    <p className="mt-1 text-xs leading-relaxed text-neutral-600">
+                      {care.calendar.winter}
                     </p>
                   </div>
                 </div>
-                <div className="flex items-start gap-2.5">
-                  <Users className="mt-0.5 h-4 w-4 shrink-0 text-neutral-600" />
-                  <div>
-                    <div className="text-xs font-bold text-neutral-900">
-                      Combina bien con
-                    </div>
-                    <p className="text-xs text-neutral-600">
-                      {care.compatibility.join(' · ')}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
 
-          {activeTab === 'diagnosis' && (
-            <div className="space-y-2">
-              {diagItems.map((item) => {
-                const isOpen = openDiag === item.id;
-                return (
-                  <div
-                    key={item.id}
-                    className="overflow-hidden rounded-2xl border border-neutral-200"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setOpenDiag(isOpen ? '' : item.id)}
-                      className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-xs font-bold text-neutral-900 hover:bg-neutral-50"
-                    >
-                      <span>{item.title}</span>
-                      <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-neutral-400 transition-transform ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-                    {isOpen && (
-                      <div className="border-t border-neutral-100 bg-neutral-50/70 px-4 py-3 text-xs leading-relaxed text-neutral-600">
-                        {item.body}
+                <div className="space-y-2.5 rounded-2xl bg-neutral-50 p-4">
+                  <div className="flex items-start gap-2.5">
+                    <Scissors className="mt-0.5 h-4 w-4 shrink-0 text-neutral-600" />
+                    <div>
+                      <div className="text-xs font-bold text-neutral-900">Poda</div>
+                      <p className="text-xs text-neutral-600">{care.pruning}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-neutral-600" />
+                    <div>
+                      <div className="text-xs font-bold text-neutral-900">
+                        Fertilización
                       </div>
-                    )}
+                      <p className="text-xs text-neutral-600">
+                        {care.fertilization}
+                      </p>
+                    </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
+                  <div className="flex items-start gap-2.5">
+                    <Users className="mt-0.5 h-4 w-4 shrink-0 text-neutral-600" />
+                    <div>
+                      <div className="text-xs font-bold text-neutral-900">
+                        Combina bien con
+                      </div>
+                      <p className="text-xs text-neutral-600">
+                        {care.compatibility.join(' · ')}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
-          {activeTab === 'faq' && (
-            <div className="space-y-2.5">
-              <div className="rounded-2xl border border-neutral-200 p-3.5">
-                <div className="text-xs font-bold text-neutral-900">
-                  ¿La puedo mover de lugar?
-                </div>
-                <p className="mt-1 text-xs text-neutral-600">
-                  {care.faqs.can_move}
-                </p>
+            {activeTab === 'diagnosis' && (
+              <div className="space-y-2">
+                {diagItems.map((item) => {
+                  const isOpen = openDiag === item.id;
+                  return (
+                    <div
+                      key={item.id}
+                      className="overflow-hidden rounded-2xl border border-neutral-200"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setOpenDiag(isOpen ? '' : item.id)}
+                        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-xs font-bold text-neutral-900 hover:bg-neutral-50"
+                      >
+                        <span>{item.title}</span>
+                        <ChevronDown
+                          className={`h-4 w-4 shrink-0 text-neutral-400 transition-transform ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
+                      {isOpen && (
+                        <div className="border-t border-neutral-100 bg-neutral-50/70 px-4 py-3 text-xs leading-relaxed text-neutral-600">
+                          {item.body}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-              <div className="rounded-2xl border border-neutral-200 p-3.5">
-                <div className="text-xs font-bold text-neutral-900">
-                  ¿Pierde las hojas?
+            )}
+
+            {activeTab === 'faq' && (
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                <div className="rounded-2xl border border-neutral-200 p-3.5">
+                  <div className="text-xs font-bold text-neutral-900">
+                    ¿La puedo mover de lugar?
+                  </div>
+                  <p className="mt-1 text-xs text-neutral-600">
+                    {care.faqs.can_move}
+                  </p>
                 </div>
-                <p className="mt-1 text-xs text-neutral-600">
-                  {care.faqs.loses_leaves}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-neutral-200 p-3.5">
-                <div className="text-xs font-bold text-neutral-900">
-                  ¿Necesita mucho mantenimiento? ({care.maintenance})
+                <div className="rounded-2xl border border-neutral-200 p-3.5">
+                  <div className="text-xs font-bold text-neutral-900">
+                    ¿Pierde las hojas?
+                  </div>
+                  <p className="mt-1 text-xs text-neutral-600">
+                    {care.faqs.loses_leaves}
+                  </p>
                 </div>
-                <p className="mt-1 text-xs text-neutral-600">
-                  {care.faqs.maintenance_note}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-neutral-200 p-3.5">
-                <div className="text-xs font-bold text-neutral-900">
-                  ¿Atrae mariposas o picaflores?
+                <div className="rounded-2xl border border-neutral-200 p-3.5">
+                  <div className="text-xs font-bold text-neutral-900">
+                    ¿Necesita mucho mantenimiento? ({care.maintenance})
+                  </div>
+                  <p className="mt-1 text-xs text-neutral-600">
+                    {care.faqs.maintenance_note}
+                  </p>
                 </div>
-                <p className="mt-1 text-xs text-neutral-600">
-                  {care.pollinators}
-                </p>
+                <div className="rounded-2xl border border-neutral-200 p-3.5">
+                  <div className="text-xs font-bold text-neutral-900">
+                    ¿Atrae mariposas o picaflores?
+                  </div>
+                  <p className="mt-1 text-xs text-neutral-600">
+                    {care.pollinators}
+                  </p>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
+
+          {/* CTA WhatsApp en Mobile */}
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={handleWhatsAppClick}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-5 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-[#20BD5A] lg:hidden"
+          >
+            <MessageCircle className="h-4 w-4" />
+            Consultar a {nursery.name} por WhatsApp
+          </a>
         </div>
-
-        <a
-          href={waHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={handleWhatsAppClick}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-5 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-[#20BD5A]"
-        >
-          <MessageCircle className="h-4 w-4" />
-          Consultar a {nursery.name} por WhatsApp
-        </a>
       </div>
     </article>
   );

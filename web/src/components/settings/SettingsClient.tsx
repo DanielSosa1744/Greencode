@@ -88,10 +88,11 @@ export function SettingsClient({ nursery }: SettingsClientProps) {
   };
 
   return (
-    <form
-      onSubmit={handleSave}
-      className="max-w-xl rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8"
-    >
+    <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+      <form
+        onSubmit={handleSave}
+        className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-7"
+      >
       <h2 className="text-lg font-bold text-neutral-900">Datos del Vivero</h2>
       <p className="mt-1 text-xs text-neutral-500">
         Esta información aparece en tus fichas públicas QR y en las etiquetas
@@ -218,5 +219,42 @@ export function SettingsClient({ nursery }: SettingsClientProps) {
         </button>
       </div>
     </form>
+
+    <aside className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-5">
+      <div className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+        Vista previa de marca
+      </div>
+      <div className="mt-4 rounded-2xl border border-neutral-100 bg-neutral-50 p-5">
+        <div className="flex items-center gap-3">
+          <div
+            className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl text-xs font-bold text-white"
+            style={{ backgroundColor: brandColor }}
+          >
+            {logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={logoUrl} alt={name} className="h-full w-full object-cover" />
+            ) : (
+              (name || 'GC').slice(0, 2).toUpperCase()
+            )}
+          </div>
+          <div>
+            <div className="text-sm font-bold text-neutral-900">{name || 'Tu Vivero'}</div>
+            <div className="text-xs text-neutral-500">
+              {whatsapp ? `WhatsApp: +${whatsapp.replace(/\D/g, '')}` : 'Sin WhatsApp configurado'}
+            </div>
+          </div>
+        </div>
+        <div className="mt-4 flex items-center justify-between border-t border-neutral-200 pt-3 text-xs">
+          <span className="font-semibold text-neutral-600">Plan actual</span>
+          <span
+            className="rounded-full px-2.5 py-0.5 font-bold text-white"
+            style={{ backgroundColor: brandColor }}
+          >
+            {nursery.plan.toUpperCase()}
+          </span>
+        </div>
+      </div>
+    </aside>
+  </div>
   );
 }

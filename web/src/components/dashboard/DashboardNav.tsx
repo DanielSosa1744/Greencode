@@ -29,7 +29,7 @@ export function DashboardNav({ nurseryName, plan }: DashboardNavProps) {
 
   return (
     <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link href="/dashboard" className="flex items-center gap-2.5">
           <div className="grid h-9 w-9 place-items-center rounded-xl bg-[#2E7D32] text-white shadow-sm">
             <Leaf className="h-5 w-5" />
@@ -44,7 +44,7 @@ export function DashboardNav({ nurseryName, plan }: DashboardNavProps) {
           </div>
         </Link>
 
-        <nav className="flex items-center gap-1 rounded-full bg-neutral-100 p-1">
+        <nav className="order-3 flex w-full items-center justify-center gap-1 rounded-full bg-neutral-100 p-1 sm:order-2 sm:w-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.href;
@@ -67,7 +67,7 @@ export function DashboardNav({ nurseryName, plan }: DashboardNavProps) {
 
         <button
           onClick={handleSignOut}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50"
+          className="order-2 inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50 sm:order-3"
         >
           <LogOut className="h-3.5 w-3.5" />
           Salir
