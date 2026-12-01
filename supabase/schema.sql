@@ -41,6 +41,7 @@ create table if not exists public.master_species (
   description text not null,
   default_image_url text,
   gallery_urls text[] not null default '{}',
+  care_details jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
 
@@ -64,6 +65,7 @@ create table if not exists public.plants (
   description text not null,
   image_url text,
   gallery_urls text[] not null default '{}',
+  care_details jsonb not null default '{}'::jsonb,
   qr_active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),

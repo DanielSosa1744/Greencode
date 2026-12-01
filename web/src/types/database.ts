@@ -7,6 +7,36 @@ export type PlantCategory =
 
 export type PlantDifficulty = 'Fácil' | 'Intermedia' | 'Avanzada';
 
+export interface CareDetails {
+  frost_resistance?: string;
+  foliage_type?: string;
+  pollinators?: string;
+  size_5_years?: string;
+  growth_speed?: string;
+  flowering?: string;
+  maintenance?: string;
+  pruning?: string;
+  fertilization?: string;
+  compatibility?: string[];
+  calendar?: {
+    spring?: string;
+    summer?: string;
+    autumn?: string;
+    winter?: string;
+  };
+  troubleshooting?: {
+    yellow_leaves?: string;
+    watering_check?: string;
+    no_flowers?: string;
+    pests?: string;
+  };
+  faqs?: {
+    can_move?: string;
+    loses_leaves?: string;
+    maintenance_note?: string;
+  };
+}
+
 export interface Nursery {
   id: string;
   owner_id: string;
@@ -34,6 +64,7 @@ export interface MasterSpecies {
   description: string;
   default_image_url: string | null;
   gallery_urls?: string[] | null;
+  care_details?: CareDetails | null;
 }
 
 export interface Plant {
@@ -53,6 +84,7 @@ export interface Plant {
   description: string;
   image_url: string | null;
   gallery_urls?: string[] | null;
+  care_details?: CareDetails | null;
   qr_active: boolean;
   created_at: string;
   updated_at: string;

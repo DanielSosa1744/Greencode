@@ -295,6 +295,7 @@ export function DashboardClient({
           description: spec.description,
           image_url: spec.default_image_url,
           gallery_urls: spec.gallery_urls || [],
+          care_details: spec.care_details || {},
           qr_active: true,
         })
         .select()
@@ -997,9 +998,9 @@ export function DashboardClient({
                     }
                     className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm"
                   >
-                    <option value="Fácil">🟢 Fácil</option>
-                    <option value="Intermedia">🟡 Intermedia</option>
-                    <option value="Avanzada">🔴 Avanzada</option>
+                    <option value="Fácil">Fácil</option>
+                    <option value="Intermedia">Intermedia</option>
+                    <option value="Avanzada">Avanzada</option>
                   </select>
                 </div>
               </div>

@@ -1,7 +1,27 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
+  Sun,
+  Droplets,
+  Home,
+  Sprout,
+  PawPrint,
+  Snowflake,
+  Ruler,
+  Flower2,
+  Calendar,
+  Stethoscope,
+  HelpCircle,
+  Scissors,
+  FlaskConical,
+  Users,
+  MessageCircle,
+} from 'lucide-react';
+import { getEffectiveCareDetails } from '@/lib/care-defaults';
 import type { Nursery, Plant } from '@/types/database';
 
 interface PublicPlantSheetProps {
@@ -10,14 +30,17 @@ interface PublicPlantSheetProps {
 }
 
 export function PublicPlantSheet({ plant, nursery }: PublicPlantSheetProps) {
-  const photos = [plant.image_url, ...(plant.gallery_urls || [])].filter(
-    (u): u is string => Boolean(u && u.trim())
-  ).slice(0, 3);
+  const photos = [plant.image_url, ...(plant.gallery_urls || [])]
+    .filter((u): u is string => Boolean(u && u.trim()))
+    .slice(0, 3);
 
   const [activeIdx, setActiveIdx] = useState(0);
+  const [activeTab, setActiveTab] = useState<'care' | 'diagnosis' | 'faq'>('care');
+  const [openDiag, setOpenDiag] = useState<string>('yellow_leaves');
+
+  const care = getEffectiveCareDetails(plant);
 
   useEffect(() => {
-    // Registro no bloqueante del escaneo
     fetch('/api/events', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -43,12 +66,12 @@ export function PublicPlantSheet({ plant, nursery }: PublicPlantSheetProps) {
     }).catch(() => {});
   };
 
-  const difficultyLabel =
+  const diffDotColor =
     plant.difficulty === 'Avanzada'
-      ? '🔴 Avanzada'
+      ? '#DC2626'
       : plant.difficulty === 'Intermedia'
-      ? '🟡 Intermedia'
-      : '🟢 Fácil';
+      ? '#D97706'
+      : '#2E7D32';
 
   const phone = (nursery.whatsapp_phone || '').replace(/\D/g, '');
   const message = encodeURIComponent(
@@ -59,9 +82,34 @@ export function PublicPlantSheet({ plant, nursery }: PublicPlantSheetProps) {
     : `https://wa.me/?text=${message}`;
 
   const currentPhoto = photos[activeIdx] || photos[0] || null;
+  const accent = nursery.brand_color || '#2E7D32';
+
+  const diagItems = [
+    {
+      id: 'yellow_leaves',
+      title: '¿Por qué se están poniendo amarillas las hojas?',
+      body: care.troubleshooting.yellow_leaves,
+    },
+    {
+      id: 'watering_check',
+      title: '¿La estoy regando demasiado o poco?',
+      body: care.troubleshooting.watering_check,
+    },
+    {
+      id: 'no_flowers',
+      title: '¿Por qué no florece o no crece?',
+      body: care.troubleshooting.no_flowers,
+    },
+    {
+      id: 'pests',
+      title: 'Puntitos blancos, cochinillas u hormigas',
+      body: care.troubleshooting.pests,
+    },
+  ];
 
   return (
     <article className="mx-auto max-w-xl overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-lg">
+      {/* Galería */}
       <div className="relative h-72 w-full bg-[#E8F5E9] sm:h-80">
         {currentPhoto ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -78,7 +126,7 @@ export function PublicPlantSheet({ plant, nursery }: PublicPlantSheetProps) {
 
         <span
           className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold shadow-sm backdrop-blur"
-          style={{ color: nursery.brand_color || '#2E7D32' }}
+          style={{ color: accent }}
         >
           {plant.category}
         </span>
@@ -160,7 +208,8 @@ export function PublicPlantSheet({ plant, nursery }: PublicPlantSheetProps) {
       )}
 
       <div className="p-6 sm:p-8">
-        <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        {/* Encabezado */}
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl">
               {plant.name}
@@ -169,44 +218,85 @@ export function PublicPlantSheet({ plant, nursery }: PublicPlantSheetProps) {
               {plant.scientific_name}
             </p>
           </div>
-          <span className="rounded-full border border-neutral-200 bg-neutral-50 px-3.5 py-1.5 text-xs font-bold text-neutral-800">
-            {difficultyLabel}
+          <span className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-3.5 py-1.5 text-xs font-bold text-neutral-800">
+            <span
+              className="h-2 w-2 rounded-full"
+              style={{ backgroundColor: diffDotColor }}
+            />
+            {plant.difficulty}
           </span>
         </div>
 
+        {/* Píldoras rápidas de decisión (sin emojis) */}
+        <div className="mb-5 flex flex-wrap gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1 text-[11px] font-semibold text-neutral-700">
+            <Snowflake className="h-3.5 w-3.5 text-neutral-500" />
+            {care.frost_resistance}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1 text-[11px] font-semibold text-neutral-700">
+            <PawPrint className="h-3.5 w-3.5 text-neutral-500" />
+            {plant.pets}
+          </span>
+        </div>
+
+        {/* Grilla 6 tarjetas esenciales */}
         <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl bg-neutral-100 p-3.5">
-            <div className="text-xs font-semibold text-neutral-500">☀️ Luz</div>
+          <div className="rounded-2xl bg-neutral-100/80 p-3.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-500">
+              <Sun className="h-3.5 w-3.5 text-neutral-600" /> Luz
+            </div>
             <div className="mt-1 text-sm font-semibold text-neutral-900">
               {plant.light}
             </div>
           </div>
-          <div className="rounded-2xl bg-neutral-100 p-3.5">
-            <div className="text-xs font-semibold text-neutral-500">💧 Riego</div>
+
+          <div className="rounded-2xl bg-neutral-100/80 p-3.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-500">
+              <Droplets className="h-3.5 w-3.5 text-neutral-600" /> Riego
+            </div>
             <div className="mt-1 text-sm font-semibold text-neutral-900">
               {plant.water}
             </div>
           </div>
-          <div className="rounded-2xl bg-neutral-100 p-3.5">
-            <div className="text-xs font-semibold text-neutral-500">🏠 Ubicación</div>
+
+          <div className="rounded-2xl bg-neutral-100/80 p-3.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-500">
+              <Ruler className="h-3.5 w-3.5 text-neutral-600" /> Porte en 5 años
+            </div>
+            <div className="mt-1 text-sm font-semibold text-neutral-900">
+              {care.size_5_years}
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-neutral-100/80 p-3.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-500">
+              <Flower2 className="h-3.5 w-3.5 text-neutral-600" /> Floración
+            </div>
+            <div className="mt-1 text-sm font-semibold text-neutral-900">
+              {care.flowering}
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-neutral-100/80 p-3.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-500">
+              <Home className="h-3.5 w-3.5 text-neutral-600" /> Ubicación
+            </div>
             <div className="mt-1 text-sm font-semibold text-neutral-900">
               {plant.location}
             </div>
           </div>
-          <div className="rounded-2xl bg-neutral-100 p-3.5">
-            <div className="text-xs font-semibold text-neutral-500">🌱 Sustrato</div>
+
+          <div className="rounded-2xl bg-neutral-100/80 p-3.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-500">
+              <Sprout className="h-3.5 w-3.5 text-neutral-600" /> Sustrato
+            </div>
             <div className="mt-1 text-sm font-semibold text-neutral-900">
               {plant.substrate}
             </div>
           </div>
-          <div className="col-span-2 rounded-2xl bg-neutral-100 p-3.5">
-            <div className="text-xs font-semibold text-neutral-500">🐾 Mascotas</div>
-            <div className="mt-1 text-sm font-semibold text-neutral-900">
-              {plant.pets}
-            </div>
-          </div>
         </div>
 
+        {/* Descripción */}
         <div className="mb-6">
           <h2 className="mb-1.5 text-sm font-bold text-neutral-900">
             Sobre esta especie
@@ -216,6 +306,180 @@ export function PublicPlantSheet({ plant, nursery }: PublicPlantSheetProps) {
           </p>
         </div>
 
+        {/* Pestañas Posventa */}
+        <div className="mb-6">
+          <div className="mb-4 grid grid-cols-3 gap-1 rounded-2xl bg-neutral-100 p-1">
+            <button
+              type="button"
+              onClick={() => setActiveTab('care')}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition ${
+                activeTab === 'care'
+                  ? 'bg-white text-neutral-900 shadow-sm'
+                  : 'text-neutral-600 hover:text-neutral-900'
+              }`}
+            >
+              <Calendar className="h-3.5 w-3.5" />
+              Calendario
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('diagnosis')}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition ${
+                activeTab === 'diagnosis'
+                  ? 'bg-white text-neutral-900 shadow-sm'
+                  : 'text-neutral-600 hover:text-neutral-900'
+              }`}
+            >
+              <Stethoscope className="h-3.5 w-3.5" />
+              Diagnóstico
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('faq')}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition ${
+                activeTab === 'faq'
+                  ? 'bg-white text-neutral-900 shadow-sm'
+                  : 'text-neutral-600 hover:text-neutral-900'
+              }`}
+            >
+              <HelpCircle className="h-3.5 w-3.5" />
+              Preguntas
+            </button>
+          </div>
+
+          {activeTab === 'care' && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div className="rounded-2xl border border-neutral-200 p-3.5">
+                  <div className="text-xs font-bold text-[#2E7D32]">Primavera</div>
+                  <p className="mt-1 text-xs leading-relaxed text-neutral-600">
+                    {care.calendar.spring}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-neutral-200 p-3.5">
+                  <div className="text-xs font-bold text-neutral-900">Verano</div>
+                  <p className="mt-1 text-xs leading-relaxed text-neutral-600">
+                    {care.calendar.summer}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-neutral-200 p-3.5">
+                  <div className="text-xs font-bold text-neutral-900">Otoño</div>
+                  <p className="mt-1 text-xs leading-relaxed text-neutral-600">
+                    {care.calendar.autumn}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-neutral-200 p-3.5">
+                  <div className="text-xs font-bold text-neutral-900">Invierno</div>
+                  <p className="mt-1 text-xs leading-relaxed text-neutral-600">
+                    {care.calendar.winter}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-2.5 rounded-2xl bg-neutral-50 p-4">
+                <div className="flex items-start gap-2.5">
+                  <Scissors className="mt-0.5 h-4 w-4 shrink-0 text-neutral-600" />
+                  <div>
+                    <div className="text-xs font-bold text-neutral-900">Poda</div>
+                    <p className="text-xs text-neutral-600">{care.pruning}</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-neutral-600" />
+                  <div>
+                    <div className="text-xs font-bold text-neutral-900">
+                      Fertilización
+                    </div>
+                    <p className="text-xs text-neutral-600">
+                      {care.fertilization}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Users className="mt-0.5 h-4 w-4 shrink-0 text-neutral-600" />
+                  <div>
+                    <div className="text-xs font-bold text-neutral-900">
+                      Combina bien con
+                    </div>
+                    <p className="text-xs text-neutral-600">
+                      {care.compatibility.join(' · ')}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'diagnosis' && (
+            <div className="space-y-2">
+              {diagItems.map((item) => {
+                const isOpen = openDiag === item.id;
+                return (
+                  <div
+                    key={item.id}
+                    className="overflow-hidden rounded-2xl border border-neutral-200"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenDiag(isOpen ? '' : item.id)}
+                      className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-xs font-bold text-neutral-900 hover:bg-neutral-50"
+                    >
+                      <span>{item.title}</span>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-neutral-400 transition-transform ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="border-t border-neutral-100 bg-neutral-50/70 px-4 py-3 text-xs leading-relaxed text-neutral-600">
+                        {item.body}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {activeTab === 'faq' && (
+            <div className="space-y-2.5">
+              <div className="rounded-2xl border border-neutral-200 p-3.5">
+                <div className="text-xs font-bold text-neutral-900">
+                  ¿La puedo mover de lugar?
+                </div>
+                <p className="mt-1 text-xs text-neutral-600">
+                  {care.faqs.can_move}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-neutral-200 p-3.5">
+                <div className="text-xs font-bold text-neutral-900">
+                  ¿Pierde las hojas?
+                </div>
+                <p className="mt-1 text-xs text-neutral-600">
+                  {care.faqs.loses_leaves}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-neutral-200 p-3.5">
+                <div className="text-xs font-bold text-neutral-900">
+                  ¿Necesita mucho mantenimiento? ({care.maintenance})
+                </div>
+                <p className="mt-1 text-xs text-neutral-600">
+                  {care.faqs.maintenance_note}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-neutral-200 p-3.5">
+                <div className="text-xs font-bold text-neutral-900">
+                  ¿Atrae mariposas o picaflores?
+                </div>
+                <p className="mt-1 text-xs text-neutral-600">
+                  {care.pollinators}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
         <a
           href={waHref}
           target="_blank"
@@ -223,6 +487,7 @@ export function PublicPlantSheet({ plant, nursery }: PublicPlantSheetProps) {
           onClick={handleWhatsAppClick}
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-5 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-[#20BD5A]"
         >
+          <MessageCircle className="h-4 w-4" />
           Consultar a {nursery.name} por WhatsApp
         </a>
       </div>
