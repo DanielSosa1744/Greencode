@@ -72,6 +72,7 @@ export function DashboardClient({
   const [showCatalogModal, setShowCatalogModal] = useState(false);
   const [catalogQuery, setCatalogQuery] = useState('');
   const [catalogCategory, setCatalogCategory] = useState('Todas');
+  const [catalogLimit, setCatalogLimit] = useState(100);
   const [showPrintModal, setShowPrintModal] = useState(false);
   const [printMode, setPrintMode] = useState<'fill_page' | 'copies' | 'once'>('fill_page');
   const [printLayout, setPrintLayout] = useState<'3x4' | '4x6' | 'thermal_60x40'>('3x4');
@@ -890,38 +891,63 @@ export function DashboardClient({
                   );
                 }
 
-                return matches.slice(0, 60).map((spec) => (
-                  <div
-                    key={spec.id}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-neutral-200 p-3"
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      {spec.default_image_url && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={spec.default_image_url}
-                          alt={spec.name}
-                          className="h-10 w-10 shrink-0 rounded-lg object-cover"
-                        />
-                      )}
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-bold text-neutral-900">
-                          {spec.name}
+                const visible = matches.slice(0, catalogLimit);
+
+                return (
+                  <>
+                    {visible.map((spec) => (
+                      <div
+                        key={spec.id}
+                        className="flex items-center justify-between gap-3 rounded-2xl border border-neutral-200 p-3"
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          {spec.default_image_url && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={spec.default_image_url}
+                              alt={spec.name}
+                              loading="lazy"
+                              className="h-10 w-10 shrink-0 rounded-lg object-cover"
+                            />
+                          )}
+                          <div className="min-w-0">
+                            <div className="truncate text-sm font-bold text-neutral-900">
+                              {spec.name}
+                            </div>
+                            <div className="truncate text-xs italic text-neutral-500">
+                              {spec.scientific_name} · {spec.category}
+                            </div>
+                          </div>
                         </div>
-                        <div className="truncate text-xs italic text-neutral-500">
-                          {spec.scientific_name} · {spec.category}
-                        </div>
+                        <button
+                          disabled={saving}
+                          onClick={() => handleImportSpecies(spec)}
+                          className="shrink-0 rounded-lg bg-[#E8F5E9] px-3 py-1.5 text-xs font-semibold text-[#2E7D32] hover:bg-[#d8eedb] disabled:opacity-50"
+                        >
+                          Importar
+                        </button>
                       </div>
-                    </div>
-                    <button
-                      disabled={saving}
-                      onClick={() => handleImportSpecies(spec)}
-                      className="shrink-0 rounded-lg bg-[#E8F5E9] px-3 py-1.5 text-xs font-semibold text-[#2E7D32] hover:bg-[#d8eedb] disabled:opacity-50"
-                    >
-                      Importar
-                    </button>
-                  </div>
-                ));
+                    ))}
+                    {matches.length > visible.length && (
+                      <div className="flex items-center justify-center gap-2 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setCatalogLimit((prev) => prev + 100)}
+                          className="rounded-xl border border-neutral-200 bg-white px-4 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50"
+                        >
+                          Mostrar 100 más ({visible.length} de {matches.length})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setCatalogLimit(matches.length)}
+                          className="rounded-xl bg-[#E8F5E9] px-4 py-2 text-xs font-semibold text-[#2E7D32] hover:bg-[#d8eedb]"
+                        >
+                          Ver todas ({matches.length})
+                        </button>
+                      </div>
+                    )}
+                  </>
+                );
               })()}
             </div>
           </div>
