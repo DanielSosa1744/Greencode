@@ -32,7 +32,7 @@ interface PublicPlantSheetProps {
 export function PublicPlantSheet({ plant, nursery }: PublicPlantSheetProps) {
   const photos = [plant.image_url, ...(plant.gallery_urls || [])]
     .filter((u): u is string => Boolean(u && u.trim()))
-    .slice(0, 3);
+    .slice(0, 5);
 
   const [activeIdx, setActiveIdx] = useState(0);
   const [activeTab, setActiveTab] = useState<'care' | 'diagnosis' | 'faq'>('care');
@@ -186,13 +186,13 @@ export function PublicPlantSheet({ plant, nursery }: PublicPlantSheetProps) {
           </div>
 
           {photos.length > 1 && (
-            <div className="flex gap-2 border-b border-neutral-100 bg-neutral-50/70 px-6 py-2.5 lg:mt-3 lg:border-b-0 lg:bg-transparent lg:px-0 lg:py-0">
+            <div className="flex gap-2 overflow-x-auto border-b border-neutral-100 bg-neutral-50/70 px-6 py-2.5 lg:mt-3 lg:border-b-0 lg:bg-transparent lg:px-0 lg:py-0">
               {photos.map((url, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => setActiveIdx(idx)}
-                  className={`relative h-14 w-16 overflow-hidden rounded-xl border-2 transition ${
+                  className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border-2 transition ${
                     idx === activeIdx
                       ? 'border-[#2E7D32] shadow-sm'
                       : 'border-transparent opacity-70 hover:opacity-100'

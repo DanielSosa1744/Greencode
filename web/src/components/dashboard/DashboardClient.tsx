@@ -48,6 +48,8 @@ const EMPTY_FORM = {
   image_url: '',
   image_url_2: '',
   image_url_3: '',
+  image_url_4: '',
+  image_url_5: '',
   description: '',
   qr_active: true,
 };
@@ -139,6 +141,8 @@ export function DashboardClient({
       image_url: p.image_url || '',
       image_url_2: p.gallery_urls?.[0] || '',
       image_url_3: p.gallery_urls?.[1] || '',
+      image_url_4: p.gallery_urls?.[2] || '',
+      image_url_5: p.gallery_urls?.[3] || '',
       description: p.description,
       qr_active: p.qr_active,
     });
@@ -147,7 +151,7 @@ export function DashboardClient({
 
   const handleImageUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
-    field: 'image_url' | 'image_url_2' | 'image_url_3' = 'image_url'
+    field: 'image_url' | 'image_url_2' | 'image_url_3' | 'image_url_4' | 'image_url_5' = 'image_url'
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -183,7 +187,12 @@ export function DashboardClient({
     try {
       const supabase = createClient();
 
-      const gallery_urls = [form.image_url_2.trim(), form.image_url_3.trim()].filter(Boolean);
+      const gallery_urls = [
+        form.image_url_2.trim(),
+        form.image_url_3.trim(),
+        form.image_url_4.trim(),
+        form.image_url_5.trim(),
+      ].filter(Boolean);
 
       if (editingPlantId) {
         const { data, error } = await supabase
@@ -1055,13 +1064,15 @@ export function DashboardClient({
 
               <div className="space-y-2">
                 <label className="block text-xs font-semibold">
-                  Fotos de la planta (hasta 3 vistas: portada, detalle, ambiente)
+                  Fotos de la planta (hasta 5 vistas: portada, estados, floración, detalle)
                 </label>
                 {(
                   [
-                    { key: 'image_url', placeholder: 'Foto 1 (Principal / portada) https://...' },
-                    { key: 'image_url_2', placeholder: 'Foto 2 (Detalle de hoja/flor) opcional' },
-                    { key: 'image_url_3', placeholder: 'Foto 3 (En maceta/ambiente) opcional' },
+                    { key: 'image_url', placeholder: 'Foto 1 (Principal / planta entera) https://...' },
+                    { key: 'image_url_2', placeholder: 'Foto 2 (Detalle de hoja / flor) opcional' },
+                    { key: 'image_url_3', placeholder: 'Foto 3 (Otro estado / etapa) opcional' },
+                    { key: 'image_url_4', placeholder: 'Foto 4 (En maceta / ambiente) opcional' },
+                    { key: 'image_url_5', placeholder: 'Foto 5 (Vista adicional) opcional' },
                   ] as const
                 ).map((slot) => (
                   <div key={slot.key} className="flex gap-2">
