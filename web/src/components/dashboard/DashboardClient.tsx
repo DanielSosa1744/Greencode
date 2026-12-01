@@ -573,7 +573,7 @@ export function DashboardClient({
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="mx-auto mb-4 inline-block rounded-2xl border border-neutral-200 p-3">
+            <div className="mx-auto mb-4 flex w-full max-w-[216px] items-center justify-center rounded-2xl border border-neutral-200 bg-white p-3">
               <QrSvg value={getPublicPlantUrl(qrPlant.short_code)} size={190} />
             </div>
             <h3 className="text-lg font-bold text-neutral-900">{qrPlant.name}</h3>

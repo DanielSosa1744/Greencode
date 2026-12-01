@@ -35,16 +35,16 @@ export function QrSvg({ value, size = 180, className = '' }: QrSvgProps) {
   if (!svgMarkup) {
     return (
       <div
-        style={{ width: size, height: size }}
-        className={`animate-pulse rounded-xl bg-neutral-100 ${className}`}
+        style={{ maxWidth: size }}
+        className={`mx-auto aspect-square w-full animate-pulse rounded-xl bg-neutral-100 ${className}`}
       />
     );
   }
 
   return (
     <div
-      className={className}
-      style={{ width: size, height: size }}
+      className={`mx-auto flex aspect-square w-full items-center justify-center [&>svg]:block [&>svg]:h-full [&>svg]:w-full ${className}`}
+      style={{ maxWidth: size }}
       dangerouslySetInnerHTML={{ __html: svgMarkup }}
     />
   );
