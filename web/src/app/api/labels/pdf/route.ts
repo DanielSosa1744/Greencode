@@ -41,7 +41,7 @@ export async function POST(req: Request) {
 
     const { data: nursery } = await supabase
       .from('nurseries')
-      .select('id, name')
+      .select('id, name, proper_names_enabled')
       .eq('owner_id', user.id)
       .single();
 
@@ -80,6 +80,31 @@ export async function POST(req: Request) {
       }
     } else {
       labels = plants;
+    }
+
+    if (nursery.proper_names_enabled && labels.length > 0) {
+      const instancesToInsert = labels.map((plant) => ({
+        nursery_id: nursery.id,
+        plant_id: plant.id,
+        qr_token: crypto.randomUUID().replace(/-/g, '').slice(0, 8),
+        status: 'pending' as const,
+      }));
+
+      const { error: insertErr } = await supabase
+        .from('plant_instances')
+        .insert(instancesToInsert);
+
+      if (insertErr) {
+        return NextResponse.json(
+          { error: 'Error creando códigos QR únicos para las etiquetas' },
+          { status: 500 }
+        );
+      }
+
+      labels = labels.map((plant, idx) => ({
+        ...plant,
+        qr_token: instancesToInsert[idx].qr_token,
+      }));
     }
 
     const pdfBytes = await generateLabelsPdf(labels, nursery.name, layout);

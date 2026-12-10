@@ -7,6 +7,7 @@ import type { Nursery, Plant } from '@/types/database';
 
 interface PageProps {
   params: Promise<{ code: string }>;
+  searchParams: Promise<{ i?: string }>;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -30,8 +31,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-async function PublicQrContent({ params }: PageProps) {
+async function PublicQrContent({ params, searchParams }: PageProps) {
   const { code } = await params;
+  const { i: instanceToken } = await searchParams;
   const supabase = await createClient();
 
   const { data: plant } = await supabase
@@ -45,14 +47,29 @@ async function PublicQrContent({ params }: PageProps) {
     notFound();
   }
 
+  let properName: string | null = null;
+
+  if (instanceToken && instanceToken.trim()) {
+    const { data: reveal } = await supabase.rpc('reveal_plant_instance_name', {
+      p_qr_token: instanceToken.trim(),
+    });
+    if (reveal && typeof reveal === 'object' && 'assigned_name' in reveal) {
+      properName = (reveal as { assigned_name?: string | null }).assigned_name || null;
+    }
+  }
+
   const nursery = plant.nurseries as unknown as Pick<
     Nursery,
     'id' | 'name' | 'whatsapp_phone' | 'brand_color' | 'logo_url'
   >;
 
   return (
-    <main className="min-h-screen bg-[#F5F5F5] px-4 py-8 sm:py-12">
-      <PublicPlantSheet plant={plant as Plant} nursery={nursery} />
+    <main className="min-h-screen w-full overflow-x-hidden bg-[#F5F5F5] px-3 py-6 sm:px-6 lg:px-8">
+      <PublicPlantSheet
+        plant={plant as Plant}
+        nursery={nursery}
+        properName={properName}
+      />
       <footer className="mt-6 text-center text-xs text-neutral-500">
         Ficha digital generada con <strong>GreenCode</strong> · {nursery.name}
       </footer>
@@ -63,7 +80,7 @@ async function PublicQrContent({ params }: PageProps) {
 export default function PublicQrPage(props: PageProps) {
   return (
     <Suspense fallback={<main className="min-h-screen bg-[#F5F5F5] p-8 text-center text-sm text-neutral-500">Cargando ficha...</main>}>
-      <PublicQrContent params={props.params} />
+      <PublicQrContent params={props.params} searchParams={props.searchParams} />
     </Suspense>
   );
 }

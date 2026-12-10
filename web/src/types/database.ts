@@ -46,8 +46,21 @@ export interface Nursery {
   logo_url: string | null;
   brand_color: string;
   plan: 'free' | 'pro' | 'enterprise';
+  proper_names_enabled?: boolean;
   created_at: string;
   updated_at: string;
+}
+
+export interface PlantInstance {
+  id: string;
+  nursery_id: string;
+  plant_id: string;
+  qr_token: string;
+  assigned_name_id: string | null;
+  status: 'pending' | 'activated' | 'void';
+  created_at: string;
+  activated_at: string | null;
+  plant_names?: { name: string } | null;
 }
 
 export interface MasterSpecies {

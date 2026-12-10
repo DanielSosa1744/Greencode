@@ -17,9 +17,10 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-export function getPublicPlantUrl(shortCode: string): string {
+export function getPublicPlantUrl(shortCode: string, instanceToken?: string): string {
   const base =
     process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, '') ||
     'http://localhost:3000';
-  return `${base}/q/${shortCode}`;
+  const url = `${base}/q/${shortCode}`;
+  return instanceToken ? `${url}?i=${encodeURIComponent(instanceToken)}` : url;
 }

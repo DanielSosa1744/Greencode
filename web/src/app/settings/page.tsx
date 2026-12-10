@@ -22,13 +22,13 @@ async function SettingsContent() {
   if (!nursery) redirect('/dashboard');
 
   return (
-    <div className="min-h-screen bg-[#F5F5F5] text-[#333333]">
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#F5F5F5] text-[#333333]">
       <DashboardNav
         nurseryName={(nursery as Nursery).name}
         plan={(nursery as Nursery).plan}
       />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <main className="w-full px-4 py-6 sm:px-6 lg:px-8">
         <div className="mb-6">
           <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
             Configuración del Vivero

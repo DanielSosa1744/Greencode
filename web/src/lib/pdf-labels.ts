@@ -7,6 +7,7 @@ export interface LabelPlantInput {
   short_code: string;
   name: string;
   scientific_name: string;
+  qr_token?: string;
 }
 
 export type LabelLayout = '3x4' | '4x6' | 'thermal_60x40';
@@ -26,18 +27,19 @@ export async function generateLabelsPdf(
   const muted = rgb(0.45, 0.45, 0.45);
   const borderGray = rgb(0.82, 0.85, 0.82);
 
-  // Cache embedded QR PNGs by plant id
+  // Cache embedded QR PNGs by plant id + optional unique instance token
   const qrImageCache = new Map<string, Awaited<ReturnType<typeof pdfDoc.embedPng>>>();
   for (const plant of labels) {
-    if (!qrImageCache.has(plant.id)) {
-      const url = getPublicPlantUrl(plant.short_code);
+    const cacheKey = plant.qr_token ? `${plant.id}:${plant.qr_token}` : plant.id;
+    if (!qrImageCache.has(cacheKey)) {
+      const url = getPublicPlantUrl(plant.short_code, plant.qr_token);
       const qrDataUrl = await QRCode.toDataURL(url, {
         width: 240,
         margin: 1,
         color: { dark: '#1B3B1E', light: '#FFFFFF' },
       });
       const qrImage = await pdfDoc.embedPng(qrDataUrl);
-      qrImageCache.set(plant.id, qrImage);
+      qrImageCache.set(cacheKey, qrImage);
     }
   }
 
@@ -49,7 +51,8 @@ export async function generateLabelsPdf(
 
     for (const plant of labels) {
       const page = pdfDoc.addPage([pageW, pageH]);
-      const qrImage = qrImageCache.get(plant.id)!;
+      const cacheKey = plant.qr_token ? `${plant.id}:${plant.qr_token}` : plant.id;
+      const qrImage = qrImageCache.get(cacheKey)!;
 
       page.drawImage(qrImage, {
         x: 10,
@@ -154,7 +157,8 @@ export async function generateLabelsPdf(
         color: green,
       });
 
-      const qrImage = qrImageCache.get(plant.id)!;
+      const cacheKey = plant.qr_token ? `${plant.id}:${plant.qr_token}` : plant.id;
+      const qrImage = qrImageCache.get(cacheKey)!;
       const qrSize = isCompact ? Math.min(cardW - 32, 64) : Math.min(cardW - 44, 96);
       page.drawImage(qrImage, {
         x: x + (cardW - qrSize) / 2,
@@ -186,7 +190,9 @@ export async function generateLabelsPdf(
       });
 
       const ctaSize = isCompact ? 6 : 7.5;
-      const cta = 'Escanee para ver cuidados';
+      const cta = plant.qr_token
+        ? 'Escaneá y conocé su nombre'
+        : 'Escanee para ver cuidados';
       const ctaWidth = fontRegular.widthOfTextAtSize(cta, ctaSize);
       page.drawText(cta, {
         x: x + (cardW - ctaWidth) / 2,

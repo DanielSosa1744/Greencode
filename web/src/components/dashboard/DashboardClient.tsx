@@ -27,6 +27,7 @@ import type {
   PlantAnalytics,
   PlantCategory,
   PlantDifficulty,
+  PlantInstance,
 } from '@/types/database';
 
 interface DashboardClientProps {
@@ -34,6 +35,7 @@ interface DashboardClientProps {
   initialPlants: Plant[];
   masterSpecies: MasterSpecies[];
   analytics: PlantAnalytics[];
+  initialInstances?: PlantInstance[];
 }
 
 const EMPTY_FORM = {
@@ -60,8 +62,13 @@ export function DashboardClient({
   initialPlants,
   masterSpecies,
   analytics,
+  initialInstances = [],
 }: DashboardClientProps) {
   const [plants, setPlants] = useState<Plant[]>(initialPlants);
+  const [instances, setInstances] = useState<PlantInstance[]>(initialInstances);
+  const [showSamplesModal, setShowSamplesModal] = useState(false);
+  const [selectedQrToken, setSelectedQrToken] = useState<string | null>(null);
+  const [refreshingInstances, setRefreshingInstances] = useState(false);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string>('Todas');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -101,6 +108,24 @@ export function DashboardClient({
       p.scientific_name.toLowerCase().includes(q);
     return matchCat && matchText;
   });
+
+  const refreshInstances = async () => {
+    setRefreshingInstances(true);
+    try {
+      const supabase = createClient();
+      const { data } = await supabase
+        .from('plant_instances')
+        .select('id, nursery_id, plant_id, qr_token, assigned_name_id, status, created_at, activated_at, plant_names(name)')
+        .eq('nursery_id', nursery.id)
+        .neq('status', 'void')
+        .order('created_at', { ascending: false });
+      if (data) {
+        setInstances(data as unknown as PlantInstance[]);
+      }
+    } finally {
+      setRefreshingInstances(false);
+    }
+  };
 
   const toggleSelect = (id: string) => {
     setSelectedIds((prev) =>
@@ -346,6 +371,9 @@ export function DashboardClient({
       a.download = `greencode-etiquetas-${nursery.slug}.pdf`;
       a.click();
       URL.revokeObjectURL(url);
+      if (nursery.proper_names_enabled) {
+        refreshInstances();
+      }
       setShowPrintModal(false);
     } catch (err) {
       alert(err instanceof Error ? err.message : 'No se pudo generar el PDF');
@@ -355,10 +383,10 @@ export function DashboardClient({
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F5F5] text-[#333333]">
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#F5F5F5] text-[#333333]">
       <DashboardNav nurseryName={nursery.name} plan={nursery.plan} />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <main className="w-full px-4 py-6 sm:px-6 lg:px-8">
         {/* Header & Actions */}
         <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
@@ -370,6 +398,18 @@ export function DashboardClient({
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
+            {nursery.proper_names_enabled && (
+              <button
+                onClick={() => {
+                  refreshInstances();
+                  setShowSamplesModal(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#2E7D32]/30 bg-[#E8F5E9] px-4 py-2.5 text-sm font-semibold text-[#2E7D32] shadow-sm transition hover:bg-[#d8eedb]"
+              >
+                <QrCode className="h-4 w-4" />
+                Muestras con nombre ({instances.length})
+              </button>
+            )}
             <button
               onClick={() => setShowCatalogModal(true)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-semibold text-neutral-800 shadow-sm transition hover:bg-neutral-50"
@@ -477,7 +517,7 @@ export function DashboardClient({
             </p>
           </div>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             {filtered.map((p) => {
               const checked = selectedIds.includes(p.id);
               return (
@@ -517,20 +557,16 @@ export function DashboardClient({
                       />
                     </label>
 
-                    {/* Categoría y estado QR */}
+                    {/* Categoría y estado pausado */}
                     <div className="absolute right-3 top-3 flex items-center gap-1.5">
                       <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-700 shadow-sm backdrop-blur-sm">
                         {p.category}
                       </span>
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold shadow-sm backdrop-blur-sm ${
-                          p.qr_active
-                            ? 'bg-[#E8F5E9]/95 text-[#2E7D32]'
-                            : 'bg-neutral-900/75 text-white'
-                        }`}
-                      >
-                        {p.qr_active ? `/q/${p.short_code}` : 'Pausado'}
-                      </span>
+                      {!p.qr_active && (
+                        <span className="rounded-full bg-neutral-900/75 px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-sm backdrop-blur-sm">
+                          Pausado
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -546,7 +582,10 @@ export function DashboardClient({
 
                   <div className="mt-auto flex items-center gap-1.5 border-t border-neutral-100 bg-neutral-50/70 px-3 py-2.5">
                     <button
-                      onClick={() => setQrPlant(p)}
+                      onClick={() => {
+                        setSelectedQrToken(null);
+                        setQrPlant(p);
+                      }}
                       className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-[#E8F5E9] py-1.5 text-xs font-semibold text-[#2E7D32] transition hover:bg-[#d8eedb]"
                     >
                       <QrCode className="h-3.5 w-3.5" />
@@ -583,48 +622,195 @@ export function DashboardClient({
       </main>
 
       {/* Modal QR */}
-      {qrPlant && (
+      {qrPlant && (() => {
+        const plantInstances = nursery.proper_names_enabled
+          ? instances.filter((inst) => inst.plant_id === qrPlant.id)
+          : [];
+        const activeToken =
+          selectedQrToken && plantInstances.some((i) => i.qr_token === selectedQrToken)
+            ? selectedQrToken
+            : null;
+        const qrUrl = getPublicPlantUrl(qrPlant.short_code, activeToken || undefined);
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+            <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-xl">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-xs font-bold tracking-widest text-[#2E7D32]">
+                  {nursery.name.toUpperCase()}
+                </span>
+                <button
+                  onClick={() => {
+                    setQrPlant(null);
+                    setSelectedQrToken(null);
+                  }}
+                  className="rounded-lg p-1 text-neutral-400 hover:bg-neutral-100"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="mx-auto mb-4 flex w-full max-w-[216px] items-center justify-center rounded-2xl border border-neutral-200 bg-white p-3">
+                <QrSvg value={qrUrl} size={190} />
+              </div>
+              <h3 className="text-lg font-bold text-neutral-900">{qrPlant.name}</h3>
+              <p className="text-xs italic text-neutral-500">
+                {qrPlant.scientific_name}
+              </p>
+
+              {plantInstances.length > 0 && (
+                <div className="mt-3 rounded-xl border border-neutral-200 bg-neutral-50 p-2 text-left">
+                  <div className="mb-1.5 text-[11px] font-semibold text-neutral-600">
+                    Modo del QR:
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedQrToken(null)}
+                      className={`rounded-lg px-2 py-1 text-[11px] font-semibold ${
+                        !activeToken
+                          ? 'bg-[#2E7D32] text-white'
+                          : 'bg-white text-neutral-700 border border-neutral-200'
+                      }`}
+                    >
+                      Estándar
+                    </button>
+                    {plantInstances.map((inst, idx) => (
+                      <button
+                        key={inst.id}
+                        type="button"
+                        onClick={() => setSelectedQrToken(inst.qr_token)}
+                        className={`rounded-lg px-2 py-1 text-[11px] font-semibold ${
+                          activeToken === inst.qr_token
+                            ? 'bg-[#2E7D32] text-white'
+                            : 'bg-white text-neutral-700 border border-neutral-200'
+                        }`}
+                      >
+                        {inst.plant_names?.name || `Muestra #${idx + 1}`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <p className="mt-3 break-all rounded-lg bg-neutral-100 px-3 py-1.5 text-xs text-neutral-600">
+                {qrUrl}
+              </p>
+              <div className="mt-4 flex gap-2">
+                <Link
+                  href={activeToken ? `/q/${qrPlant.short_code}?i=${activeToken}` : `/q/${qrPlant.short_code}`}
+                  target="_blank"
+                  className="flex-1 rounded-xl bg-[#2E7D32] py-2 text-xs font-semibold text-white hover:bg-[#256628]"
+                >
+                  Abrir Ficha
+                </Link>
+                <button
+                  onClick={() => {
+                    setSelectedIds([qrPlant.id]);
+                    setQrPlant(null);
+                    setSelectedQrToken(null);
+                    setShowPrintModal(true);
+                  }}
+                  className="flex-1 rounded-xl border border-neutral-200 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50"
+                >
+                  Imprimir PDF
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Modal Muestras con Nombre Propio */}
+      {showSamplesModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-xl">
+          <div className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-3xl bg-white p-6 shadow-xl">
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-xs font-bold tracking-widest text-[#2E7D32]">
-                {nursery.name.toUpperCase()}
-              </span>
-              <button
-                onClick={() => setQrPlant(null)}
-                className="rounded-lg p-1 text-neutral-400 hover:bg-neutral-100"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <div>
+                <h2 className="text-lg font-bold text-neutral-900">
+                  Muestras QR con Nombre Propio ({instances.length})
+                </h2>
+                <p className="text-xs text-neutral-500">
+                  Cada muestra asigna un nombre irrepetible en el primer escaneo.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={refreshInstances}
+                  disabled={refreshingInstances}
+                  className="rounded-lg border border-neutral-200 px-2.5 py-1 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 disabled:opacity-50"
+                >
+                  {refreshingInstances ? 'Actualizando...' : 'Actualizar'}
+                </button>
+                <button
+                  onClick={() => setShowSamplesModal(false)}
+                  className="rounded-lg p-1 text-neutral-400 hover:bg-neutral-100"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
             </div>
-            <div className="mx-auto mb-4 flex w-full max-w-[216px] items-center justify-center rounded-2xl border border-neutral-200 bg-white p-3">
-              <QrSvg value={getPublicPlantUrl(qrPlant.short_code)} size={190} />
-            </div>
-            <h3 className="text-lg font-bold text-neutral-900">{qrPlant.name}</h3>
-            <p className="text-xs italic text-neutral-500">
-              {qrPlant.scientific_name}
-            </p>
-            <p className="mt-3 break-all rounded-lg bg-neutral-100 px-3 py-1.5 text-xs text-neutral-600">
-              {getPublicPlantUrl(qrPlant.short_code)}
-            </p>
-            <div className="mt-4 flex gap-2">
-              <Link
-                href={`/q/${qrPlant.short_code}`}
-                target="_blank"
-                className="flex-1 rounded-xl bg-[#2E7D32] py-2 text-xs font-semibold text-white hover:bg-[#256628]"
-              >
-                Abrir Ficha
-              </Link>
-              <button
-                onClick={() => {
-                  setSelectedIds([qrPlant.id]);
-                  setQrPlant(null);
-                  setShowPrintModal(true);
-                }}
-                className="flex-1 rounded-xl border border-neutral-200 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50"
-              >
-                Imprimir PDF
-              </button>
+
+            <div className="flex-1 space-y-2 overflow-y-auto pr-1">
+              {instances.length === 0 ? (
+                <div className="py-8 text-center text-xs text-neutral-500">
+                  No hay muestras creadas todavía.
+                </div>
+              ) : (
+                instances.map((inst) => {
+                  const plant = plants.find((p) => p.id === inst.plant_id);
+                  if (!plant) return null;
+                  const assignedName = inst.plant_names?.name || null;
+                  return (
+                    <div
+                      key={inst.id}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200 p-3"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="truncate text-sm font-bold text-neutral-900">
+                            {plant.name}
+                          </span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                              assignedName
+                                ? 'bg-[#E8F5E9] text-[#2E7D32]'
+                                : 'bg-amber-50 text-amber-700'
+                            }`}
+                          >
+                            {assignedName ? `Activada: ${assignedName}` : 'Pendiente (1er escaneo)'}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 text-[11px] text-neutral-500">
+                          Token: <code className="font-mono">{inst.qr_token}</code>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowSamplesModal(false);
+                            setSelectedQrToken(inst.qr_token);
+                            setQrPlant(plant);
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-50"
+                        >
+                          <QrCode className="h-3.5 w-3.5" />
+                          Ver QR
+                        </button>
+                        <Link
+                          href={`/q/${plant.short_code}?i=${inst.qr_token}`}
+                          target="_blank"
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#2E7D32] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#256628]"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                          Probar
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
             </div>
           </div>
         </div>

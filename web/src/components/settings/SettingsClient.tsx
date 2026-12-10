@@ -24,6 +24,9 @@ export function SettingsClient({ nursery }: SettingsClientProps) {
   const [whatsapp, setWhatsapp] = useState(nursery.whatsapp_phone || '');
   const [brandColor, setBrandColor] = useState(nursery.brand_color || '#2E7D32');
   const [logoUrl, setLogoUrl] = useState(nursery.logo_url || '');
+  const [properNamesEnabled, setProperNamesEnabled] = useState(
+    Boolean(nursery.proper_names_enabled)
+  );
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -71,6 +74,7 @@ export function SettingsClient({ nursery }: SettingsClientProps) {
           whatsapp_phone: whatsapp.trim() || null,
           brand_color: brandColor,
           logo_url: logoUrl.trim() || null,
+          proper_names_enabled: properNamesEnabled,
           updated_at: new Date().toISOString(),
         })
         .eq('id', nursery.id);
@@ -204,6 +208,41 @@ export function SettingsClient({ nursery }: SettingsClientProps) {
                 {c.label}
               </button>
             ))}
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-neutral-200 bg-neutral-50/70 p-4 sm:flex-row sm:items-center">
+          <div>
+            <div className="text-xs font-bold text-neutral-900">
+              Usar nombres propios para las plantas
+            </div>
+            <div className="mt-0.5 text-[11px] text-neutral-500">
+              Por defecto: <strong>No</strong>. Al activarlo en todo el catálogo, cada etiqueta QR impresa asigna un nombre único e irrepetible en el primer escaneo.
+            </div>
+          </div>
+          <div className="inline-flex shrink-0 rounded-xl border border-neutral-200 bg-white p-1">
+            <button
+              type="button"
+              onClick={() => setProperNamesEnabled(false)}
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                !properNamesEnabled
+                  ? 'bg-neutral-900 text-white'
+                  : 'text-neutral-600 hover:text-neutral-900'
+              }`}
+            >
+              No
+            </button>
+            <button
+              type="button"
+              onClick={() => setProperNamesEnabled(true)}
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                properNamesEnabled
+                  ? 'bg-[#2E7D32] text-white'
+                  : 'text-neutral-600 hover:text-neutral-900'
+              }`}
+            >
+              Sí
+            </button>
           </div>
         </div>
       </div>
