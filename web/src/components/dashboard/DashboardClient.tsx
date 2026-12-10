@@ -90,6 +90,7 @@ export function DashboardClient({
   const [catalogQuery, setCatalogQuery] = useState('');
   const [catalogCategory, setCatalogCategory] = useState('Todas');
   const [catalogLimit, setCatalogLimit] = useState(100);
+  const [selectedCatalogIds, setSelectedCatalogIds] = useState<string[]>([]);
   const [showPrintModal, setShowPrintModal] = useState(false);
   const [printMode, setPrintMode] = useState<'fill_page' | 'copies' | 'once'>('fill_page');
   const [printLayout, setPrintLayout] = useState<'3x4' | '4x6' | 'thermal_60x40'>('3x4');
@@ -315,7 +316,23 @@ export function DashboardClient({
 
         if (error) throw error;
         if (data) {
-          setPlants((prev) => [data as Plant, ...prev]);
+          const createdPlant = data as Plant;
+          setPlants((prev) => [createdPlant, ...prev]);
+          if (nursery.proper_names_enabled) {
+            const { data: inst } = await supabase
+              .from('plant_instances')
+              .insert({
+                nursery_id: nursery.id,
+                plant_id: createdPlant.id,
+                qr_token: crypto.randomUUID().replace(/-/g, '').slice(0, 8),
+                status: 'pending',
+              })
+              .select('id, nursery_id, plant_id, qr_token, assigned_name_id, status, created_at, activated_at, plant_names(name)')
+              .single();
+            if (inst) {
+              setInstances((prev) => [inst as unknown as PlantInstance, ...prev]);
+            }
+          }
         }
       }
 
@@ -339,6 +356,96 @@ export function DashboardClient({
       setSelectedIds((prev) => prev.filter((id) => id !== p.id));
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Error eliminando planta');
+    }
+  };
+
+  const toggleCatalogSelect = (id: string) => {
+    setSelectedCatalogIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleImportSelected = async () => {
+    if (selectedCatalogIds.length === 0) return;
+    if (nursery.plan === 'free') {
+      const remaining = Math.max(0, 10 - plants.length);
+      if (remaining === 0) {
+        alert(
+          'Alcanzaste el límite de 10 plantas del Plan FREE. Actualizá a Plan PRO para importar más especies.'
+        );
+        return;
+      }
+      if (selectedCatalogIds.length > remaining) {
+        alert(
+          `En Plan FREE podés sumar hasta ${remaining} especie(s) más (seleccionaste ${selectedCatalogIds.length}).`
+        );
+        return;
+      }
+    }
+
+    const specs = masterSpecies.filter((s) => selectedCatalogIds.includes(s.id));
+    if (specs.length === 0) return;
+
+    setSaving(true);
+    try {
+      const supabase = createClient();
+      const rows = specs.map((spec) => {
+        const short_code = createShortCode();
+        return {
+          nursery_id: nursery.id,
+          short_code,
+          slug: `${slugify(spec.name) || 'planta'}-${short_code}`,
+          name: spec.name,
+          scientific_name: spec.scientific_name,
+          category: spec.category,
+          difficulty: spec.difficulty,
+          light: spec.light,
+          water: spec.water,
+          location: spec.location,
+          substrate: spec.substrate,
+          pets: spec.pets,
+          description: spec.description,
+          image_url: spec.default_image_url,
+          gallery_urls: spec.gallery_urls || [],
+          care_details: spec.care_details || {},
+          qr_active: true,
+        };
+      });
+
+      const { data, error } = await supabase
+        .from('plants')
+        .insert(rows)
+        .select();
+
+      if (error) throw error;
+      if (data) {
+        const createdPlants = data as Plant[];
+        setPlants((prev) => [...createdPlants, ...prev]);
+        if (nursery.proper_names_enabled && createdPlants.length > 0) {
+          const newInstances = createdPlants.map((pl) => ({
+            nursery_id: nursery.id,
+            plant_id: pl.id,
+            qr_token: crypto.randomUUID().replace(/-/g, '').slice(0, 8),
+            status: 'pending' as const,
+          }));
+          const { data: instData } = await supabase
+            .from('plant_instances')
+            .insert(newInstances)
+            .select('id, nursery_id, plant_id, qr_token, assigned_name_id, status, created_at, activated_at, plant_names(name)');
+          if (instData) {
+            setInstances((prev) => [
+              ...(instData as unknown as PlantInstance[]),
+              ...prev,
+            ]);
+          }
+        }
+        setSelectedCatalogIds([]);
+        setShowCatalogModal(false);
+      }
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Error importando especies');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -375,7 +482,23 @@ export function DashboardClient({
 
       if (error) throw error;
       if (data) {
-        setPlants((prev) => [data as Plant, ...prev]);
+        const createdPlant = data as Plant;
+        setPlants((prev) => [createdPlant, ...prev]);
+        if (nursery.proper_names_enabled) {
+          const { data: inst } = await supabase
+            .from('plant_instances')
+            .insert({
+              nursery_id: nursery.id,
+              plant_id: createdPlant.id,
+              qr_token: crypto.randomUUID().replace(/-/g, '').slice(0, 8),
+              status: 'pending',
+            })
+            .select('id, nursery_id, plant_id, qr_token, assigned_name_id, status, created_at, activated_at, plant_names(name)')
+            .single();
+          if (inst) {
+            setInstances((prev) => [inst as unknown as PlantInstance, ...prev]);
+          }
+        }
         setShowCatalogModal(false);
       }
     } catch (err) {
@@ -621,8 +744,17 @@ export function DashboardClient({
         const qrUrl = getPublicPlantUrl(qrPlant.short_code, activeToken || undefined);
 
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-xl">
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+            onClick={() => {
+              setQrPlant(null);
+              setSelectedQrToken(null);
+            }}
+          >
+            <div
+              className="max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-3xl bg-white p-6 text-center shadow-xl"
+              onClick={(e) => e.stopPropagation()}
+            >
               <div className="mb-3 flex items-center justify-between">
                 <span className="text-xs font-bold tracking-widest text-[#2E7D32]">
                   {nursery.name.toUpperCase()}
@@ -646,11 +778,11 @@ export function DashboardClient({
               </p>
 
               {plantInstances.length > 0 && (
-                <div className="mt-3 rounded-xl border border-neutral-200 bg-neutral-50 p-2 text-left">
+                <div className="mt-3 rounded-xl border border-neutral-200 bg-neutral-50 p-2.5 text-left">
                   <div className="mb-1.5 text-[11px] font-semibold text-neutral-600">
-                    Modo del QR:
+                    Modo del QR ({plantInstances.length} muestra{plantInstances.length === 1 ? '' : 's'}):
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex max-h-28 flex-wrap gap-1.5 overflow-y-auto pr-1">
                     <button
                       type="button"
                       onClick={() => setSelectedQrToken(null)}
@@ -987,39 +1119,52 @@ export function DashboardClient({
 
                 return (
                   <>
-                    {visible.map((spec) => (
-                      <div
-                        key={spec.id}
-                        className="flex items-center justify-between gap-3 rounded-2xl border border-neutral-200 p-3"
-                      >
-                        <div className="flex min-w-0 items-center gap-3">
-                          {spec.default_image_url && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={spec.default_image_url}
-                              alt={spec.name}
-                              loading="lazy"
-                              className="h-10 w-10 shrink-0 rounded-lg object-cover"
-                            />
-                          )}
-                          <div className="min-w-0">
-                            <div className="truncate text-sm font-bold text-neutral-900">
-                              {spec.name}
-                            </div>
-                            <div className="truncate text-xs italic text-neutral-500">
-                              {spec.scientific_name} · {spec.category}
-                            </div>
-                          </div>
-                        </div>
-                        <button
-                          disabled={saving}
-                          onClick={() => handleImportSpecies(spec)}
-                          className="shrink-0 rounded-lg bg-[#E8F5E9] px-3 py-1.5 text-xs font-semibold text-[#2E7D32] hover:bg-[#d8eedb] disabled:opacity-50"
+                    {visible.map((spec) => {
+                      const isChecked = selectedCatalogIds.includes(spec.id);
+                      return (
+                        <div
+                          key={spec.id}
+                          className={`flex items-center justify-between gap-3 rounded-2xl border p-3 transition ${
+                            isChecked
+                              ? 'border-[#2E7D32] bg-[#E8F5E9]/35'
+                              : 'border-neutral-200'
+                          }`}
                         >
-                          Importar
-                        </button>
-                      </div>
-                    ))}
+                          <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={() => toggleCatalogSelect(spec.id)}
+                              className="h-4 w-4 shrink-0 accent-[#2E7D32]"
+                            />
+                            {spec.default_image_url && (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={spec.default_image_url}
+                                alt={spec.name}
+                                loading="lazy"
+                                className="h-10 w-10 shrink-0 rounded-lg object-cover"
+                              />
+                            )}
+                            <div className="min-w-0">
+                              <div className="truncate text-sm font-bold text-neutral-900">
+                                {spec.name}
+                              </div>
+                              <div className="truncate text-xs italic text-neutral-500">
+                                {spec.scientific_name} · {spec.category}
+                              </div>
+                            </div>
+                          </label>
+                          <button
+                            disabled={saving}
+                            onClick={() => handleImportSpecies(spec)}
+                            className="shrink-0 rounded-lg bg-[#E8F5E9] px-3 py-1.5 text-xs font-semibold text-[#2E7D32] hover:bg-[#d8eedb] disabled:opacity-50"
+                          >
+                            Importar
+                          </button>
+                        </div>
+                      );
+                    })}
                     {matches.length > visible.length && (
                       <div className="flex items-center justify-center gap-2 pt-2">
                         <button
@@ -1042,6 +1187,28 @@ export function DashboardClient({
                 );
               })()}
             </div>
+
+            {selectedCatalogIds.length > 0 && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedCatalogIds([])}
+                  className="text-xs font-semibold text-neutral-500 hover:text-neutral-800"
+                >
+                  Limpiar selección ({selectedCatalogIds.length})
+                </button>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={handleImportSelected}
+                  className="rounded-xl bg-[#2E7D32] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#256628] disabled:opacity-50"
+                >
+                  {saving
+                    ? 'Importando...'
+                    : `Importar seleccionadas (${selectedCatalogIds.length})`}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
