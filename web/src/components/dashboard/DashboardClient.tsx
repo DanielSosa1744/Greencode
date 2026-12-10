@@ -15,6 +15,11 @@ import {
   X,
   CheckSquare,
   Sprout,
+  LayoutGrid,
+  Home,
+  Sun,
+  Flower2,
+  Leaf,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { createShortCode, getPublicPlantUrl, slugify } from '@/lib/short-code';
@@ -98,6 +103,15 @@ export function DashboardClient({
   );
 
   const categories = ['Todas', 'Interior', 'Exterior', 'Suculentas', 'Aromáticas', 'Cactus'];
+
+  const categoryIcons: Record<string, typeof LayoutGrid> = {
+    Todas: LayoutGrid,
+    Interior: Home,
+    Exterior: Sun,
+    Suculentas: Sprout,
+    Aromáticas: Flower2,
+    Cactus: Leaf,
+  };
 
   const filtered = plants.filter((p) => {
     const matchCat = category === 'Todas' || p.category === category;
@@ -469,26 +483,30 @@ export function DashboardClient({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {categories.map((c) => (
-              <button
-                key={c}
-                onClick={() => setCategory(c)}
-                className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-                  category === c
-                    ? 'bg-[#2E7D32] text-white'
-                    : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
-                }`}
-              >
-                {c}
-              </button>
-            ))}
+            {categories.map((c) => {
+              const Icon = categoryIcons[c] || Leaf;
+              return (
+                <button
+                  key={c}
+                  onClick={() => setCategory(c)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
+                    category === c
+                      ? 'border-[#2E7D32] bg-[#2E7D32] text-white shadow-sm'
+                      : 'border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-900'
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" strokeWidth={2} />
+                  {c}
+                </button>
+              );
+            })}
 
             {filtered.length > 0 && (
               <button
                 onClick={toggleSelectAll}
-                className="inline-flex items-center gap-1 rounded-full border border-neutral-200 px-3 py-1 text-xs font-semibold text-neutral-600 hover:bg-neutral-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50 sm:text-sm"
               >
-                <CheckSquare className="h-3.5 w-3.5" />
+                <CheckSquare className="h-4 w-4" />
                 {selectedIds.length === filtered.length ? 'Ninguna' : 'Todas'}
               </button>
             )}

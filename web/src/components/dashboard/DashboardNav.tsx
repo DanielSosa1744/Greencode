@@ -44,7 +44,7 @@ export function DashboardNav({ nurseryName, plan }: DashboardNavProps) {
           </div>
         </Link>
 
-        <nav className="order-3 flex w-full items-center justify-center gap-1 rounded-full bg-neutral-100 p-1 sm:order-2 sm:w-auto">
+        <nav className="order-3 flex w-full flex-wrap items-center justify-center gap-2 sm:order-2 sm:w-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.href;
@@ -52,13 +52,13 @@ export function DashboardNav({ nurseryName, plan }: DashboardNavProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
                   active
-                    ? 'bg-white text-[#2E7D32] shadow-sm'
-                    : 'text-neutral-600 hover:text-neutral-900'
+                    ? 'border-[#2E7D32] bg-[#2E7D32] text-white shadow-sm'
+                    : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-900'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-5 w-5 shrink-0" strokeWidth={2} />
                 {item.label}
               </Link>
             );
