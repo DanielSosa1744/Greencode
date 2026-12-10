@@ -48,7 +48,7 @@ function toBinomial(sci) {
 }
 
 async function fetchInatPhotos(binomial) {
-  const url = `https://api.inaturalist.org/v1/taxa?q=${encodeURIComponent(binomial)}&rank=species,hybrid&per_page=1`;
+  const url = `https://api.inaturalist.org/v1/observations?taxon_name=${encodeURIComponent(binomial)}&photos=true&quality_grade=research&per_page=5&order_by=votes`;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const res = await fetch(url, { headers: { 'User-Agent': UA } });
@@ -58,13 +58,10 @@ async function fetchInatPhotos(binomial) {
       }
       if (!res.ok) return [];
       const data = await res.json();
-      const taxon = data.results?.[0];
-      if (!taxon) return [];
       const urls = [];
-      const defUrl = taxon.default_photo?.large_url || taxon.default_photo?.medium_url;
-      if (defUrl) urls.push(defUrl);
-      for (const tp of taxon.taxon_photos || []) {
-        const u = tp.photo?.large_url || tp.photo?.medium_url;
+      for (const obs of data.results || []) {
+        const raw = obs.photos?.[0]?.url;
+        const u = raw ? raw.replace('/square.', '/large.') : null;
         if (u && !urls.includes(u)) {
           urls.push(u);
           if (urls.length >= 5) break;

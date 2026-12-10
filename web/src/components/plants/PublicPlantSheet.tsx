@@ -40,7 +40,7 @@ export function PublicPlantSheet({
 }: PublicPlantSheetProps) {
   const photos = [plant.image_url, ...(plant.gallery_urls || [])]
     .filter((u): u is string => Boolean(u && u.trim()))
-    .slice(0, 5);
+    .slice(0, 6);
 
   const [activeIdx, setActiveIdx] = useState(0);
   const [dragOffset, setDragOffset] = useState(0);

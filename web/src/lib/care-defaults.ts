@@ -245,11 +245,14 @@ export function getEffectiveCareDetails(plant: Plant): ResolvedCareDetails {
     },
     interesting_facts: {
       origin_history:
-        custom.interesting_facts?.origin_history || base.interesting_facts.origin_history,
+        custom.interesting_facts?.origin_history ||
+        `${plant.name} (${plant.scientific_name}) forma parte de las especies seleccionadas en vivero dentro de la categoría ${plant.category}. ${base.interesting_facts.origin_history}`,
       botanical_fact:
-        custom.interesting_facts?.botanical_fact || base.interesting_facts.botanical_fact,
+        custom.interesting_facts?.botanical_fact ||
+        `En cultivo, ${plant.name} se identifica por su porte de ${base.foliage_type.toLowerCase()} y requiere ${plant.light.toLowerCase()}. ${base.interesting_facts.botanical_fact}`,
       curiosities:
-        custom.interesting_facts?.curiosities || base.interesting_facts.curiosities,
+        custom.interesting_facts?.curiosities ||
+        `${base.interesting_facts.curiosities} En jardines y macetas suele combinarse muy bien junto a ${base.compatibility.slice(0, 3).join(', ')}.`,
     },
   };
 }
