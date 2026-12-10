@@ -9,6 +9,10 @@ import type {
   PlantAnalytics,
 } from '@/types/database';
 
+function buildDefaultNurserySlug() {
+  return `mi-vivero-${crypto.randomUUID().slice(0, 6)}`;
+}
+
 async function DashboardContent() {
   const supabase = await createClient();
   const {
@@ -26,7 +30,7 @@ async function DashboardContent() {
     .maybeSingle();
 
   if (!nursery) {
-    const uniqueSlug = `mi-vivero-${Math.floor(1000 + Math.random() * 9000)}`;
+    const uniqueSlug = buildDefaultNurserySlug();
     const { data: created } = await supabase
       .from('nurseries')
       .insert({

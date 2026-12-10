@@ -14,6 +14,7 @@ import {
   Upload,
   X,
   CheckSquare,
+  Sprout,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { createShortCode, getPublicPlantUrl, slugify } from '@/lib/short-code';
@@ -476,58 +477,71 @@ export function DashboardClient({
             </p>
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filtered.map((p) => {
               const checked = selectedIds.includes(p.id);
               return (
                 <article
                   key={p.id}
-                  className={`flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition ${
+                  className={`group flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition hover:shadow-md ${
                     checked
                       ? 'border-[#2E7D32] ring-2 ring-[#2E7D32]/15'
                       : 'border-neutral-200'
                   }`}
                 >
-                  <div className="flex items-center gap-3.5 p-4">
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleSelect(p.id)}
-                      className="h-4 w-4 accent-[#2E7D32]"
-                      title="Seleccionar para imprimir PDF"
-                    />
-                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#E8F5E9]">
-                      {p.image_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={p.image_url}
-                          alt={p.name}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : null}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="truncate text-sm font-bold text-neutral-900">
-                        {p.name}
-                      </h3>
-                      <p className="truncate text-xs italic text-neutral-500">
-                        {p.scientific_name}
-                      </p>
-                      <div className="mt-1.5 flex items-center gap-1.5">
-                        <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-700">
-                          {p.category}
-                        </span>
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                            p.qr_active
-                              ? 'bg-[#E8F5E9] text-[#2E7D32]'
-                              : 'bg-neutral-100 text-neutral-500'
-                          }`}
-                        >
-                          {p.qr_active ? `/q/${p.short_code}` : 'Pausado'}
-                        </span>
+                  {/* Imagen principal (~2/3 de la tarjeta) */}
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#E8F5E9]">
+                    {p.image_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={p.image_url}
+                        alt={p.name}
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-[#2E7D32]/35">
+                        <Sprout className="h-14 w-14" />
                       </div>
+                    )}
+
+                    {/* Checkbox de selección sobre la imagen */}
+                    <label
+                      className="absolute left-3 top-3 flex cursor-pointer items-center justify-center rounded-lg bg-white/90 p-1.5 shadow-sm backdrop-blur-sm transition hover:bg-white"
+                      title="Seleccionar para imprimir PDF"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleSelect(p.id)}
+                        className="h-4 w-4 cursor-pointer accent-[#2E7D32]"
+                      />
+                    </label>
+
+                    {/* Categoría y estado QR */}
+                    <div className="absolute right-3 top-3 flex items-center gap-1.5">
+                      <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-700 shadow-sm backdrop-blur-sm">
+                        {p.category}
+                      </span>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold shadow-sm backdrop-blur-sm ${
+                          p.qr_active
+                            ? 'bg-[#E8F5E9]/95 text-[#2E7D32]'
+                            : 'bg-neutral-900/75 text-white'
+                        }`}
+                      >
+                        {p.qr_active ? `/q/${p.short_code}` : 'Pausado'}
+                      </span>
                     </div>
+                  </div>
+
+                  {/* Información compacta (~1/3 inferior junto con acciones) */}
+                  <div className="px-4 py-3">
+                    <h3 className="truncate text-base font-bold text-neutral-900">
+                      {p.name}
+                    </h3>
+                    <p className="truncate text-xs italic text-neutral-500">
+                      {p.scientific_name}
+                    </p>
                   </div>
 
                   <div className="mt-auto flex items-center gap-1.5 border-t border-neutral-100 bg-neutral-50/70 px-3 py-2.5">
