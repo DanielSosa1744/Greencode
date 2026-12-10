@@ -3,11 +3,9 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import {
-  Plus,
   QrCode,
   Printer,
   Search,
-  Sparkles,
   ExternalLink,
   Pencil,
   Trash2,
@@ -29,7 +27,6 @@ import type {
   MasterSpecies,
   Nursery,
   Plant,
-  PlantAnalytics,
   PlantCategory,
   PlantDifficulty,
   PlantInstance,
@@ -39,8 +36,9 @@ interface DashboardClientProps {
   nursery: Nursery;
   initialPlants: Plant[];
   masterSpecies: MasterSpecies[];
-  analytics: PlantAnalytics[];
   initialInstances?: PlantInstance[];
+  initialAction?: 'import' | 'new';
+  isAdmin?: boolean;
 }
 
 const EMPTY_FORM = {
@@ -66,23 +64,26 @@ export function DashboardClient({
   nursery,
   initialPlants,
   masterSpecies,
-  analytics,
   initialInstances = [],
+  initialAction,
+  isAdmin = false,
 }: DashboardClientProps) {
   const [plants, setPlants] = useState<Plant[]>(initialPlants);
   const [instances, setInstances] = useState<PlantInstance[]>(initialInstances);
-  const [showSamplesModal, setShowSamplesModal] = useState(false);
   const [selectedQrToken, setSelectedQrToken] = useState<string | null>(null);
-  const [refreshingInstances, setRefreshingInstances] = useState(false);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string>('Todas');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [printingPdf, setPrintingPdf] = useState(false);
 
   // Modals
-  const [showPlantModal, setShowPlantModal] = useState(false);
+  const [showPlantModal, setShowPlantModal] = useState(
+    initialAction === 'new' && !(nursery.plan === 'free' && initialPlants.length >= 10)
+  );
   const [editingPlantId, setEditingPlantId] = useState<string | null>(null);
-  const [showCatalogModal, setShowCatalogModal] = useState(false);
+  const [showCatalogModal, setShowCatalogModal] = useState(
+    initialAction === 'import'
+  );
   const [catalogQuery, setCatalogQuery] = useState('');
   const [catalogCategory, setCatalogCategory] = useState('Todas');
   const [catalogLimit, setCatalogLimit] = useState(100);
@@ -95,12 +96,6 @@ export function DashboardClient({
   const [uploadingImg, setUploadingImg] = useState(false);
 
   const [form, setForm] = useState(EMPTY_FORM);
-
-  const totalScans = analytics.reduce((acc, a) => acc + Number(a.total_scans || 0), 0);
-  const totalWa = analytics.reduce(
-    (acc, a) => acc + Number(a.total_whatsapp_clicks || 0),
-    0
-  );
 
   const categories = ['Todas', 'Interior', 'Exterior', 'Suculentas', 'Aromáticas', 'Cactus'];
 
@@ -124,7 +119,6 @@ export function DashboardClient({
   });
 
   const refreshInstances = async () => {
-    setRefreshingInstances(true);
     try {
       const supabase = createClient();
       const { data } = await supabase
@@ -136,8 +130,8 @@ export function DashboardClient({
       if (data) {
         setInstances(data as unknown as PlantInstance[]);
       }
-    } finally {
-      setRefreshingInstances(false);
+    } catch {
+      // Ignore background refresh errors
     }
   };
 
@@ -398,75 +392,23 @@ export function DashboardClient({
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-[#F5F5F5] text-[#333333]">
-      <DashboardNav nurseryName={nursery.name} plan={nursery.plan} />
+      <DashboardNav
+        nurseryName={nursery.name}
+        plan={nursery.plan}
+        isAdmin={isAdmin}
+        onImportCatalog={() => setShowCatalogModal(true)}
+        onNewPlant={openNewModal}
+      />
 
       <main className="w-full px-4 py-6 sm:px-6 lg:px-8">
-        {/* Header & Actions */}
-        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
-              Panel del Vivero
-            </h1>
-            <p className="text-sm text-neutral-500">
-              Administrá tus especies, descargá planchas QR en PDF y medí escaneos.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2.5">
-            {nursery.proper_names_enabled && (
-              <button
-                onClick={() => {
-                  refreshInstances();
-                  setShowSamplesModal(true);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#2E7D32]/30 bg-[#E8F5E9] px-4 py-2.5 text-sm font-semibold text-[#2E7D32] shadow-sm transition hover:bg-[#d8eedb]"
-              >
-                <QrCode className="h-4 w-4" />
-                Muestras con nombre ({instances.length})
-              </button>
-            )}
-            <button
-              onClick={() => setShowCatalogModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-semibold text-neutral-800 shadow-sm transition hover:bg-neutral-50"
-            >
-              <Sparkles className="h-4 w-4 text-[#2E7D32]" />
-              Importar Catálogo
-            </button>
-            <button
-              onClick={openNewModal}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#2E7D32] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#256628]"
-            >
-              <Plus className="h-4 w-4" />
-              Nueva Planta
-            </button>
-          </div>
-        </div>
-
-        {/* KPIs */}
-        <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
-            <div className="text-xs font-medium text-neutral-500">Especies</div>
-            <div className="mt-1 text-2xl font-bold">{plants.length}</div>
-          </div>
-          <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
-            <div className="text-xs font-medium text-neutral-500">QR Activos</div>
-            <div className="mt-1 text-2xl font-bold">
-              {plants.filter((p) => p.qr_active).length}
-            </div>
-          </div>
-          <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
-            <div className="text-xs font-medium text-neutral-500">Escaneos</div>
-            <div className="mt-1 text-2xl font-bold text-[#2E7D32]">
-              {totalScans}
-            </div>
-          </div>
-          <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
-            <div className="text-xs font-medium text-neutral-500">
-              Clics WhatsApp
-            </div>
-            <div className="mt-1 text-2xl font-bold text-[#2E7D32]">
-              {totalWa}
-            </div>
-          </div>
+        {/* Header */}
+        <div className="mb-5">
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
+            Panel del Vivero
+          </h1>
+          <p className="text-sm text-neutral-500">
+            Administrá tus especies y descargá planchas QR en PDF.
+          </p>
         </div>
 
         {/* Toolbar */}
@@ -489,13 +431,13 @@ export function DashboardClient({
                 <button
                   key={c}
                   onClick={() => setCategory(c)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
+                  className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
                     category === c
                       ? 'border-[#2E7D32] bg-[#2E7D32] text-white shadow-sm'
                       : 'border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-900'
                   }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0" strokeWidth={2} />
+                  <Icon className="h-8 w-8 shrink-0" strokeWidth={1.75} />
                   {c}
                 </button>
               );
@@ -504,9 +446,9 @@ export function DashboardClient({
             {filtered.length > 0 && (
               <button
                 onClick={toggleSelectAll}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50 sm:text-sm"
+                className="inline-flex items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50 sm:text-sm"
               >
-                <CheckSquare className="h-4 w-4" />
+                <CheckSquare className="h-8 w-8 shrink-0" strokeWidth={1.75} />
                 {selectedIds.length === filtered.length ? 'Ninguna' : 'Todas'}
               </button>
             )}
@@ -737,102 +679,6 @@ export function DashboardClient({
           </div>
         );
       })()}
-
-      {/* Modal Muestras con Nombre Propio */}
-      {showSamplesModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-          <div className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-3xl bg-white p-6 shadow-xl">
-            <div className="mb-3 flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-bold text-neutral-900">
-                  Muestras QR con Nombre Propio ({instances.length})
-                </h2>
-                <p className="text-xs text-neutral-500">
-                  Cada muestra asigna un nombre irrepetible en el primer escaneo.
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={refreshInstances}
-                  disabled={refreshingInstances}
-                  className="rounded-lg border border-neutral-200 px-2.5 py-1 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 disabled:opacity-50"
-                >
-                  {refreshingInstances ? 'Actualizando...' : 'Actualizar'}
-                </button>
-                <button
-                  onClick={() => setShowSamplesModal(false)}
-                  className="rounded-lg p-1 text-neutral-400 hover:bg-neutral-100"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="flex-1 space-y-2 overflow-y-auto pr-1">
-              {instances.length === 0 ? (
-                <div className="py-8 text-center text-xs text-neutral-500">
-                  No hay muestras creadas todavía.
-                </div>
-              ) : (
-                instances.map((inst) => {
-                  const plant = plants.find((p) => p.id === inst.plant_id);
-                  if (!plant) return null;
-                  const assignedName = inst.plant_names?.name || null;
-                  return (
-                    <div
-                      key={inst.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200 p-3"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="truncate text-sm font-bold text-neutral-900">
-                            {plant.name}
-                          </span>
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                              assignedName
-                                ? 'bg-[#E8F5E9] text-[#2E7D32]'
-                                : 'bg-amber-50 text-amber-700'
-                            }`}
-                          >
-                            {assignedName ? `Activada: ${assignedName}` : 'Pendiente (1er escaneo)'}
-                          </span>
-                        </div>
-                        <div className="mt-0.5 text-[11px] text-neutral-500">
-                          Token: <code className="font-mono">{inst.qr_token}</code>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setShowSamplesModal(false);
-                            setSelectedQrToken(inst.qr_token);
-                            setQrPlant(plant);
-                          }}
-                          className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-50"
-                        >
-                          <QrCode className="h-3.5 w-3.5" />
-                          Ver QR
-                        </button>
-                        <Link
-                          href={`/q/${plant.short_code}?i=${inst.qr_token}`}
-                          target="_blank"
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#2E7D32] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#256628]"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" />
-                          Probar
-                        </Link>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Modal Opciones de Impresión PDF */}
       {showPrintModal && (

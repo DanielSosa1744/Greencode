@@ -3,7 +3,8 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { DashboardNav } from '@/components/dashboard/DashboardNav';
-import type { Nursery, PlantAnalytics } from '@/types/database';
+import { ProperNameSamplesButton } from '@/components/analytics/ProperNameSamplesButton';
+import type { Nursery, PlantAnalytics, PlantInstance } from '@/types/database';
 
 async function AnalyticsContent() {
   const supabase = await createClient();
@@ -21,15 +22,32 @@ async function AnalyticsContent() {
 
   if (!nursery) redirect('/dashboard');
 
-  const { data: analyticsData } = await supabase
-    .from('plant_analytics')
-    .select('*')
-    .eq('nursery_id', nursery.id);
+  const [{ data: analyticsData }, { data: instancesData }, { data: plantsData }] =
+    await Promise.all([
+      supabase
+        .from('plant_analytics')
+        .select('*')
+        .eq('nursery_id', nursery.id),
+      supabase
+        .from('plant_instances')
+        .select(
+          'id, nursery_id, plant_id, qr_token, assigned_name_id, status, created_at, activated_at, plant_names(name)'
+        )
+        .eq('nursery_id', nursery.id)
+        .neq('status', 'void')
+        .order('created_at', { ascending: false }),
+      supabase
+        .from('plants')
+        .select('id, name, scientific_name, short_code, qr_active')
+        .eq('nursery_id', nursery.id),
+    ]);
 
   const rows = ((analyticsData || []) as PlantAnalytics[]).sort(
     (a, b) => Number(b.total_scans || 0) - Number(a.total_scans || 0)
   );
 
+  const totalSpecies = (plantsData || []).length;
+  const activeQrs = (plantsData || []).filter((p) => p.qr_active).length;
   const totalScans = rows.reduce((s, r) => s + Number(r.total_scans || 0), 0);
   const totalWa = rows.reduce(
     (s, r) => s + Number(r.total_whatsapp_clicks || 0),
@@ -47,34 +65,56 @@ async function AnalyticsContent() {
       />
 
       <main className="w-full px-4 py-6 sm:px-6 lg:px-8">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
-            Estadísticas de Escaneos
-          </h1>
-          <p className="text-sm text-neutral-500">
-            Medí qué especies generan mayor interés y cuántas consultas llegan a
-            tu WhatsApp.
-          </p>
+        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
+              Estadísticas de Escaneos
+            </h1>
+            <p className="text-sm text-neutral-500">
+              Medí qué especies generan mayor interés y cuántas consultas llegan a
+              tu WhatsApp.
+            </p>
+          </div>
+          {(nursery as Nursery).proper_names_enabled && (
+            <ProperNameSamplesButton
+              nurseryId={(nursery as Nursery).id}
+              nurseryName={(nursery as Nursery).name}
+              initialInstances={(instancesData || []) as unknown as PlantInstance[]}
+              plants={plantsData || []}
+            />
+          )}
         </div>
 
-        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+            <div className="text-xs font-medium text-neutral-500">Especies</div>
+            <div className="mt-1 text-3xl font-bold text-neutral-900">
+              {totalSpecies}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+            <div className="text-xs font-medium text-neutral-500">QR Activos</div>
+            <div className="mt-1 text-3xl font-bold text-neutral-900">
+              {activeQrs}
+            </div>
+          </div>
           <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
             <div className="text-xs font-medium text-neutral-500">
-              Total de Escaneos QR
+              Escaneos
             </div>
-            <div className="mt-1 text-3xl font-bold text-neutral-900">
+            <div className="mt-1 text-3xl font-bold text-[#2E7D32]">
               {totalScans}
             </div>
           </div>
           <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
             <div className="text-xs font-medium text-neutral-500">
-              Consultas por WhatsApp
+              Clics WhatsApp
             </div>
             <div className="mt-1 text-3xl font-bold text-[#2E7D32]">
               {totalWa}
             </div>
           </div>
-          <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+          <div className="col-span-2 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:col-span-1">
             <div className="text-xs font-medium text-neutral-500">
               Tasa de Conversión
             </div>

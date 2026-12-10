@@ -2,12 +2,15 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, Save, Upload } from 'lucide-react';
+import { Check, CreditCard, KeyRound, Mail, MessageCircle, Save, ShieldCheck, Upload } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import type { Nursery } from '@/types/database';
 
 interface SettingsClientProps {
   nursery: Nursery;
+  userEmail: string;
+  plantCount: number;
+  pendingPlanRequest?: string | null;
 }
 
 const BRAND_COLORS = [
@@ -18,7 +21,48 @@ const BRAND_COLORS = [
   { label: 'Pizarra', value: '#334155' },
 ];
 
-export function SettingsClient({ nursery }: SettingsClientProps) {
+const PLANS = [
+  {
+    id: 'free' as const,
+    name: 'Plan FREE',
+    price: 'Gratis',
+    subtitle: 'Ideal para probar GreenCode en tu vivero',
+    features: [
+      'Hasta 10 especies activas',
+      'Códigos QR estándar e impresión A4',
+      'Estadísticas básicas de escaneos',
+    ],
+  },
+  {
+    id: 'pro' as const,
+    name: 'Plan PRO',
+    price: 'A medida / mensual',
+    subtitle: 'Para viveros en crecimiento sin límites',
+    features: [
+      'Especies y códigos QR ilimitados',
+      'Etiquetas térmicas (60×40mm) y A4',
+      'Logo, color de marca y nombres propios en QR',
+    ],
+  },
+  {
+    id: 'enterprise' as const,
+    name: 'Plan ENTERPRISE',
+    price: 'Corporativo',
+    subtitle: 'Cadenas de viveros y grandes productores',
+    features: [
+      'Múltiples sucursales y usuarios',
+      'Catálogo personalizado e integraciones',
+      'Soporte prioritario dedicado',
+    ],
+  },
+];
+
+export function SettingsClient({
+  nursery,
+  userEmail,
+  plantCount,
+  pendingPlanRequest = null,
+}: SettingsClientProps) {
   const router = useRouter();
   const [name, setName] = useState(nursery.name);
   const [whatsapp, setWhatsapp] = useState(nursery.whatsapp_phone || '');
@@ -31,6 +75,25 @@ export function SettingsClient({ nursery }: SettingsClientProps) {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Sistema de claves
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [pwdSaving, setPwdSaving] = useState(false);
+  const [pwdMsg, setPwdMsg] = useState<string | null>(null);
+  const [pwdError, setPwdError] = useState<string | null>(null);
+  const [resetSent, setResetSent] = useState(false);
+
+  // Contratación de plan
+  const [requestedPlan, setRequestedPlan] = useState<string | null>(
+    pendingPlanRequest
+      ? pendingPlanRequest === 'enterprise'
+        ? 'Plan ENTERPRISE'
+        : 'Plan PRO'
+      : null
+  );
+  const [requestingPlan, setRequestingPlan] = useState(false);
+  const [planError, setPlanError] = useState<string | null>(null);
 
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -88,6 +151,93 @@ export function SettingsClient({ nursery }: SettingsClientProps) {
       );
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handlePasswordChange = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPwdError(null);
+    setPwdMsg(null);
+
+    if (newPassword.length < 6) {
+      setPwdError('La nueva contraseña debe tener al menos 6 caracteres.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPwdError('Las contraseñas no coinciden.');
+      return;
+    }
+
+    setPwdSaving(true);
+    try {
+      const supabase = createClient();
+      const { error: authErr } = await supabase.auth.updateUser({
+        password: newPassword,
+      });
+      if (authErr) throw authErr;
+      setNewPassword('');
+      setConfirmPassword('');
+      setPwdMsg('Contraseña actualizada correctamente.');
+    } catch (err) {
+      setPwdError(
+        err instanceof Error ? err.message : 'No se pudo actualizar la contraseña.'
+      );
+    } finally {
+      setPwdSaving(false);
+    }
+  };
+
+  const handleSendResetEmail = async () => {
+    if (!userEmail) return;
+    setPwdError(null);
+    setPwdMsg(null);
+    try {
+      const supabase = createClient();
+      const { error: resetErr } = await supabase.auth.resetPasswordForEmail(
+        userEmail,
+        { redirectTo: `${window.location.origin}/settings` }
+      );
+      if (resetErr) throw resetErr;
+      setResetSent(true);
+      setPwdMsg(`Enviamos un enlace de recuperación a ${userEmail}.`);
+    } catch (err) {
+      setPwdError(
+        err instanceof Error
+          ? err.message
+          : 'No se pudo enviar el correo de recuperación.'
+      );
+    }
+  };
+
+  const getPlanWhatsAppUrl = (planLabel: string) => {
+    const supportPhone = (process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || '').replace(/\D/g, '');
+    const msg = encodeURIComponent(
+      `Hola! Quiero contratar el ${planLabel} para mi vivero "${nursery.name}" (Email: ${userEmail || 'N/A'}, ID: ${nursery.id}).`
+    );
+    return supportPhone
+      ? `https://wa.me/${supportPhone}?text=${msg}`
+      : `https://wa.me/?text=${msg}`;
+  };
+
+  const handleRequestPlan = async (planId: 'pro' | 'enterprise', planLabel: string) => {
+    setRequestingPlan(true);
+    setPlanError(null);
+    try {
+      const supabase = createClient();
+      const { error: reqErr } = await supabase.from('plan_requests').insert({
+        nursery_id: nursery.id,
+        requested_plan: planId,
+        contact_email: userEmail || null,
+      });
+      if (reqErr) throw reqErr;
+      setRequestedPlan(planLabel);
+      window.open(getPlanWhatsAppUrl(planLabel), '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      setPlanError(
+        err instanceof Error ? err.message : 'No se pudo registrar la solicitud.'
+      );
+    } finally {
+      setRequestingPlan(false);
     }
   };
 
@@ -259,41 +409,242 @@ export function SettingsClient({ nursery }: SettingsClientProps) {
       </div>
     </form>
 
-    <aside className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-5">
-      <div className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-        Vista previa de marca
-      </div>
-      <div className="mt-4 rounded-2xl border border-neutral-100 bg-neutral-50 p-5">
-        <div className="flex items-center gap-3">
-          <div
-            className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl text-xs font-bold text-white"
-            style={{ backgroundColor: brandColor }}
-          >
-            {logoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={logoUrl} alt={name} className="h-full w-full object-cover" />
-            ) : (
-              (name || 'GC').slice(0, 2).toUpperCase()
-            )}
-          </div>
-          <div>
-            <div className="text-sm font-bold text-neutral-900">{name || 'Tu Vivero'}</div>
-            <div className="text-xs text-neutral-500">
-              {whatsapp ? `WhatsApp: +${whatsapp.replace(/\D/g, '')}` : 'Sin WhatsApp configurado'}
+    <aside className="space-y-6 lg:col-span-5">
+      <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+          Vista previa de marca
+        </div>
+        <div className="mt-4 rounded-2xl border border-neutral-100 bg-neutral-50 p-5">
+          <div className="flex items-center gap-3">
+            <div
+              className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl text-xs font-bold text-white"
+              style={{ backgroundColor: brandColor }}
+            >
+              {logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={logoUrl} alt={name} className="h-full w-full object-cover" />
+              ) : (
+                (name || 'GC').slice(0, 2).toUpperCase()
+              )}
+            </div>
+            <div>
+              <div className="text-sm font-bold text-neutral-900">{name || 'Tu Vivero'}</div>
+              <div className="text-xs text-neutral-500">
+                {whatsapp ? `WhatsApp: +${whatsapp.replace(/\D/g, '')}` : 'Sin WhatsApp configurado'}
+              </div>
             </div>
           </div>
-        </div>
-        <div className="mt-4 flex items-center justify-between border-t border-neutral-200 pt-3 text-xs">
-          <span className="font-semibold text-neutral-600">Plan actual</span>
-          <span
-            className="rounded-full px-2.5 py-0.5 font-bold text-white"
-            style={{ backgroundColor: brandColor }}
-          >
-            {nursery.plan.toUpperCase()}
-          </span>
+          <div className="mt-4 flex items-center justify-between border-t border-neutral-200 pt-3 text-xs">
+            <span className="font-semibold text-neutral-600">Plan actual</span>
+            <span
+              className="rounded-full px-2.5 py-0.5 font-bold text-white"
+              style={{ backgroundColor: brandColor }}
+            >
+              {nursery.plan.toUpperCase()}
+            </span>
+          </div>
+          <div className="mt-2 flex items-center justify-between text-xs text-neutral-500">
+            <span>Especies cargadas</span>
+            <span className="font-semibold text-neutral-800">
+              {nursery.plan === 'free' ? `${plantCount} / 10` : `${plantCount} (Ilimitadas)`}
+            </span>
+          </div>
         </div>
       </div>
+
+      {/* Sistema de claves y seguridad */}
+      <section className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="flex items-center gap-2">
+          <KeyRound className="h-5 w-5 text-[#2E7D32]" />
+          <h2 className="text-lg font-bold text-neutral-900">
+            Seguridad y Claves
+          </h2>
+        </div>
+        <p className="mt-1 text-xs text-neutral-500">
+          Administrá la contraseña y recuperación de acceso de tu cuenta.
+        </p>
+
+        {userEmail && (
+          <div className="mt-4 flex items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-xs text-neutral-700">
+            <Mail className="h-4 w-4 shrink-0 text-neutral-400" />
+            <span className="truncate font-medium">{userEmail}</span>
+          </div>
+        )}
+
+        {pwdError && (
+          <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+            {pwdError}
+          </div>
+        )}
+        {pwdMsg && (
+          <div className="mt-3 flex items-center gap-2 rounded-xl border border-green-200 bg-[#E8F5E9] px-3.5 py-2.5 text-xs font-semibold text-[#2E7D32]">
+            <ShieldCheck className="h-4 w-4 shrink-0" />
+            {pwdMsg}
+          </div>
+        )}
+
+        <form onSubmit={handlePasswordChange} className="mt-4 space-y-3">
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-neutral-700">
+              Nueva contraseña
+            </label>
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="Mínimo 6 caracteres"
+              className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2 text-sm outline-none focus:border-[#2E7D32] focus:bg-white"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-neutral-700">
+              Confirmar contraseña
+            </label>
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Repetí la nueva contraseña"
+              className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2 text-sm outline-none focus:border-[#2E7D32] focus:bg-white"
+            />
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button
+              type="button"
+              onClick={handleSendResetEmail}
+              disabled={!userEmail || resetSent}
+              className="text-xs font-semibold text-neutral-600 underline underline-offset-4 hover:text-neutral-900 disabled:opacity-50"
+            >
+              {resetSent ? 'Enlace enviado' : 'Enviar enlace de recuperación'}
+            </button>
+            <button
+              type="submit"
+              disabled={pwdSaving}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-neutral-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800 disabled:opacity-60"
+            >
+              <KeyRound className="h-3.5 w-3.5" />
+              {pwdSaving ? 'Actualizando...' : 'Actualizar clave'}
+            </button>
+          </div>
+        </form>
+      </section>
     </aside>
+
+    {/* Contratación del Plan */}
+    <section className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-12">
+      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+        <div>
+          <div className="flex items-center gap-2">
+            <CreditCard className="h-5 w-5 text-[#2E7D32]" />
+            <h2 className="text-lg font-bold text-neutral-900">
+              Contratación y Planes
+            </h2>
+          </div>
+          <p className="mt-1 text-xs text-neutral-500">
+            Elegí el plan que mejor se adapte al tamaño de tu vivero.
+          </p>
+        </div>
+        {requestedPlan && (
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-green-200 bg-[#E8F5E9] px-3.5 py-2 text-xs font-semibold text-[#2E7D32]">
+            <span>Solicitud pendiente: {requestedPlan}.</span>
+            <a
+              href={getPlanWhatsAppUrl(requestedPlan)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-lg bg-[#25D366] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#20BD5A]"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              Enviar por WhatsApp
+            </a>
+          </div>
+        )}
+      </div>
+
+      {planError && (
+        <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+          {planError}
+        </div>
+      )}
+
+      <div className="mt-5 grid gap-4 md:grid-cols-3">
+        {PLANS.map((planItem) => {
+          const isCurrent = nursery.plan === planItem.id;
+          return (
+            <div
+              key={planItem.id}
+              className={`flex flex-col justify-between rounded-2xl border p-5 transition ${
+                isCurrent
+                  ? 'border-[#2E7D32] bg-[#E8F5E9]/40 ring-2 ring-[#2E7D32]/15'
+                  : 'border-neutral-200 bg-white'
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-base font-bold text-neutral-900">
+                    {planItem.name}
+                  </h3>
+                  {isCurrent && (
+                    <span className="rounded-full bg-[#2E7D32] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                      Plan actual
+                    </span>
+                  )}
+                </div>
+                <div className="mt-1 text-sm font-semibold text-[#2E7D32]">
+                  {planItem.price}
+                </div>
+                <p className="mt-1 text-xs text-neutral-500">
+                  {planItem.subtitle}
+                </p>
+                <ul className="mt-4 space-y-2">
+                  {planItem.features.map((feat) => (
+                    <li
+                      key={feat}
+                      className="flex items-start gap-2 text-xs text-neutral-700"
+                    >
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2E7D32]" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-5">
+                {isCurrent ? (
+                  <button
+                    type="button"
+                    disabled
+                    className="w-full rounded-xl border border-[#2E7D32]/30 bg-white py-2 text-xs font-semibold text-[#2E7D32] opacity-80"
+                  >
+                    Activo actualmente
+                  </button>
+                ) : planItem.id === 'free' ? (
+                  <button
+                    type="button"
+                    disabled
+                    className="w-full rounded-xl border border-neutral-200 bg-neutral-50 py-2 text-xs font-semibold text-neutral-500"
+                  >
+                    Plan base
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={requestingPlan}
+                    onClick={() => handleRequestPlan(planItem.id, planItem.name)}
+                    className="w-full rounded-xl bg-[#2E7D32] py-2 text-xs font-semibold text-white transition hover:bg-[#256628] disabled:opacity-60"
+                  >
+                    {requestingPlan ? 'Registrando...' : `Solicitar ${planItem.name}`}
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   </div>
   );
 }

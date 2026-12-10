@@ -7,7 +7,6 @@ import type {
   MasterSpecies,
   Nursery,
   Plant,
-  PlantAnalytics,
   PlantInstance,
 } from '@/types/database';
 
@@ -28,7 +27,16 @@ function buildDefaultNurserySlug() {
   return `mi-vivero-${crypto.randomUUID().slice(0, 6)}`;
 }
 
-async function DashboardContent() {
+interface DashboardPageProps {
+  searchParams: Promise<{ action?: string }>;
+}
+
+async function DashboardContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ action?: string }>;
+}) {
+  const { action } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -95,7 +103,7 @@ async function DashboardContent() {
     redirect('/login');
   }
 
-  const [{ data: plants }, { data: masterSpecies }, { data: analytics }, { data: instances }] =
+  const [{ data: plants }, { data: masterSpecies }, { data: instances }, { data: isAdmin }] =
     await Promise.all([
       supabase
         .from('plants')
@@ -104,32 +112,33 @@ async function DashboardContent() {
         .order('created_at', { ascending: false }),
       supabase.from('master_species').select('*').order('name'),
       supabase
-        .from('plant_analytics')
-        .select('*')
-        .eq('nursery_id', nursery.id),
-      supabase
         .from('plant_instances')
         .select('id, nursery_id, plant_id, qr_token, assigned_name_id, status, created_at, activated_at, plant_names(name)')
         .eq('nursery_id', nursery.id)
         .neq('status', 'void')
         .order('created_at', { ascending: false }),
+      supabase.rpc('is_greencode_admin'),
     ]);
+
+  const initialAction =
+    action === 'import' || action === 'new' ? action : undefined;
 
   return (
     <DashboardClient
       nursery={nursery as Nursery}
       initialPlants={(plants || []) as Plant[]}
       masterSpecies={(masterSpecies || []) as MasterSpecies[]}
-      analytics={(analytics || []) as PlantAnalytics[]}
       initialInstances={(instances || []) as unknown as PlantInstance[]}
+      initialAction={initialAction}
+      isAdmin={Boolean(isAdmin)}
     />
   );
 }
 
-export default function DashboardPage() {
+export default function DashboardPage(props: DashboardPageProps) {
   return (
     <Suspense fallback={<div className="min-h-screen bg-[#F5F5F5] p-8 text-sm text-neutral-500">Cargando panel...</div>}>
-      <DashboardContent />
+      <DashboardContent searchParams={props.searchParams} />
     </Suspense>
   );
 }

@@ -12,20 +12,36 @@ function LoginForm() {
   const initialRegister = searchParams.get('mode') === 'register';
 
   const [isRegister, setIsRegister] = useState(initialRegister);
+  const [isForgot, setIsForgot] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [nurseryName, setNurseryName] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setInfoMsg(null);
     setLoading(true);
 
     try {
       const supabase = createClient();
+
+      if (isForgot) {
+        const { error: resetErr } = await supabase.auth.resetPasswordForEmail(
+          email.trim(),
+          { redirectTo: `${window.location.origin}/settings` }
+        );
+        if (resetErr) throw resetErr;
+        setInfoMsg(
+          `Si existe una cuenta para ${email.trim()}, te enviamos un enlace de recuperación a tu correo.`
+        );
+        setLoading(false);
+        return;
+      }
 
       if (isRegister) {
         const { data: authData, error: signUpErr } = await supabase.auth.signUp({
@@ -85,10 +101,16 @@ function LoginForm() {
       </Link>
 
       <h1 className="text-xl font-bold text-neutral-900">
-        {isRegister ? 'Crear cuenta de Vivero' : 'Ingresar al Panel'}
+        {isForgot
+          ? 'Recuperar contraseña'
+          : isRegister
+          ? 'Crear cuenta de Vivero'
+          : 'Ingresar al Panel'}
       </h1>
       <p className="mt-1 text-sm text-neutral-500">
-        {isRegister
+        {isForgot
+          ? 'Ingresá tu email y te enviaremos un enlace para restablecer tu clave.'
+          : isRegister
           ? 'Configurá tu vivero en menos de un minuto.'
           : 'Gestioná tus especies, códigos QR y estadísticas.'}
       </p>
@@ -99,8 +121,14 @@ function LoginForm() {
         </div>
       )}
 
+      {infoMsg && (
+        <div className="mt-4 rounded-xl border border-green-200 bg-[#E8F5E9] px-3.5 py-2.5 text-xs font-semibold text-[#2E7D32]">
+          {infoMsg}
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-        {isRegister && (
+        {isRegister && !isForgot && (
           <>
             <div>
               <label className="mb-1 block text-xs font-semibold text-neutral-700">
@@ -144,20 +172,37 @@ function LoginForm() {
           />
         </div>
 
-        <div>
-          <label className="mb-1 block text-xs font-semibold text-neutral-700">
-            Contraseña
-          </label>
-          <input
-            type="password"
-            required
-            minLength={6}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Mínimo 6 caracteres"
-            className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D32] focus:bg-white"
-          />
-        </div>
+        {!isForgot && (
+          <div>
+            <div className="mb-1 flex items-center justify-between">
+              <label className="block text-xs font-semibold text-neutral-700">
+                Contraseña
+              </label>
+              {!isRegister && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(null);
+                    setInfoMsg(null);
+                    setIsForgot(true);
+                  }}
+                  className="text-xs font-semibold text-[#2E7D32] hover:underline"
+                >
+                  ¿Olvidaste tu contraseña?
+                </button>
+              )}
+            </div>
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Mínimo 6 caracteres"
+              className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D32] focus:bg-white"
+            />
+          </div>
+        )}
 
         <button
           type="submit"
@@ -166,6 +211,8 @@ function LoginForm() {
         >
           {loading
             ? 'Procesando...'
+            : isForgot
+            ? 'Enviar enlace de recuperación'
             : isRegister
             ? 'Crear mi Vivero'
             : 'Iniciar sesión'}
@@ -173,17 +220,34 @@ function LoginForm() {
       </form>
 
       <div className="mt-5 text-center text-xs text-neutral-500">
-        {isRegister ? '¿Ya tenés cuenta?' : '¿Todavía no tenés cuenta?'}{' '}
-        <button
-          type="button"
-          onClick={() => {
-            setError(null);
-            setIsRegister(!isRegister);
-          }}
-          className="font-semibold text-[#2E7D32] hover:underline"
-        >
-          {isRegister ? 'Ingresar' : 'Registrate gratis'}
-        </button>
+        {isForgot ? (
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              setInfoMsg(null);
+              setIsForgot(false);
+            }}
+            className="font-semibold text-[#2E7D32] hover:underline"
+          >
+            Volver al inicio de sesión
+          </button>
+        ) : (
+          <>
+            {isRegister ? '¿Ya tenés cuenta?' : '¿Todavía no tenés cuenta?'}{' '}
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                setInfoMsg(null);
+                setIsRegister(!isRegister);
+              }}
+              className="font-semibold text-[#2E7D32] hover:underline"
+            >
+              {isRegister ? 'Ingresar' : 'Registrate gratis'}
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

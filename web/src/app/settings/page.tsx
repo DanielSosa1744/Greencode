@@ -21,6 +21,21 @@ async function SettingsContent() {
 
   if (!nursery) redirect('/dashboard');
 
+  const [{ count: plantCount }, { data: pendingReq }] = await Promise.all([
+    supabase
+      .from('plants')
+      .select('id', { count: 'exact', head: true })
+      .eq('nursery_id', nursery.id),
+    supabase
+      .from('plan_requests')
+      .select('requested_plan, created_at')
+      .eq('nursery_id', nursery.id)
+      .eq('status', 'pending')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-[#F5F5F5] text-[#333333]">
       <DashboardNav
@@ -38,7 +53,12 @@ async function SettingsContent() {
           </p>
         </div>
 
-        <SettingsClient nursery={nursery as Nursery} />
+        <SettingsClient
+          nursery={nursery as Nursery}
+          userEmail={user.email || ''}
+          plantCount={plantCount || 0}
+          pendingPlanRequest={pendingReq?.requested_plan || null}
+        />
       </main>
     </div>
   );
