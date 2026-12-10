@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -22,6 +22,7 @@ import {
   MessageCircle,
   Info,
   X,
+  BookOpen,
 } from 'lucide-react';
 import { getEffectiveCareDetails } from '@/lib/care-defaults';
 import type { Nursery, Plant } from '@/types/database';
@@ -42,11 +43,42 @@ export function PublicPlantSheet({
     .slice(0, 5);
 
   const [activeIdx, setActiveIdx] = useState(0);
+  const [dragOffset, setDragOffset] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartX = useRef<number | null>(null);
+
   const [activeTab, setActiveTab] = useState<'care' | 'diagnosis' | 'faq'>('care');
   const [openDiag, setOpenDiag] = useState<string>('yellow_leaves');
   const [activeSpecKey, setActiveSpecKey] = useState<string | null>(null);
+  const [showFactsModal, setShowFactsModal] = useState(false);
 
   const care = getEffectiveCareDetails(plant);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (photos.length <= 1) return;
+    if ((e.target as HTMLElement).closest('button')) return;
+    dragStartX.current = e.clientX;
+    setIsDragging(true);
+    setDragOffset(0);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDragging || dragStartX.current === null) return;
+    setDragOffset(e.clientX - dragStartX.current);
+  };
+
+  const finishSwipe = () => {
+    if (!isDragging) return;
+    const threshold = 45;
+    if (dragOffset < -threshold && photos.length > 1) {
+      setActiveIdx((prev) => (prev + 1) % photos.length);
+    } else if (dragOffset > threshold && photos.length > 1) {
+      setActiveIdx((prev) => (prev - 1 + photos.length) % photos.length);
+    }
+    dragStartX.current = null;
+    setIsDragging(false);
+    setDragOffset(0);
+  };
 
   useEffect(() => {
     fetch('/api/events', {
@@ -89,7 +121,6 @@ export function PublicPlantSheet({
     ? `https://wa.me/${phone}?text=${message}`
     : `https://wa.me/?text=${message}`;
 
-  const currentPhoto = photos[activeIdx] || photos[0] || null;
   const accent = nursery.brand_color || '#2E7D32';
 
   const specCards = [
@@ -99,9 +130,18 @@ export function PublicPlantSheet({
       value: plant.light,
       icon: Sun,
       sections: [
-        { title: 'Ubicación recomendada', body: plant.location },
-        { title: 'Adaptación y cambios de lugar', body: care.faqs.can_move },
-        { title: 'Si notas poco crecimiento o floración', body: care.troubleshooting.no_flowers },
+        {
+          title: 'Exposición e intensidad recomendada',
+          body: `${plant.light}. Evitá el sol directo del mediodía detrás de vidrios sin cortina si es de follaje sensible, y priorizá ambientes bien iluminados.`,
+        },
+        {
+          title: 'Señales de falta o exceso de luz',
+          body: 'Hojas pálidas, tallos alargados buscando la ventana o pérdida de variegado indican falta de luz. Bordes secos o manchas tostadas señalan exceso de radiación directa.',
+        },
+        {
+          title: 'Rotación para crecimiento parejo',
+          body: 'Girar la maceta un cuarto de vuelta cada 10 a 15 días evita que la planta se incline hacia un solo lado y mantiene la copa equilibrada.',
+        },
       ],
     },
     {
@@ -110,9 +150,18 @@ export function PublicPlantSheet({
       value: plant.water,
       icon: Droplets,
       sections: [
-        { title: 'Cómo saber cuándo regar', body: care.troubleshooting.watering_check },
-        { title: 'Señal de exceso o falta (hojas amarillas)', body: care.troubleshooting.yellow_leaves },
-        { title: 'En verano vs. invierno', body: `Verano: ${care.calendar.summer} Invierno: ${care.calendar.winter}` },
+        {
+          title: 'Cómo comprobar la humedad antes de regar',
+          body: care.troubleshooting.watering_check,
+        },
+        {
+          title: 'Técnica correcta y drenaje',
+          body: 'Regá de manera uniforme hasta que el agua asome por los orificios inferiores y vaciá el plato a los 10 minutos para evitar asfixia en las raíces.',
+        },
+        {
+          title: 'Señales de alerta y ajuste estacional',
+          body: `${care.troubleshooting.yellow_leaves} En verano: ${care.calendar.summer} En invierno: ${care.calendar.winter}`,
+        },
       ],
     },
     {
@@ -121,9 +170,18 @@ export function PublicPlantSheet({
       value: care.size_5_years,
       icon: Ruler,
       sections: [
-        { title: 'Ritmo de crecimiento', body: care.growth_speed },
-        { title: 'Tipo de follaje', body: care.foliage_type },
-        { title: 'Poda recomendada', body: care.pruning },
+        {
+          title: 'Desarrollo proyectado y ritmo',
+          body: `Alcanza ${care.size_5_years} con un ritmo de crecimiento ${care.growth_speed.toLowerCase()}.`,
+        },
+        {
+          title: 'Maceta vs. tierra firme',
+          body: `Follaje: ${care.foliage_type}. En maceta el volumen radicular regula el tamaño final; en suelo abierto desarrolla su porte completo.`,
+        },
+        {
+          title: 'Guía de poda y formación',
+          body: care.pruning,
+        },
       ],
     },
     {
@@ -132,9 +190,18 @@ export function PublicPlantSheet({
       value: care.flowering,
       icon: Flower2,
       sections: [
-        { title: 'Atractivo y polinizadores', body: care.pollinators },
-        { title: 'Fertilización para vigor y flores', body: care.fertilization },
-        { title: 'Si no florece', body: care.troubleshooting.no_flowers },
+        {
+          title: 'Ciclo floral y estímulo',
+          body: `${care.flowering}. ${care.troubleshooting.no_flowers}`,
+        },
+        {
+          title: 'Polinizadores y vida del jardín',
+          body: care.pollinators,
+        },
+        {
+          title: 'Limpieza post-floración',
+          body: 'Retirar flores marchitas desde la base del pedúnculo evita que la planta invierta energía en semillas y favorece nuevos brotes florales.',
+        },
       ],
     },
     {
@@ -143,9 +210,18 @@ export function PublicPlantSheet({
       value: plant.location,
       icon: Home,
       sections: [
-        { title: 'Resistencia al frío', body: care.frost_resistance },
-        { title: '¿Se puede mover de lugar?', body: care.faqs.can_move },
-        { title: 'Especies compatibles cerca', body: care.compatibility.join(', ') },
+        {
+          title: 'Microclima y tolerancia térmica',
+          body: `${plant.location}. ${care.frost_resistance}. Evitá ubicarla frente a corrientes frías, estufas o salidas directas de aire acondicionado.`,
+        },
+        {
+          title: 'Adaptación al moverla de lugar',
+          body: care.faqs.can_move,
+        },
+        {
+          title: 'Especies compatibles cerca',
+          body: `Se complementa muy bien en conjunto con: ${care.compatibility.join(', ')}.`,
+        },
       ],
     },
     {
@@ -154,9 +230,18 @@ export function PublicPlantSheet({
       value: plant.substrate,
       icon: Sprout,
       sections: [
-        { title: 'Fertilización y nutrientes', body: care.fertilization },
-        { title: 'Drenaje y control de humedad', body: care.troubleshooting.watering_check },
-        { title: 'Mantenimiento general', body: `${care.maintenance}. ${care.faqs.maintenance_note}` },
+        {
+          title: 'Estructura, aireación y mezcla',
+          body: `${plant.substrate}. Una mezcla equilibrada retiene la humedad justa mientras deja circular oxígeno alrededor de las raíces.`,
+        },
+        {
+          title: 'Nutrición y fertilización',
+          body: care.fertilization,
+        },
+        {
+          title: 'Trasplante y renovación',
+          body: `Mantenimiento: ${care.maintenance}. Conviene renovar sustrato o pasar a una maceta apenas más grande cada 1 a 2 años en primavera.`,
+        },
       ],
     },
   ];
@@ -191,14 +276,34 @@ export function PublicPlantSheet({
       <div className="lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
         {/* Columna Izquierda: Galería + Píldoras + WhatsApp en Desktop */}
         <div className="min-w-0 lg:sticky lg:top-8 lg:col-span-5">
-          <div className="relative h-72 w-full overflow-hidden bg-[#E8F5E9] sm:h-80 lg:h-[420px] lg:rounded-2xl">
-            {currentPhoto ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={currentPhoto}
-                alt={`${plant.name} - vista ${activeIdx + 1}`}
-                className="h-full w-full object-cover transition-opacity duration-300"
-              />
+          <div
+            className="relative h-72 w-full touch-pan-y select-none overflow-hidden bg-[#E8F5E9] sm:h-80 lg:h-[420px] lg:rounded-2xl"
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={finishSwipe}
+            onPointerCancel={finishSwipe}
+            onPointerLeave={finishSwipe}
+          >
+            {photos.length > 0 ? (
+              <div
+                className={`flex h-full w-full ${
+                  isDragging ? '' : 'transition-transform duration-300 ease-out'
+                }`}
+                style={{
+                  transform: `translateX(calc(-${activeIdx * 100}% + ${dragOffset}px))`,
+                }}
+              >
+                {photos.map((url, idx) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={`${url}-${idx}`}
+                    src={url}
+                    alt={`${plant.name} - vista ${idx + 1}`}
+                    draggable={false}
+                    className="h-full w-full shrink-0 object-cover"
+                  />
+                ))}
+              </div>
             ) : (
               <div className="flex h-full w-full items-center justify-center text-sm font-medium text-[#2E7D32]">
                 {plant.name}
@@ -322,7 +427,7 @@ export function PublicPlantSheet({
           </div>
 
           {/* Píldoras rápidas de decisión */}
-          <div className="mb-5 flex flex-wrap gap-2">
+          <div className="mb-4 flex flex-wrap gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-sky-50 px-3 py-1 text-[11px] font-semibold text-sky-900">
               <Snowflake className="h-3.5 w-3.5 text-sky-700" />
               {care.frost_resistance}
@@ -331,6 +436,34 @@ export function PublicPlantSheet({
               <PawPrint className="h-3.5 w-3.5 text-sky-700" />
               {plant.pets}
             </span>
+          </div>
+
+          {/* Segmented control: Ficha técnica | Historia y datos */}
+          <div className="mb-5 grid grid-cols-2 gap-1 rounded-2xl bg-neutral-100 p-1">
+            <button
+              type="button"
+              onClick={() => setShowFactsModal(false)}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition ${
+                !showFactsModal
+                  ? 'bg-white text-neutral-900 shadow-sm'
+                  : 'text-neutral-600 hover:text-neutral-900'
+              }`}
+            >
+              <Sprout className="h-3.5 w-3.5 text-[#2E7D32]" />
+              Ficha técnica
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowFactsModal(true)}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition ${
+                showFactsModal
+                  ? 'bg-white text-neutral-900 shadow-sm'
+                  : 'text-neutral-600 hover:text-neutral-900'
+              }`}
+            >
+              <BookOpen className="h-3.5 w-3.5 text-[#2E7D32]" />
+              Historia y datos
+            </button>
           </div>
 
           {/* Grilla 6 tarjetas esenciales (interactivas con modal de detalle) */}
@@ -631,6 +764,81 @@ export function PublicPlantSheet({
           </div>
         );
       })()}
+      {/* Modal de Historia y datos interesantes */}
+      {showFactsModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm"
+          onClick={() => setShowFactsModal(false)}
+        >
+          <div
+            className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#E8F5E9] text-[#2E7D32]">
+                  <BookOpen className="h-4 w-4" />
+                </span>
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
+                    Historia y datos
+                  </div>
+                  <h3 className="text-lg font-bold text-neutral-900">
+                    {plant.name}{' '}
+                    <span className="text-sm font-medium italic text-neutral-500">
+                      ({plant.scientific_name})
+                    </span>
+                  </h3>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowFactsModal(false)}
+                aria-label="Cerrar historia y datos"
+                className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mb-4 flex flex-wrap gap-2">
+              <span className="rounded-full border border-sky-200/80 bg-sky-50 px-3 py-1 text-[11px] font-semibold text-sky-900">
+                Categoría: {plant.category}
+              </span>
+              <span className="rounded-full border border-sky-200/80 bg-sky-50 px-3 py-1 text-[11px] font-semibold text-sky-900">
+                Follaje: {care.foliage_type}
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              <div className="rounded-2xl border border-[#2E7D32]/15 bg-[#E8F5E9]/50 p-4">
+                <div className="text-xs font-bold text-[#2E7D32]">
+                  Origen e historia
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-neutral-700">
+                  {care.interesting_facts.origin_history}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-neutral-200 bg-neutral-50/80 p-4">
+                <div className="text-xs font-bold text-neutral-800">
+                  Datos botánicos
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-neutral-600">
+                  {care.interesting_facts.botanical_fact}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-neutral-200 bg-neutral-50/80 p-4">
+                <div className="text-xs font-bold text-neutral-800">
+                  Curiosidades y referencias
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-neutral-600">
+                  {care.interesting_facts.curiosities}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </article>
   );
 }

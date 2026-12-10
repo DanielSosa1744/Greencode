@@ -35,6 +35,11 @@ export interface CareDetails {
     loses_leaves?: string;
     maintenance_note?: string;
   };
+  interesting_facts?: {
+    origin_history?: string;
+    botanical_fact?: string;
+    curiosities?: string;
+  };
 }
 
 export interface Nursery {

@@ -28,6 +28,11 @@ export interface ResolvedCareDetails {
     loses_leaves: string;
     maintenance_note: string;
   };
+  interesting_facts: {
+    origin_history: string;
+    botanical_fact: string;
+    curiosities: string;
+  };
 }
 
 const DEFAULTS_BY_CATEGORY: Record<PlantCategory, ResolvedCareDetails> = {
@@ -59,6 +64,11 @@ const DEFAULTS_BY_CATEGORY: Record<PlantCategory, ResolvedCareDetails> = {
       loses_leaves: 'No, conserva sus hojas todo el año si no sufre frío intenso.',
       maintenance_note: 'Mantenimiento bajo: limpiar hojas y controlar humedad del sustrato antes de regar.',
     },
+    interesting_facts: {
+      origin_history: 'La mayoría de las especies de interior provienen de sotobosques tropicales y subtropicales, donde crecen protegidas bajo la copa de árboles altos.',
+      botanical_fact: 'Sus hojas anchas y cerosas están adaptadas para captar luz difusa con alta eficiencia y reducir la pérdida de humedad en ambientes cerrados.',
+      curiosities: 'Tener follaje vivo en interiores ayuda a mejorar la percepción de bienestar y aporta humedad ambiental mediante transpiración natural.',
+    },
   },
   Exterior: {
     frost_resistance: 'Resiste heladas leves de Buenos Aires',
@@ -87,6 +97,11 @@ const DEFAULTS_BY_CATEGORY: Record<PlantCategory, ResolvedCareDetails> = {
       can_move: 'En maceta sí; en tierra firme conviene elegir su lugar definitivo antes de plantar.',
       loses_leaves: 'Algunas especies pierden hojas en julio-agosto y rebrotan con fuerza en septiembre.',
       maintenance_note: 'Rústica una vez arraigada; el mayor cuidado es el primer verano.',
+    },
+    interesting_facts: {
+      origin_history: 'Muchas ornamentales de exterior fueron seleccionadas históricamente para parques y jardines por su resistencia a vientos, lluvias y cambios estacionales.',
+      botanical_fact: 'Al desarrollar raíces profundas en tierra firme, logran regular mejor su temperatura y tolerar períodos cortos de sequía.',
+      curiosities: 'Sus ciclos de brotación y floración acompañan el fotoperíodo local, convirtiéndolas en refugio y alimento clave para fauna benéfica del jardín.',
     },
   },
   Aromáticas: {
@@ -117,6 +132,11 @@ const DEFAULTS_BY_CATEGORY: Record<PlantCategory, ResolvedCareDetails> = {
       loses_leaves: 'Conserva follaje todo el año (salvo albahaca que es anual de verano).',
       maintenance_note: 'Cuanto más la usás en cocina o mate con cortes limpios, más linda crece.',
     },
+    interesting_facts: {
+      origin_history: 'Desde la Antigüedad mediterránea y americana, las aromáticas se cultivaron en huertas medicinales y monasterios tanto por su aroma como por sus usos culinarios.',
+      botanical_fact: 'El perfume característico proviene de aceites esenciales almacenados en tricomas glandulares que la planta produce como defensa natural.',
+      curiosities: 'Un ligero estrés hídrico y muchas horas de sol suelen concentrar todavía más sus aceites aromáticos antes de la cosecha.',
+    },
   },
   Suculentas: {
     frost_resistance: 'Proteger bajo techo si hay heladas (< 3 °C)',
@@ -146,6 +166,11 @@ const DEFAULTS_BY_CATEGORY: Record<PlantCategory, ResolvedCareDetails> = {
       loses_leaves: 'No; solo seca las hojas más viejas de la base de forma natural.',
       maintenance_note: 'Ideal para principiantes: el secreto es maceta con agujero y sustrato mineral.',
     },
+    interesting_facts: {
+      origin_history: 'Originarias de zonas áridas y rocosas de África y América, evolucionaron para sobrevivir largos períodos sin lluvia.',
+      botanical_fact: 'Almacenan agua en tejidos especializados (parénquima acuífero) de hojas o tallos, y muchas realizan fotosíntesis CAM abriendo estomas de noche.',
+      curiosities: 'Con frío moderado y buena luz, varias especies activan pigmentos protectores (antocianinas) que tiñen sus bordes de rojo o violeta.',
+    },
   },
   Cactus: {
     frost_resistance: 'Tolera frío seco; proteger de heladas húmedas',
@@ -174,6 +199,11 @@ const DEFAULTS_BY_CATEGORY: Record<PlantCategory, ResolvedCareDetails> = {
       can_move: 'Sí, buscando siempre la ubicación con mayor cantidad de horas de sol.',
       loses_leaves: 'No tiene hojas caducas; mantiene su estructura todo el año.',
       maintenance_note: 'Mantenimiento mínimo: sustrato muy arenoso/mineral y drenaje perfecto.',
+    },
+    interesting_facts: {
+      origin_history: 'Familia botánica nativa casi por completo del continente americano, adaptada desde desiertos cálidos hasta alturas andinas.',
+      botanical_fact: 'Sus espinas son hojas modificadas que nacen de estructuras exclusivas llamadas areolas, ayudando a dar sombra al tallo y condensar rocío.',
+      curiosities: 'A pesar de su aspecto rústico, producen algunas de las flores más vistosas del reino vegetal cuando reciben reposo invernal seco.',
     },
   },
 };
@@ -212,6 +242,14 @@ export function getEffectiveCareDetails(plant: Plant): ResolvedCareDetails {
       can_move: custom.faqs?.can_move || base.faqs.can_move,
       loses_leaves: custom.faqs?.loses_leaves || base.faqs.loses_leaves,
       maintenance_note: custom.faqs?.maintenance_note || base.faqs.maintenance_note,
+    },
+    interesting_facts: {
+      origin_history:
+        custom.interesting_facts?.origin_history || base.interesting_facts.origin_history,
+      botanical_fact:
+        custom.interesting_facts?.botanical_fact || base.interesting_facts.botanical_fact,
+      curiosities:
+        custom.interesting_facts?.curiosities || base.interesting_facts.curiosities,
     },
   };
 }

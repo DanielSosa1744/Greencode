@@ -57,6 +57,9 @@ const EMPTY_FORM = {
   image_url_4: '',
   image_url_5: '',
   description: '',
+  origin_history: '',
+  botanical_fact: '',
+  curiosities: '',
   qr_active: true,
 };
 
@@ -179,6 +182,9 @@ export function DashboardClient({
       image_url_4: p.gallery_urls?.[2] || '',
       image_url_5: p.gallery_urls?.[3] || '',
       description: p.description,
+      origin_history: p.care_details?.interesting_facts?.origin_history || '',
+      botanical_fact: p.care_details?.interesting_facts?.botanical_fact || '',
+      curiosities: p.care_details?.interesting_facts?.curiosities || '',
       qr_active: p.qr_active,
     });
     setShowPlantModal(true);
@@ -229,7 +235,24 @@ export function DashboardClient({
         form.image_url_5.trim(),
       ].filter(Boolean);
 
+      const interesting_facts = {
+        ...(form.origin_history.trim() ? { origin_history: form.origin_history.trim() } : {}),
+        ...(form.botanical_fact.trim() ? { botanical_fact: form.botanical_fact.trim() } : {}),
+        ...(form.curiosities.trim() ? { curiosities: form.curiosities.trim() } : {}),
+      };
+
       if (editingPlantId) {
+        const existingPlant = plants.find((item) => item.id === editingPlantId);
+        const nextCareDetails = {
+          ...(existingPlant?.care_details || {}),
+          ...(Object.keys(interesting_facts).length > 0
+            ? { interesting_facts }
+            : {}),
+        };
+        if (Object.keys(interesting_facts).length === 0 && nextCareDetails.interesting_facts) {
+          delete nextCareDetails.interesting_facts;
+        }
+
         const { data, error } = await supabase
           .from('plants')
           .update({
@@ -245,6 +268,7 @@ export function DashboardClient({
             image_url: form.image_url.trim() || null,
             gallery_urls,
             description: form.description.trim(),
+            care_details: nextCareDetails,
             qr_active: form.qr_active,
             updated_at: new Date().toISOString(),
           })
@@ -280,6 +304,10 @@ export function DashboardClient({
             image_url: form.image_url.trim() || null,
             gallery_urls,
             description: form.description.trim(),
+            care_details:
+              Object.keys(interesting_facts).length > 0
+                ? { interesting_facts }
+                : {},
             qr_active: form.qr_active,
           })
           .select()
@@ -1203,6 +1231,56 @@ export function DashboardClient({
                   className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm"
                 />
               </div>
+
+              <details className="rounded-2xl border border-neutral-200 bg-neutral-50/70 p-3">
+                <summary className="cursor-pointer text-xs font-bold text-neutral-800">
+                  Historia y datos interesantes (opcional — si se deja vacío usa texto automático)
+                </summary>
+                <div className="mt-3 space-y-2.5">
+                  <div>
+                    <label className="mb-1 block text-[11px] font-semibold text-neutral-600">
+                      Origen e historia
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={form.origin_history}
+                      onChange={(e) =>
+                        setForm({ ...form, origin_history: e.target.value })
+                      }
+                      placeholder="Ej. Originaria de selvas tropicales de América Central..."
+                      className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-1.5 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-semibold text-neutral-600">
+                      Datos botánicos
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={form.botanical_fact}
+                      onChange={(e) =>
+                        setForm({ ...form, botanical_fact: e.target.value })
+                      }
+                      placeholder="Ej. Sus hojas desarrollan fenestraciones para resistir vientos y dejar pasar luz..."
+                      className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-1.5 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-semibold text-neutral-600">
+                      Curiosidades y referencias
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={form.curiosities}
+                      onChange={(e) =>
+                        setForm({ ...form, curiosities: e.target.value })
+                      }
+                      placeholder="Ej. Muy utilizada en arquitectura interior desde los años 70..."
+                      className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-1.5 text-xs"
+                    />
+                  </div>
+                </div>
+              </details>
 
               {editingPlantId && (
                 <label className="flex items-center gap-2 text-xs font-semibold text-neutral-700">
