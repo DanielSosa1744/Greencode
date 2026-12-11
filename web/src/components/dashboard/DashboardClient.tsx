@@ -6,7 +6,7 @@ import {
   QrCode,
   Printer,
   Search,
-  ExternalLink,
+  Tag,
   Pencil,
   Trash2,
   Upload,
@@ -96,6 +96,10 @@ export function DashboardClient({
   const [printLayout, setPrintLayout] = useState<'3x4' | '4x6' | 'thermal_60x40'>('3x4');
   const [copiesPerPlant, setCopiesPerPlant] = useState<number>(6);
   const [qrPlant, setQrPlant] = useState<Plant | null>(null);
+  const [stockPricePlant, setStockPricePlant] = useState<Plant | null>(null);
+  const [stockInput, setStockInput] = useState('0');
+  const [priceInput, setPriceInput] = useState('');
+  const [savingStockPrice, setSavingStockPrice] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploadingImg, setUploadingImg] = useState(false);
 
@@ -359,7 +363,71 @@ export function DashboardClient({
     }
   };
 
+  const openStockPriceModal = (p: Plant) => {
+    setStockPricePlant(p);
+    setStockInput(String(p.stock ?? 0));
+    setPriceInput(p.price != null ? String(p.price) : '');
+  };
+
+  const handleSaveStockPrice = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!stockPricePlant) return;
+
+    const parsedStock = Number.parseInt(stockInput.trim() || '0', 10);
+    if (!Number.isFinite(parsedStock) || parsedStock < 0) {
+      alert('El stock debe ser un número entero mayor o igual a 0.');
+      return;
+    }
+
+    const rawPrice = priceInput.trim().replace(',', '.');
+    let parsedPrice: number | null = null;
+    if (rawPrice !== '') {
+      const numericPrice = Number(rawPrice);
+      if (!Number.isFinite(numericPrice) || numericPrice < 0) {
+        alert('El precio debe ser un número mayor o igual a 0.');
+        return;
+      }
+      parsedPrice = Math.round(numericPrice * 100) / 100;
+    }
+
+    setSavingStockPrice(true);
+    try {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from('plants')
+        .update({ stock: parsedStock, price: parsedPrice })
+        .eq('id', stockPricePlant.id)
+        .eq('nursery_id', nursery.id)
+        .select()
+        .single();
+
+      if (error) throw error;
+      if (data) {
+        setPlants((prev) =>
+          prev.map((item) => (item.id === stockPricePlant.id ? (data as Plant) : item))
+        );
+      }
+      setStockPricePlant(null);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Error guardando stock y precio');
+    } finally {
+      setSavingStockPrice(false);
+    }
+  };
+
+  const isSpecImported = (spec: MasterSpecies) => {
+    const specSci = spec.scientific_name.trim().toLowerCase();
+    const specName = spec.name.trim().toLowerCase();
+    return plants.some((p) => {
+      const pSci = p.scientific_name.trim().toLowerCase();
+      const pName = p.name.trim().toLowerCase();
+      return (specSci !== '' && pSci === specSci) || (specName !== '' && pName === specName);
+    });
+  };
+
   const toggleCatalogSelect = (id: string) => {
+    const spec = masterSpecies.find((s) => s.id === id);
+    if (spec && isSpecImported(spec)) return;
     setSelectedCatalogIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
@@ -367,6 +435,15 @@ export function DashboardClient({
 
   const handleImportSelected = async () => {
     if (selectedCatalogIds.length === 0) return;
+    const specs = masterSpecies.filter(
+      (s) => selectedCatalogIds.includes(s.id) && !isSpecImported(s)
+    );
+    if (specs.length === 0) {
+      setSelectedCatalogIds([]);
+      alert('Las especies seleccionadas ya están en tu catálogo.');
+      return;
+    }
+
     if (nursery.plan === 'free') {
       const remaining = Math.max(0, 10 - plants.length);
       if (remaining === 0) {
@@ -375,16 +452,13 @@ export function DashboardClient({
         );
         return;
       }
-      if (selectedCatalogIds.length > remaining) {
+      if (specs.length > remaining) {
         alert(
-          `En Plan FREE podés sumar hasta ${remaining} especie(s) más (seleccionaste ${selectedCatalogIds.length}).`
+          `En Plan FREE podés sumar hasta ${remaining} especie(s) más (seleccionaste ${specs.length}).`
         );
         return;
       }
     }
-
-    const specs = masterSpecies.filter((s) => selectedCatalogIds.includes(s.id));
-    if (specs.length === 0) return;
 
     setSaving(true);
     try {
@@ -450,6 +524,16 @@ export function DashboardClient({
   };
 
   const handleImportSpecies = async (spec: MasterSpecies) => {
+    if (isSpecImported(spec)) {
+      alert(`"${spec.name}" ya está importada en tu catálogo.`);
+      return;
+    }
+    if (nursery.plan === 'free' && plants.length >= 10) {
+      alert(
+        'Alcanzaste el límite de 10 plantas del Plan FREE. Actualizá a Plan PRO para importar más especies.'
+      );
+      return;
+    }
     setSaving(true);
     try {
       const supabase = createClient();
@@ -697,6 +781,23 @@ export function DashboardClient({
                     <p className="truncate text-xs italic text-neutral-500">
                       {p.scientific_name}
                     </p>
+                    <div className="mt-1.5 flex items-center justify-between gap-2 text-xs">
+                      <span
+                        className={`font-semibold ${
+                          (p.stock ?? 0) > 0 ? 'text-[#2E7D32]' : 'text-neutral-400'
+                        }`}
+                      >
+                        Stock: {p.stock ?? 0}
+                      </span>
+                      <span className="font-semibold text-neutral-700">
+                        {p.price != null
+                          ? `$${Number(p.price).toLocaleString('es-AR', {
+                              minimumFractionDigits: 0,
+                              maximumFractionDigits: 2,
+                            })}`
+                          : 'Sin precio'}
+                      </span>
+                    </div>
                   </div>
 
                   <div className="mt-auto flex items-center gap-1.5 border-t border-neutral-100 bg-neutral-50/70 px-3 py-2.5">
@@ -710,14 +811,15 @@ export function DashboardClient({
                       <QrCode className="h-3.5 w-3.5" />
                       QR
                     </button>
-                    <Link
-                      href={`/q/${p.short_code}`}
-                      target="_blank"
+                    <button
+                      type="button"
+                      onClick={() => openStockPriceModal(p)}
                       className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-neutral-200 bg-white py-1.5 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-100"
+                      title="Editar stock y precio"
                     >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      Ficha
-                    </Link>
+                      <Tag className="h-3.5 w-3.5" />
+                      Stock / $
+                    </button>
                     <button
                       onClick={() => openEditModal(p)}
                       className="inline-flex items-center justify-center rounded-lg border border-neutral-200 bg-white p-1.5 text-neutral-600 transition hover:bg-neutral-100"
@@ -1128,22 +1230,30 @@ export function DashboardClient({
                 return (
                   <>
                     {visible.map((spec) => {
-                      const isChecked = selectedCatalogIds.includes(spec.id);
+                      const alreadyImported = isSpecImported(spec);
+                      const isChecked = !alreadyImported && selectedCatalogIds.includes(spec.id);
                       return (
                         <div
                           key={spec.id}
                           className={`flex items-center justify-between gap-3 rounded-2xl border p-3 transition ${
-                            isChecked
+                            alreadyImported
+                              ? 'border-neutral-200 bg-neutral-50/80 opacity-75'
+                              : isChecked
                               ? 'border-[#2E7D32] bg-[#E8F5E9]/35'
                               : 'border-neutral-200'
                           }`}
                         >
-                          <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+                          <label
+                            className={`flex min-w-0 flex-1 items-center gap-3 ${
+                              alreadyImported ? 'cursor-default' : 'cursor-pointer'
+                            }`}
+                          >
                             <input
                               type="checkbox"
                               checked={isChecked}
+                              disabled={alreadyImported}
                               onChange={() => toggleCatalogSelect(spec.id)}
-                              className="h-4 w-4 shrink-0 accent-[#2E7D32]"
+                              className="h-4 w-4 shrink-0 accent-[#2E7D32] disabled:cursor-not-allowed disabled:opacity-40"
                             />
                             {spec.default_image_url && (
                               // eslint-disable-next-line @next/next/no-img-element
@@ -1164,11 +1274,15 @@ export function DashboardClient({
                             </div>
                           </label>
                           <button
-                            disabled={saving}
+                            disabled={saving || alreadyImported}
                             onClick={() => handleImportSpecies(spec)}
-                            className="shrink-0 rounded-lg bg-[#E8F5E9] px-3 py-1.5 text-xs font-semibold text-[#2E7D32] hover:bg-[#d8eedb] disabled:opacity-50"
+                            className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                              alreadyImported
+                                ? 'cursor-not-allowed bg-neutral-200/80 text-neutral-500'
+                                : 'bg-[#E8F5E9] text-[#2E7D32] hover:bg-[#d8eedb] disabled:opacity-50'
+                            }`}
                           >
-                            Importar
+                            {alreadyImported ? 'Ya importada' : 'Importar'}
                           </button>
                         </div>
                       );
@@ -1489,6 +1603,109 @@ export function DashboardClient({
                     : editingPlantId
                     ? 'Guardar Cambios'
                     : 'Guardar y Generar QR'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal rápido Stock y Precio */}
+      {stockPricePlant && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+          onClick={() => setStockPricePlant(null)}
+        >
+          <div
+            className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-neutral-900">Stock y Precio</h2>
+                <p className="text-xs text-neutral-500">{stockPricePlant.name}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setStockPricePlant(null)}
+                className="rounded-lg p-1 text-neutral-400 hover:bg-neutral-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveStockPrice} className="space-y-4">
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                  Stock disponible
+                </label>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const current = Number.parseInt(stockInput || '0', 10) || 0;
+                      setStockInput(String(Math.max(0, current - 1)));
+                    }}
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-base font-bold text-neutral-700 hover:bg-neutral-100"
+                  >
+                    −
+                  </button>
+                  <input
+                    type="number"
+                    min={0}
+                    step={1}
+                    required
+                    value={stockInput}
+                    onChange={(e) => setStockInput(e.target.value)}
+                    className="w-full rounded-xl border border-neutral-200 px-3 py-2 text-center text-sm font-bold text-neutral-900 outline-none focus:border-[#2E7D32]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const current = Number.parseInt(stockInput || '0', 10) || 0;
+                      setStockInput(String(current + 1));
+                    }}
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-base font-bold text-neutral-700 hover:bg-neutral-100"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                  Precio (opcional)
+                </label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-neutral-400">
+                    $
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    placeholder="Ej: 8500"
+                    value={priceInput}
+                    onChange={(e) => setPriceInput(e.target.value)}
+                    className="w-full rounded-xl border border-neutral-200 py-2 pl-7 pr-3 text-sm font-semibold text-neutral-900 outline-none focus:border-[#2E7D32]"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setStockPricePlant(null)}
+                  className="rounded-xl border border-neutral-200 px-4 py-2 text-sm font-semibold text-neutral-700"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingStockPrice}
+                  className="rounded-xl bg-[#2E7D32] px-4 py-2 text-sm font-semibold text-white hover:bg-[#256628] disabled:opacity-60"
+                >
+                  {savingStockPrice ? 'Guardando...' : 'Guardar'}
                 </button>
               </div>
             </form>

@@ -103,6 +103,8 @@ export interface Plant {
   image_url: string | null;
   gallery_urls?: string[] | null;
   care_details?: CareDetails | null;
+  stock?: number;
+  price?: number | null;
   qr_active: boolean;
   created_at: string;
   updated_at: string;
