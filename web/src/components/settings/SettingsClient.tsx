@@ -19,6 +19,13 @@ import {
   X,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import {
+  buildSupportRenewWhatsAppUrl,
+  formatPlanDate,
+  getEffectivePlan,
+  getPlanDaysRemaining,
+  isPlanExpired,
+} from '@/lib/plan';
 import type { Nursery } from '@/types/database';
 
 interface SettingsClientProps {
@@ -462,17 +469,57 @@ export function SettingsClient({
             <span className="font-semibold text-neutral-600">Plan actual</span>
             <span
               className="rounded-full px-2.5 py-0.5 font-bold text-white"
-              style={{ backgroundColor: brandColor }}
+              style={{
+                backgroundColor: isPlanExpired(nursery) ? '#DC2626' : brandColor,
+              }}
             >
-              {nursery.plan.toUpperCase()}
+              {isPlanExpired(nursery)
+                ? `${nursery.plan.toUpperCase()} (VENCIDO)`
+                : nursery.plan.toUpperCase()}
             </span>
           </div>
+          {nursery.plan !== 'free' && nursery.plan_expires_at && (
+            <div className="mt-2 flex items-center justify-between text-xs text-neutral-500">
+              <span>{isPlanExpired(nursery) ? 'Venció el' : 'Vence el'}</span>
+              <span
+                className={`font-semibold ${
+                  isPlanExpired(nursery)
+                    ? 'text-red-600'
+                    : (getPlanDaysRemaining(nursery.plan_expires_at) ?? 99) <= 5
+                    ? 'text-amber-600'
+                    : 'text-neutral-800'
+                }`}
+              >
+                {formatPlanDate(nursery.plan_expires_at)}
+              </span>
+            </div>
+          )}
           <div className="mt-2 flex items-center justify-between text-xs text-neutral-500">
             <span>Especies cargadas</span>
             <span className="font-semibold text-neutral-800">
-              {nursery.plan === 'free' ? `${plantCount} / 10` : `${plantCount} (Ilimitadas)`}
+              {getEffectivePlan(nursery) === 'free'
+                ? `${plantCount} / 10`
+                : `${plantCount} (Ilimitadas)`}
             </span>
           </div>
+          {nursery.plan !== 'free' &&
+            (isPlanExpired(nursery) ||
+              ((getPlanDaysRemaining(nursery.plan_expires_at) ?? 99) <= 5)) && (
+              <a
+                href={buildSupportRenewWhatsAppUrl({
+                  nurseryId: nursery.id,
+                  nurseryName: nursery.name,
+                  plan: nursery.plan,
+                  email: userEmail,
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#25D366] py-2 text-xs font-bold text-white transition hover:bg-[#20BD5A]"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                Renovar Plan por WhatsApp
+              </a>
+            )}
         </div>
       </div>
 

@@ -21,6 +21,13 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { createShortCode, getPublicPlantUrl, slugify } from '@/lib/short-code';
+import {
+  buildSupportRenewWhatsAppUrl,
+  formatPlanDate,
+  getEffectivePlan,
+  getPlanDaysRemaining,
+  isPlanExpired,
+} from '@/lib/plan';
 import { QrSvg } from '@/components/qr/QrSvg';
 import { DashboardNav } from '@/components/dashboard/DashboardNav';
 import type {
@@ -79,9 +86,13 @@ export function DashboardClient({
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [printingPdf, setPrintingPdf] = useState(false);
 
+  const effectivePlan = getEffectivePlan(nursery);
+  const planExpired = isPlanExpired(nursery);
+  const planDaysLeft = getPlanDaysRemaining(nursery.plan_expires_at);
+
   // Modals
   const [showPlantModal, setShowPlantModal] = useState(
-    initialAction === 'new' && !(nursery.plan === 'free' && initialPlants.length >= 10)
+    initialAction === 'new' && !(effectivePlan === 'free' && initialPlants.length >= 10)
   );
   const [editingPlantId, setEditingPlantId] = useState<string | null>(null);
   const [showCatalogModal, setShowCatalogModal] = useState(
@@ -157,7 +168,7 @@ export function DashboardClient({
     }
   };
 
-  const isFreeLimitReached = nursery.plan === 'free' && plants.length >= 10;
+  const isFreeLimitReached = effectivePlan === 'free' && plants.length >= 10;
 
   const openNewModal = () => {
     if (isFreeLimitReached) {
@@ -444,7 +455,7 @@ export function DashboardClient({
       return;
     }
 
-    if (nursery.plan === 'free') {
+    if (effectivePlan === 'free') {
       const remaining = Math.max(0, 10 - plants.length);
       if (remaining === 0) {
         alert(
@@ -528,7 +539,7 @@ export function DashboardClient({
       alert(`"${spec.name}" ya está importada en tu catálogo.`);
       return;
     }
-    if (nursery.plan === 'free' && plants.length >= 10) {
+    if (effectivePlan === 'free' && plants.length >= 10) {
       alert(
         'Alcanzaste el límite de 10 plantas del Plan FREE. Actualizá a Plan PRO para importar más especies.'
       );
@@ -636,6 +647,44 @@ export function DashboardClient({
       />
 
       <main className="w-full px-4 pb-24 pt-3 sm:px-6 sm:py-6 lg:px-8">
+        {(planExpired ||
+          (nursery.plan !== 'free' &&
+            planDaysLeft !== null &&
+            planDaysLeft <= 5)) && (
+          <div
+            className={`mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs ${
+              planExpired
+                ? 'border-red-200 bg-red-50 text-red-800'
+                : 'border-amber-200 bg-amber-50 text-amber-900'
+            }`}
+          >
+            <div>
+              <span className="font-bold">
+                {planExpired
+                  ? `Tu Plan ${nursery.plan.toUpperCase()} venció el ${formatPlanDate(nursery.plan_expires_at)}.`
+                  : `Tu Plan ${nursery.plan.toUpperCase()} vence en ${planDaysLeft} día(s) (${formatPlanDate(nursery.plan_expires_at)}).`}
+              </span>{' '}
+              <span>
+                {planExpired
+                  ? 'Tus plantas siguen activas, pero aplican los límites del Plan FREE hasta que renueves.'
+                  : 'Renová a tiempo para mantener tus funciones sin interrupciones.'}
+              </span>
+            </div>
+            <a
+              href={buildSupportRenewWhatsAppUrl({
+                nurseryId: nursery.id,
+                nurseryName: nursery.name,
+                plan: nursery.plan,
+              })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#25D366] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#20BD5A]"
+            >
+              Renovar por WhatsApp
+            </a>
+          </div>
+        )}
+
         {/* Toolbar */}
         <div className="mb-4 flex flex-col gap-2.5 rounded-2xl border border-neutral-200 bg-white p-2.5 shadow-sm sm:mb-5 sm:gap-3 sm:p-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between xl:flex-nowrap">
           <h1 className="hidden shrink-0 whitespace-nowrap text-lg font-bold tracking-tight text-neutral-900 sm:block lg:order-1 xl:text-xl">

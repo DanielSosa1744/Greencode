@@ -24,16 +24,26 @@ export async function POST(req: Request) {
       body?.requestStatus === 'rejected' || body?.requestStatus === 'pending'
         ? body.requestStatus
         : 'approved';
+    const extendDays =
+      typeof body?.extendDays === 'number' && Number.isFinite(body.extendDays)
+        ? Math.trunc(body.extendDays)
+        : null;
+    const expiresAt =
+      typeof body?.expiresAt === 'string' && body.expiresAt.trim()
+        ? body.expiresAt.trim()
+        : null;
 
     if (!nurseryId || !plan) {
       return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 });
     }
 
-    const { error } = await supabase.rpc('admin_update_nursery_plan', {
+    const { data, error } = await supabase.rpc('admin_update_nursery_plan', {
       p_nursery_id: nurseryId,
       p_plan: plan,
       p_request_id: requestId,
       p_request_status: requestStatus,
+      p_extend_days: extendDays,
+      p_expires_at: expiresAt,
     });
 
     if (error) {
@@ -43,7 +53,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: error.message }, { status });
     }
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({
+      ok: true,
+      plan_expires_at: (data as { plan_expires_at?: string | null } | null)?.plan_expires_at ?? null,
+    });
   } catch {
     return NextResponse.json(
       { error: 'Error procesando solicitud de manager' },

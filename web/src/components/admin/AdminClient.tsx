@@ -6,17 +6,20 @@ import Link from 'next/link';
 import {
   CheckCircle2,
   Crown,
+  MessageCircle,
   Search,
   ShieldCheck,
   XCircle,
   ArrowLeft,
 } from 'lucide-react';
+import { formatPlanDate, getPlanDaysRemaining } from '@/lib/plan';
 
 export interface AdminNurseryRow {
   id: string;
   name: string;
   slug: string;
   plan: 'free' | 'pro' | 'enterprise';
+  plan_expires_at?: string | null;
   whatsapp_phone: string | null;
   proper_names_enabled: boolean;
   created_at: string;
@@ -78,6 +81,7 @@ export function AdminClient({ initialData, adminEmail }: AdminClientProps) {
     plan: 'free' | 'pro' | 'enterprise';
     requestId?: string;
     requestStatus?: 'approved' | 'rejected';
+    extendDays?: number;
   }) => {
     setBusyId(params.requestId || params.nurseryId);
     setFeedback(null);
@@ -95,7 +99,16 @@ export function AdminClient({ initialData, adminEmail }: AdminClientProps) {
           params.requestStatus === 'rejected'
             ? prev.nurseries
             : prev.nurseries.map((n) =>
-                n.id === params.nurseryId ? { ...n, plan: params.plan } : n
+                n.id === params.nurseryId
+                  ? {
+                      ...n,
+                      plan: params.plan,
+                      plan_expires_at:
+                        json?.plan_expires_at !== undefined
+                          ? json.plan_expires_at
+                          : n.plan_expires_at,
+                    }
+                  : n
               );
 
         const nextRequests = prev.plan_requests.map((r) => {
@@ -289,6 +302,7 @@ export function AdminClient({ initialData, adminEmail }: AdminClientProps) {
                             plan: req.requested_plan,
                             requestId: req.id,
                             requestStatus: 'approved',
+                            extendDays: 30,
                           })
                         }
                         className="inline-flex items-center gap-1.5 rounded-xl bg-[#2E7D32] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#256628] disabled:opacity-50"
@@ -352,11 +366,27 @@ export function AdminClient({ initialData, adminEmail }: AdminClientProps) {
                   <th className="py-3 pr-4">Especies</th>
                   <th className="py-3 pr-4">Escaneos</th>
                   <th className="py-3 pr-4">WhatsApp</th>
-                  <th className="py-3">Plan</th>
+                  <th className="py-3 pr-4">Plan</th>
+                  <th className="py-3 pr-4">Vencimiento</th>
+                  <th className="py-3">Renovación / Cobro</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
-                {filteredNurseries.map((n) => (
+                {filteredNurseries.map((n) => {
+                  const daysLeft = getPlanDaysRemaining(n.plan_expires_at);
+                  const isExpired = n.plan !== 'free' && daysLeft !== null && daysLeft < 0;
+                  const isExpiringSoon = n.plan !== 'free' && daysLeft !== null && daysLeft >= 0 && daysLeft <= 5;
+                  const cleanPhone = (n.whatsapp_phone || '').replace(/\D/g, '');
+                  const renewMsg = encodeURIComponent(
+                    `Hola ${n.name}! Te escribimos de GreenCode para recordarte la renovación de tu Plan ${n.plan.toUpperCase()}${
+                      n.plan_expires_at ? ` (vencimiento: ${formatPlanDate(n.plan_expires_at)})` : ''
+                    }. Avisanos cuando realices el pago así te extendemos el servicio.`
+                  );
+                  const renewUrl = cleanPhone
+                    ? `https://wa.me/${cleanPhone}?text=${renewMsg}`
+                    : `https://wa.me/?text=${renewMsg}`;
+
+                  return (
                   <tr key={n.id} className="hover:bg-neutral-50/70">
                     <td className="py-3 pr-4">
                       <div className="font-bold text-neutral-900">{n.name}</div>
@@ -374,7 +404,7 @@ export function AdminClient({ initialData, adminEmail }: AdminClientProps) {
                     <td className="py-3 pr-4 font-semibold text-[#2E7D32]">
                       {n.whatsapp_count}
                     </td>
-                    <td className="py-3">
+                    <td className="py-3 pr-4">
                       <select
                         value={n.plan}
                         disabled={busyId === n.id}
@@ -391,8 +421,74 @@ export function AdminClient({ initialData, adminEmail }: AdminClientProps) {
                         <option value="enterprise">ENTERPRISE</option>
                       </select>
                     </td>
+                    <td className="py-3 pr-4 text-xs">
+                      {n.plan === 'free' ? (
+                        <span className="text-neutral-400">—</span>
+                      ) : !n.plan_expires_at ? (
+                        <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] font-medium text-neutral-600">
+                          Sin vencimiento
+                        </span>
+                      ) : isExpired ? (
+                        <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-bold text-red-700">
+                          Vencido ({formatPlanDate(n.plan_expires_at)})
+                        </span>
+                      ) : isExpiringSoon ? (
+                        <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+                          Vence en {daysLeft}d ({formatPlanDate(n.plan_expires_at)})
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                          {formatPlanDate(n.plan_expires_at)} ({daysLeft}d)
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={busyId === n.id}
+                          onClick={() =>
+                            handlePlanAction({
+                              nurseryId: n.id,
+                              plan: n.plan === 'free' ? 'pro' : n.plan,
+                              extendDays: 30,
+                            })
+                          }
+                          title="Extender 30 días"
+                          className="rounded-lg border border-neutral-200 bg-white px-2 py-1 text-[11px] font-semibold text-neutral-700 transition hover:bg-neutral-50 disabled:opacity-50"
+                        >
+                          +30d
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyId === n.id}
+                          onClick={() =>
+                            handlePlanAction({
+                              nurseryId: n.id,
+                              plan: n.plan === 'free' ? 'pro' : n.plan,
+                              extendDays: 365,
+                            })
+                          }
+                          title="Extender 1 año"
+                          className="rounded-lg border border-neutral-200 bg-white px-2 py-1 text-[11px] font-semibold text-neutral-700 transition hover:bg-neutral-50 disabled:opacity-50"
+                        >
+                          +1a
+                        </button>
+                        <a
+                          href={renewUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Enviar recordatorio de cobro por WhatsApp"
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#25D366] px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-[#20BD5A]"
+                        >
+                          <MessageCircle className="h-3 w-3" />
+                          Cobrar
+                        </a>
+                      </div>
+                    </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

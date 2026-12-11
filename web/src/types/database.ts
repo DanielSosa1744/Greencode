@@ -51,6 +51,7 @@ export interface Nursery {
   logo_url: string | null;
   brand_color: string;
   plan: 'free' | 'pro' | 'enterprise';
+  plan_expires_at?: string | null;
   proper_names_enabled?: boolean;
   created_at: string;
   updated_at: string;
