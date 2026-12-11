@@ -64,7 +64,7 @@ async function AnalyticsContent() {
         plan={(nursery as Nursery).plan}
       />
 
-      <main className="w-full px-4 py-6 sm:px-6 lg:px-8">
+      <main className="w-full px-4 pb-24 pt-6 sm:px-6 sm:py-6 lg:px-8">
         <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-neutral-900">

@@ -635,9 +635,9 @@ export function DashboardClient({
         onNewPlant={openNewModal}
       />
 
-      <main className="w-full px-4 py-6 sm:px-6 lg:px-8">
+      <main className="w-full px-4 pb-24 pt-3 sm:px-6 sm:py-6 lg:px-8">
         {/* Header */}
-        <div className="mb-5">
+        <div className="mb-5 hidden sm:block">
           <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
             Panel del Vivero
           </h1>
@@ -647,7 +647,7 @@ export function DashboardClient({
         </div>
 
         {/* Toolbar */}
-        <div className="mb-5 flex flex-col justify-between gap-3 rounded-2xl border border-neutral-200 bg-white p-3.5 shadow-sm md:flex-row md:items-center">
+        <div className="mb-4 flex flex-col justify-between gap-2.5 rounded-2xl border border-neutral-200 bg-white p-2.5 shadow-sm sm:mb-5 sm:gap-3 sm:p-3.5 md:flex-row md:items-center">
           <div className="relative flex-1 md:max-w-sm">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
             <input
@@ -659,20 +659,20 @@ export function DashboardClient({
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             {categories.map((c) => {
               const Icon = categoryIcons[c] || Leaf;
               return (
                 <button
                   key={c}
                   onClick={() => setCategory(c)}
-                  className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition sm:gap-2 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-sm ${
                     category === c
                       ? 'border-[#2E7D32] bg-[#2E7D32] text-white shadow-sm'
                       : 'border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-900'
                   }`}
                 >
-                  <Icon className="h-8 w-8 shrink-0" strokeWidth={1.75} />
+                  <Icon className="h-3.5 w-3.5 shrink-0 sm:h-8 sm:w-8" strokeWidth={1.75} />
                   {c}
                 </button>
               );
@@ -681,9 +681,9 @@ export function DashboardClient({
             {filtered.length > 0 && (
               <button
                 onClick={toggleSelectAll}
-                className="inline-flex items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50 sm:text-sm"
+                className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-neutral-700 transition hover:bg-neutral-50 sm:gap-2 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-sm"
               >
-                <CheckSquare className="h-8 w-8 shrink-0" strokeWidth={1.75} />
+                <CheckSquare className="h-3.5 w-3.5 shrink-0 sm:h-8 sm:w-8" strokeWidth={1.75} />
                 {selectedIds.length === filtered.length ? 'Ninguna' : 'Todas'}
               </button>
             )}
@@ -691,7 +691,7 @@ export function DashboardClient({
             {selectedIds.length > 0 && (
               <button
                 onClick={() => setShowPrintModal(true)}
-                className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-neutral-900 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-800"
+                className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-neutral-800 sm:rounded-xl sm:px-3.5 sm:text-xs"
               >
                 <Printer className="h-3.5 w-3.5" />
                 Imprimir PDF ({selectedIds.length})
