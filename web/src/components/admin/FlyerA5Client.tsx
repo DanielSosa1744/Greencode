@@ -4,15 +4,17 @@ import { useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
-  Check,
+  BarChart3,
+  CloudDownload,
+  Laptop,
   Leaf,
   Mail,
   MapPin,
   MessageCircle,
+  PackageCheck,
   Printer,
   QrCode,
-  Smartphone,
-  Sparkles,
+  Sprout,
   User,
 } from 'lucide-react';
 import { QrSvg } from '@/components/qr/QrSvg';
@@ -212,156 +214,153 @@ export function FlyerA5Client({
       </div>
 
       {/* Hoja A5 exacta: 148mm x 210mm */}
-      <article className="mx-auto flex h-[210mm] w-[148mm] flex-col justify-between overflow-hidden bg-white shadow-xl print:m-0 print:h-[210mm] print:w-[148mm] print:shadow-none">
-        {/* Cabecera verde */}
-        <header className="bg-gradient-to-br from-[#1B5E20] via-[#2E7D32] to-[#388E3C] px-6 pb-5 pt-6 text-white">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="grid h-9 w-9 place-items-center rounded-xl bg-white/15 ring-1 ring-white/25">
-                <Leaf className="h-5 w-5 text-white" />
+      <article className="relative mx-auto flex h-[210mm] w-[148mm] flex-col justify-between overflow-hidden bg-gradient-to-b from-[#F4FAF5] via-[#FFFFFF] to-[#EAF6EC] px-6 pb-4 pt-5 text-neutral-900 shadow-xl print:m-0 print:h-[210mm] print:w-[148mm] print:shadow-none">
+        {/* Decoración sutil de hojas en esquinas */}
+        <div className="pointer-events-none absolute -left-6 -top-6 h-24 w-24 rounded-full bg-[#2E7D32]/10 blur-xl" />
+        <div className="pointer-events-none absolute -right-8 top-10 h-28 w-28 rounded-full bg-[#66BB6A]/15 blur-xl" />
+        <div className="pointer-events-none absolute -bottom-10 left-1/2 h-24 w-64 -translate-x-1/2 rounded-full bg-[#2E7D32]/10 blur-xl" />
+
+        {/* 1. Logo centrado */}
+        <header className="relative z-10 text-center">
+          <div className="inline-flex items-center justify-center gap-2.5">
+            <div className="grid h-10 w-10 place-items-center rounded-2xl bg-[#1E6B24] text-white shadow-sm">
+              <Leaf className="h-5 w-5" />
+            </div>
+            <div className="text-left">
+              <div className="text-[22px] font-black leading-none tracking-tight text-[#142815]">
+                GreenCode
               </div>
-              <div>
-                <div className="text-lg font-extrabold tracking-tight">
-                  GreenCode
-                </div>
-                <div className="text-[10px] font-medium text-emerald-100">
-                  Etiquetas QR inteligentes para viveros
-                </div>
+              <div className="mt-0.5 text-[8.5px] font-bold uppercase tracking-[0.16em] text-[#2E7D32]">
+                Plataforma SaaS para Viveros
               </div>
             </div>
-            <span className="rounded-full bg-white px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#1B5E20]">
-              Plan FREE gratis
-            </span>
           </div>
 
-          <h2 className="mt-4 text-[22px] font-extrabold leading-[1.15] tracking-tight">
-            Que cada planta de tu vivero hable por vos.
+          <h2 className="mt-3 text-[23px] font-black leading-[1.12] tracking-tight text-[#142815]">
+            La plataforma inteligente
+            <br />
+            para{' '}
+            <span className="relative inline-block text-[#1E6B24]">
+              viveros
+              <span className="absolute -bottom-0.5 left-0 right-0 h-1 rounded-full bg-[#66BB6A]/70" />
+            </span>
           </h2>
-          <p className="mt-2 text-xs leading-relaxed text-emerald-50/95">
-            Sumá códigos QR en tus macetas para que tus clientes vean los
-            cuidados al instante y te consulten directo por WhatsApp.
+          <p className="mx-auto mt-1.5 max-w-[330px] text-[11px] font-medium leading-snug text-neutral-600">
+            Catalogá, organizá y controlá tu stock con códigos QR y consultas
+            directas a tu WhatsApp.
           </p>
         </header>
 
-        {/* Cuerpo de beneficios */}
-        <div className="flex-1 px-6 py-4">
-          <div className="space-y-2.5">
-            <div className="flex items-start gap-3 rounded-2xl border border-emerald-100 bg-[#F4FAF5] p-3">
-              <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#2E7D32] text-white">
-                <Smartphone className="h-4 w-4" />
+        {/* 2. Mockup Laptop + Celular superpuesto */}
+        <section className="relative z-10 mx-auto my-2 flex w-full max-w-[465px] items-end justify-center pt-1">
+          {/* Laptop */}
+          <div className="w-[82%] -translate-x-4">
+            <div className="overflow-hidden rounded-t-xl border-[3px] border-[#1F2937] bg-[#1F2937] shadow-md">
+              <div className="flex items-center justify-center gap-1 bg-[#1F2937] py-0.5">
+                <span className="h-1 w-1 rounded-full bg-neutral-500" />
               </div>
-              <div>
-                <h3 className="text-xs font-bold text-neutral-900">
-                  1. Menos preguntas repetitivas en el mostrador
-                </h3>
-                <p className="mt-0.5 text-[11px] leading-snug text-neutral-600">
-                  Tus clientes escanean la etiqueta y consultan luz, riego,
-                  ubicación, sustrato y si es apta para mascotas.
-                </p>
-              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/flyer-pc.jpg"
+                alt="Vista de GreenCode en PC"
+                className="h-[158px] w-full bg-white object-cover object-top"
+              />
             </div>
-
-            <div className="flex items-start gap-3 rounded-2xl border border-emerald-100 bg-[#F4FAF5] p-3">
-              <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#2E7D32] text-white">
-                <MessageCircle className="h-4 w-4" />
-              </div>
-              <div>
-                <h3 className="text-xs font-bold text-neutral-900">
-                  2. Más ventas y consultas a tu WhatsApp
-                </h3>
-                <p className="mt-0.5 text-[11px] leading-snug text-neutral-600">
-                  Cada ficha incluye tu logo y un botón directo a tu WhatsApp
-                  con el nombre de la planta ya cargado.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 rounded-2xl border border-emerald-100 bg-[#F4FAF5] p-3">
-              <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#2E7D32] text-white">
-                <QrCode className="h-4 w-4" />
-              </div>
-              <div>
-                <h3 className="text-xs font-bold text-neutral-900">
-                  3. Listo en minutos e impresión A4 o térmica
-                </h3>
-                <p className="mt-0.5 text-[11px] leading-snug text-neutral-600">
-                  Importá especies de un catálogo botánico de +500 plantas y
-                  descargá planchas QR en PDF listas para imprimir.
-                </p>
-              </div>
+            {/* Base laptop */}
+            <div className="mx-auto h-2 w-[106%] -translate-x-[3%] rounded-b-lg bg-gradient-to-b from-neutral-300 to-neutral-400 shadow-sm">
+              <div className="mx-auto h-0.5 w-12 rounded-b bg-neutral-500/60" />
             </div>
           </div>
 
-          {/* Bloque inferior: QR Demo + CTA Contacto */}
-          <div className="mt-4 grid grid-cols-12 items-center gap-4 rounded-2xl border-2 border-[#2E7D32]/20 bg-neutral-50 p-3.5">
-            <div className="col-span-5 flex flex-col items-center rounded-xl border border-neutral-200 bg-white p-2.5 text-center shadow-xs">
-              <QrSvg value={qrTargetUrl} size={112} />
-              <span className="mt-1.5 text-[9px] font-bold uppercase tracking-wider text-[#2E7D32]">
-                Escaneá y probá
+          {/* Celular superpuesto a la derecha */}
+          <div className="absolute bottom-0 right-1 w-[84px] overflow-hidden rounded-[16px] border-[3px] border-[#111827] bg-[#111827] p-0.5 shadow-xl">
+            <div className="mx-auto mb-0.5 h-1 w-5 rounded-full bg-neutral-700" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/flyer-mobile.jpg"
+              alt="Vista de GreenCode en celular"
+              className="h-[156px] w-full rounded-[11px] bg-white object-cover object-top"
+            />
+          </div>
+        </section>
+
+        {/* 3. Grilla 3x2 de funcionalidades */}
+        <section className="relative z-10 my-1.5 grid grid-cols-3 gap-x-3 gap-y-2.5">
+          {[
+            { icon: Sprout, label: 'Catálogo digital de plantas' },
+            { icon: PackageCheck, label: 'Gestión de stock y precios' },
+            { icon: QrCode, label: 'Códigos QR por especie' },
+            { icon: Laptop, label: 'Compatible con móvil y PC' },
+            { icon: CloudDownload, label: 'Importación masiva (+500)' },
+            { icon: BarChart3, label: 'Estadísticas del vivero' },
+          ].map((feat) => {
+            const Icon = feat.icon;
+            return (
+              <div key={feat.label} className="flex items-center gap-2">
+                <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#E3F3E5] text-[#1E6B24] ring-1 ring-[#2E7D32]/15">
+                  <Icon className="h-3.5 w-3.5" strokeWidth={2} />
+                </div>
+                <span className="text-[9.5px] font-semibold leading-tight text-neutral-800">
+                  {feat.label}
+                </span>
+              </div>
+            );
+          })}
+        </section>
+
+        {/* 4. Bloque inferior: CTA + QR Demo + Datos de contacto */}
+        <section className="relative z-10 grid grid-cols-12 items-center gap-3 rounded-2xl border border-[#2E7D32]/20 bg-white/90 p-2.5 shadow-sm backdrop-blur-xs">
+          <div className="col-span-4 flex flex-col items-center rounded-xl border border-neutral-200 bg-white p-1.5 text-center">
+            <QrSvg value={qrTargetUrl} size={82} />
+            <span className="mt-1 text-[8px] font-extrabold uppercase tracking-wider text-[#1E6B24]">
+              Escaneá la demo
+            </span>
+            <span className="line-clamp-1 text-[8.5px] font-semibold text-neutral-700">
+              {qrLabel}
+            </span>
+          </div>
+
+          <div className="col-span-8 flex flex-col justify-between gap-1.5">
+            <div className="inline-flex items-center justify-between rounded-full bg-gradient-to-r from-[#1E6B24] to-[#2E7D32] px-3.5 py-1.5 text-white shadow-xs">
+              <span className="text-[11px] font-extrabold tracking-tight">
+                Probá 10 plantas GRATIS →
               </span>
-              <span className="line-clamp-1 text-[10px] font-semibold text-neutral-800">
-                {qrLabel}
+              <span className="rounded-full bg-white/20 px-2 py-0.5 text-[8.5px] font-bold">
+                Plan FREE
               </span>
             </div>
 
-            <div className="col-span-7 space-y-2">
-              <div className="inline-flex items-center gap-1 rounded-full bg-[#E8F5E9] px-2.5 py-0.5 text-[10px] font-bold text-[#2E7D32]">
-                <Sparkles className="h-3 w-3" />
-                Empezá sin costo
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#F4FAF5] px-2.5 py-1.5 text-[9.5px] text-neutral-800">
+              <div className="flex items-center gap-1.5 font-extrabold text-[#142815]">
+                <MessageCircle className="h-3.5 w-3.5 shrink-0 text-[#25D366]" />
+                <span>{formatArgPhone(phone)}</span>
               </div>
-              <h3 className="text-sm font-extrabold leading-tight text-neutral-900">
-                Activamos tu vivero hoy mismo
-              </h3>
-              <ul className="space-y-1 text-[10.5px] text-neutral-700">
-                <li className="flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 shrink-0 text-[#2E7D32]" />
-                  <span>Hasta 10 especies gratis (sin tarjeta)</span>
-                </li>
-                <li className="flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 shrink-0 text-[#2E7D32]" />
-                  <span>Estadísticas de escaneos en tiempo real</span>
-                </li>
-              </ul>
-
-              <div className="rounded-xl bg-[#25D366]/15 px-3 py-2">
-                <div className="text-[9.5px] font-bold uppercase tracking-wider text-[#1B5E20]">
-                  Escribinos por WhatsApp
+              {contactName.trim() && (
+                <div className="flex items-center gap-1.5 font-semibold">
+                  <User className="h-3 w-3 shrink-0 text-[#2E7D32]" />
+                  <span className="truncate">{contactName}</span>
                 </div>
-                <div className="text-base font-black tracking-tight text-neutral-900">
-                  {formatArgPhone(phone)}
+              )}
+              {email.trim() && (
+                <div className="col-span-2 flex items-center gap-1.5 text-[9px] text-neutral-700">
+                  <Mail className="h-3 w-3 shrink-0 text-[#2E7D32]" />
+                  <span className="truncate">{email}</span>
                 </div>
-                <div className="mt-1 space-y-0.5 text-[10px] text-neutral-700">
-                  {contactName.trim() && (
-                    <div className="flex items-center gap-1 font-semibold">
-                      <User className="h-3 w-3 text-[#2E7D32]" />
-                      <span>{contactName}</span>
-                    </div>
-                  )}
-                  {email.trim() && (
-                    <div className="flex items-center gap-1">
-                      <Mail className="h-3 w-3 text-[#2E7D32]" />
-                      <span className="truncate">{email}</span>
-                    </div>
-                  )}
-                  {location.trim() && (
-                    <div className="flex items-center gap-1">
-                      <MapPin className="h-3 w-3 text-[#2E7D32]" />
-                      <span>{location}</span>
-                    </div>
-                  )}
-                </div>
+              )}
+              <div className="col-span-2 flex items-center justify-between border-t border-[#2E7D32]/10 pt-1 text-[8.5px] text-neutral-500">
+                <span className="font-bold text-[#1E6B24]">
+                  {cleanBase.replace(/^https?:\/\//, '')}
+                </span>
+                {location.trim() && (
+                  <span className="inline-flex items-center gap-0.5">
+                    <MapPin className="h-2.5 w-2.5 text-[#2E7D32]" />
+                    {location}
+                  </span>
+                )}
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Pie */}
-        <footer className="flex items-center justify-between border-t border-neutral-200 bg-neutral-50 px-6 py-2.5 text-[10px] text-neutral-500">
-          <span className="font-semibold text-[#2E7D32]">
-            {cleanBase.replace(/^https?:\/\//, '')}
-          </span>
-          <span>GreenCode · Tecnología simple para viveros</span>
-        </footer>
+        </section>
       </article>
     </div>
   );
