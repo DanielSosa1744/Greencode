@@ -2,7 +2,21 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, CreditCard, KeyRound, Mail, MessageCircle, Save, ShieldCheck, Upload } from 'lucide-react';
+import {
+  Check,
+  CreditCard,
+  FileText,
+  HelpCircle,
+  Info,
+  KeyRound,
+  Leaf,
+  Mail,
+  MessageCircle,
+  Save,
+  ShieldCheck,
+  Sparkles,
+  Upload,
+} from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import type { Nursery } from '@/types/database';
 
@@ -209,15 +223,23 @@ export function SettingsClient({
     }
   };
 
-  const getPlanWhatsAppUrl = (planLabel: string) => {
+  const buildSupportWhatsAppUrl = (text: string) => {
     const supportPhone = (process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || '').replace(/\D/g, '');
-    const msg = encodeURIComponent(
-      `Hola! Quiero contratar el ${planLabel} para mi vivero "${nursery.name}" (Email: ${userEmail || 'N/A'}, ID: ${nursery.id}).`
-    );
+    const msg = encodeURIComponent(text);
     return supportPhone
       ? `https://wa.me/${supportPhone}?text=${msg}`
       : `https://wa.me/?text=${msg}`;
   };
+
+  const getPlanWhatsAppUrl = (planLabel: string) =>
+    buildSupportWhatsAppUrl(
+      `Hola! Quiero contratar el ${planLabel} para mi vivero "${nursery.name}" (Email: ${userEmail || 'N/A'}, ID: ${nursery.id}).`
+    );
+
+  const getGeneralSupportWhatsAppUrl = () =>
+    buildSupportWhatsAppUrl(
+      `Hola equipo de GreenCode! Necesito ayuda con mi vivero "${nursery.name}" (Email: ${userEmail || 'N/A'}).`
+    );
 
   const handleRequestPlan = async (planId: 'pro' | 'enterprise', planLabel: string) => {
     setRequestingPlan(true);
@@ -643,6 +665,147 @@ export function SettingsClient({
             </div>
           );
         })}
+      </div>
+    </section>
+
+    {/* Sobre GreenCode */}
+    <section className="lg:col-span-12 rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-100 pb-5">
+        <div className="flex items-center gap-3">
+          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#2E7D32] text-white shadow-sm">
+            <Leaf className="h-6 w-6" />
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-bold text-neutral-900">Sobre GreenCode</h2>
+              <span className="rounded-full bg-[#E8F5E9] px-2.5 py-0.5 text-[11px] font-semibold text-[#2E7D32]">
+                v0.1.0
+              </span>
+              <span className="rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-0.5 text-[11px] font-medium text-neutral-600">
+                PWA Instalable
+              </span>
+            </div>
+            <p className="mt-0.5 text-xs text-neutral-500">
+              Fichas botánicas digitales, etiquetas QR en PDF y consultas directas por WhatsApp para viveros.
+            </p>
+          </div>
+        </div>
+
+        <a
+          href={getGeneralSupportWhatsAppUrl()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#20BD5A]"
+        >
+          <MessageCircle className="h-4 w-4" />
+          Soporte por WhatsApp
+        </a>
+      </div>
+
+      {/* Cómo funciona en 3 pasos */}
+      <div className="mt-5">
+        <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-neutral-500">
+          <Info className="h-3.5 w-3.5 text-[#2E7D32]" />
+          Cómo funciona en 3 pasos
+        </h3>
+        <div className="mt-3 grid gap-3 md:grid-cols-3">
+          <div className="rounded-2xl border border-neutral-200/80 bg-neutral-50/70 p-4">
+            <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#2E7D32] text-xs font-bold text-white">
+              1
+            </span>
+            <h4 className="mt-2 text-sm font-bold text-neutral-900">Cargá tu catálogo</h4>
+            <p className="mt-1 text-xs leading-relaxed text-neutral-600">
+              Creá tus especies manualmente o importalas en 1 clic desde la biblioteca botánica.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-neutral-200/80 bg-neutral-50/70 p-4">
+            <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#2E7D32] text-xs font-bold text-white">
+              2
+            </span>
+            <h4 className="mt-2 text-sm font-bold text-neutral-900">Imprimí planchas QR</h4>
+            <p className="mt-1 text-xs leading-relaxed text-neutral-600">
+              Seleccioná plantas y descargá PDFs listos para hoja A4 (3×4 / 4×6) o impresora térmica 60×40 mm.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-neutral-200/80 bg-neutral-50/70 p-4">
+            <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#2E7D32] text-xs font-bold text-white">
+              3
+            </span>
+            <h4 className="mt-2 text-sm font-bold text-neutral-900">Conectá con clientes</h4>
+            <p className="mt-1 text-xs leading-relaxed text-neutral-600">
+              Al escanear el QR, tus clientes ven la ficha de cuidados y te escriben directo a tu WhatsApp.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Novedades y Ayuda rápida */}
+      <div className="mt-6 grid gap-5 md:grid-cols-2">
+        <div className="rounded-2xl border border-neutral-200 bg-neutral-50/50 p-4">
+          <h3 className="flex items-center gap-1.5 text-sm font-bold text-neutral-900">
+            <Sparkles className="h-4 w-4 text-[#2E7D32]" />
+            Novedades recientes
+          </h3>
+          <ul className="mt-3 space-y-2 text-xs text-neutral-600">
+            <li className="flex items-start gap-2">
+              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2E7D32]" />
+              <span>App instalable (PWA) con navegación rápida y dock flotante en móviles.</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2E7D32]" />
+              <span>Control de stock y precio por especie visible en cada ficha.</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2E7D32]" />
+              <span>Módulos de etiquetas QR individuales con nombres propios (Plan PRO).</span>
+            </li>
+          </ul>
+        </div>
+
+        <div className="rounded-2xl border border-neutral-200 bg-neutral-50/50 p-4">
+          <h3 className="flex items-center gap-1.5 text-sm font-bold text-neutral-900">
+            <HelpCircle className="h-4 w-4 text-[#2E7D32]" />
+            Preguntas frecuentes
+          </h3>
+          <div className="mt-3 space-y-2 text-xs text-neutral-600">
+            <details className="group rounded-xl border border-neutral-200/80 bg-white px-3 py-2">
+              <summary className="cursor-pointer font-semibold text-neutral-800">
+                ¿Qué formato de impresión me conviene?
+              </summary>
+              <p className="mt-1.5 leading-relaxed text-neutral-600">
+                Usá A4 (3×4 o 4×6) para imprimir en papel común o autoadhesivo en oficina, y 60×40 mm si contás con impresora térmica de etiquetas resistentes al agua.
+              </p>
+            </details>
+            <details className="group rounded-xl border border-neutral-200/80 bg-white px-3 py-2">
+              <summary className="cursor-pointer font-semibold text-neutral-800">
+                ¿Cómo recibo consultas de mis clientes?
+              </summary>
+              <p className="mt-1.5 leading-relaxed text-neutral-600">
+                Cargá tu número en &ldquo;Datos del Vivero&rdquo; con código de país (sin signos). Cada ficha QR abrirá una conversación directa con el nombre de la planta consultada.
+              </p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      {/* Legal y Privacidad */}
+      <div className="mt-6 border-t border-neutral-100 pt-4">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-500">
+            <details className="group">
+              <summary className="inline-flex cursor-pointer items-center gap-1 font-medium text-neutral-600 hover:text-[#2E7D32]">
+                <FileText className="h-3.5 w-3.5" />
+                Términos y Privacidad
+              </summary>
+              <p className="mt-2 max-w-2xl rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-[11px] leading-relaxed text-neutral-600">
+                GreenCode almacena únicamente los datos del vivero necesarios para mostrar tus fichas públicas, generar códigos QR y registrar métricas agregadas de escaneos y clics a WhatsApp. No compartimos ni vendemos información de contacto a terceros. Podés actualizar o eliminar tus datos en cualquier momento desde esta pantalla o solicitándolo a soporte.
+              </p>
+            </details>
+          </div>
+          <p className="text-[11px] text-neutral-400">
+            © 2026 GreenCode · Plataforma para viveros
+          </p>
+        </div>
       </div>
     </section>
   </div>
