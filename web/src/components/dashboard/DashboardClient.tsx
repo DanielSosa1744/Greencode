@@ -636,43 +636,26 @@ export function DashboardClient({
       />
 
       <main className="w-full px-4 pb-24 pt-3 sm:px-6 sm:py-6 lg:px-8">
-        {/* Header */}
-        <div className="mb-5 hidden sm:block">
-          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
+        {/* Toolbar */}
+        <div className="mb-4 flex flex-col gap-2.5 rounded-2xl border border-neutral-200 bg-white p-2.5 shadow-sm sm:mb-5 sm:gap-3 sm:p-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between xl:flex-nowrap">
+          <h1 className="hidden shrink-0 whitespace-nowrap text-lg font-bold tracking-tight text-neutral-900 sm:block lg:order-1 xl:text-xl">
             Panel del Vivero
           </h1>
-          <p className="text-sm text-neutral-500">
-            Administrá tus especies y descargá planchas QR en PDF.
-          </p>
-        </div>
 
-        {/* Toolbar */}
-        <div className="mb-4 flex flex-col justify-between gap-2.5 rounded-2xl border border-neutral-200 bg-white p-2.5 shadow-sm sm:mb-5 sm:gap-3 sm:p-3.5 md:flex-row md:items-center">
-          <div className="relative flex-1 md:max-w-sm">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar por nombre..."
-              className="w-full rounded-xl border border-neutral-200 bg-neutral-50 py-2 pl-9 pr-3 text-sm outline-none focus:border-[#2E7D32] focus:bg-white"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="order-2 flex flex-wrap items-center gap-1.5 sm:gap-2 lg:order-2">
             {categories.map((c) => {
               const Icon = categoryIcons[c] || Leaf;
               return (
                 <button
                   key={c}
                   onClick={() => setCategory(c)}
-                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition sm:gap-2 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-sm ${
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition sm:gap-1.5 sm:rounded-xl sm:px-3 sm:py-1.5 sm:text-xs xl:text-sm ${
                     category === c
                       ? 'border-[#2E7D32] bg-[#2E7D32] text-white shadow-sm'
                       : 'border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-900'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5 shrink-0 sm:h-8 sm:w-8" strokeWidth={1.75} />
+                  <Icon className="h-3.5 w-3.5 shrink-0 sm:h-5 sm:w-5" strokeWidth={1.75} />
                   {c}
                 </button>
               );
@@ -681,9 +664,9 @@ export function DashboardClient({
             {filtered.length > 0 && (
               <button
                 onClick={toggleSelectAll}
-                className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-neutral-700 transition hover:bg-neutral-50 sm:gap-2 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-sm"
+                className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-neutral-700 transition hover:bg-neutral-50 sm:gap-1.5 sm:rounded-xl sm:px-3 sm:py-1.5 sm:text-xs xl:text-sm"
               >
-                <CheckSquare className="h-3.5 w-3.5 shrink-0 sm:h-8 sm:w-8" strokeWidth={1.75} />
+                <CheckSquare className="h-3.5 w-3.5 shrink-0 sm:h-5 sm:w-5" strokeWidth={1.75} />
                 {selectedIds.length === filtered.length ? 'Ninguna' : 'Todas'}
               </button>
             )}
@@ -691,12 +674,23 @@ export function DashboardClient({
             {selectedIds.length > 0 && (
               <button
                 onClick={() => setShowPrintModal(true)}
-                className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-neutral-800 sm:rounded-xl sm:px-3.5 sm:text-xs"
+                className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-neutral-800 sm:ml-0 sm:rounded-xl sm:px-3.5 sm:text-xs"
               >
                 <Printer className="h-3.5 w-3.5" />
                 Imprimir PDF ({selectedIds.length})
               </button>
             )}
+          </div>
+
+          <div className="relative order-1 w-full lg:order-3 lg:w-56 xl:w-64">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar por nombre..."
+              className="w-full rounded-xl border border-neutral-200 bg-neutral-50 py-2 pl-9 pr-3 text-sm outline-none focus:border-[#2E7D32] focus:bg-white"
+            />
           </div>
         </div>
 
