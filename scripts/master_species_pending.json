@@ -1,0 +1,1850 @@
+[
+  {
+    "name": "Abedul",
+    "scientific_name": "Betula pendula"
+  },
+  {
+    "name": "Abelia Enana",
+    "scientific_name": "Abelia × grandiflora Nana"
+  },
+  {
+    "name": "Abelia Grandiflora",
+    "scientific_name": "Abelia × grandiflora"
+  },
+  {
+    "name": "Acer Negundo",
+    "scientific_name": "Acer negundo"
+  },
+  {
+    "name": "Achillea (Milenrama)",
+    "scientific_name": "Achillea millefolium"
+  },
+  {
+    "name": "Adenium Obesum (Rosa del Desierto)",
+    "scientific_name": "Adenium obesum"
+  },
+  {
+    "name": "Agave Americana",
+    "scientific_name": "Agave americana"
+  },
+  {
+    "name": "Agave Attenuata (Cola de León)",
+    "scientific_name": "Agave attenuata"
+  },
+  {
+    "name": "Agave Victoria-Reginae",
+    "scientific_name": "Agave victoriae-reginae"
+  },
+  {
+    "name": "Aglaonema Maria",
+    "scientific_name": "Aglaonema Maria"
+  },
+  {
+    "name": "Aglaonema Red",
+    "scientific_name": "Aglaonema Siam Aurora"
+  },
+  {
+    "name": "Aglaonema Silver Bay",
+    "scientific_name": "Aglaonema Silver Bay"
+  },
+  {
+    "name": "Álamo Plateado",
+    "scientific_name": "Populus alba"
+  },
+  {
+    "name": "Albahaca Morada",
+    "scientific_name": "Ocimum basilicum Purpurascens"
+  },
+  {
+    "name": "Alegría Nueva Guinea",
+    "scientific_name": "Impatiens hawkeri"
+  },
+  {
+    "name": "Algarrobo Blanco",
+    "scientific_name": "Neltuma alba"
+  },
+  {
+    "name": "Alhelí",
+    "scientific_name": "Matthiola incana"
+  },
+  {
+    "name": "Alisso (Canastillo de Plata)",
+    "scientific_name": "Lobularia maritima"
+  },
+  {
+    "name": "Alocasia Amazónica (Polly)",
+    "scientific_name": "Alocasia × amazonica"
+  },
+  {
+    "name": "Alocasia Macrorrhiza (Oreja de Elefante)",
+    "scientific_name": "Alocasia macrorrhizos"
+  },
+  {
+    "name": "Alocasia Zebrina",
+    "scientific_name": "Alocasia zebrina"
+  },
+  {
+    "name": "Aloe Arborescens",
+    "scientific_name": "Aloe arborescens"
+  },
+  {
+    "name": "Aloe Aristata (Antorcha)",
+    "scientific_name": "Aristaloe aristata"
+  },
+  {
+    "name": "Aloe Juvenna (Diente de Tigre)",
+    "scientific_name": "Aloe juvenna"
+  },
+  {
+    "name": "Aloe Saponaria (Maculata)",
+    "scientific_name": "Aloe maculata"
+  },
+  {
+    "name": "Amapola de California",
+    "scientific_name": "Eschscholzia californica"
+  },
+  {
+    "name": "Ampelopsis (Parra Virgen)",
+    "scientific_name": "Parthenocissus tricuspidata"
+  },
+  {
+    "name": "Anacahuita",
+    "scientific_name": "Blepharocalyx salicifolius"
+  },
+  {
+    "name": "Anthurium Blanco",
+    "scientific_name": "Anthurium andraeanum Album"
+  },
+  {
+    "name": "Anthurium Clarinervium",
+    "scientific_name": "Anthurium clarinervium"
+  },
+  {
+    "name": "Anthurium Rojo",
+    "scientific_name": "Anthurium andraeanum"
+  },
+  {
+    "name": "Aphelandra (Planta Cebra)",
+    "scientific_name": "Aphelandra squarrosa"
+  },
+  {
+    "name": "Aporocactus (Cola de Rata)",
+    "scientific_name": "Disocactus flagelliformis"
+  },
+  {
+    "name": "Aptenia Cordifolia (Rocío)",
+    "scientific_name": "Mesembryanthemum cordifolium"
+  },
+  {
+    "name": "Araucaria Bidwillii",
+    "scientific_name": "Araucaria bidwillii"
+  },
+  {
+    "name": "Árbol de Judea",
+    "scientific_name": "Cercis siliquastrum"
+  },
+  {
+    "name": "Asiento de Suegra",
+    "scientific_name": "Echinocactus grusonii"
+  },
+  {
+    "name": "Asparagus Plumoso",
+    "scientific_name": "Asparagus setaceus"
+  },
+  {
+    "name": "Asparagus Sprengeri",
+    "scientific_name": "Asparagus aethiopicus"
+  },
+  {
+    "name": "Aspidistra",
+    "scientific_name": "Aspidistra elatior"
+  },
+  {
+    "name": "Astrophytum Asterias",
+    "scientific_name": "Astrophytum asterias"
+  },
+  {
+    "name": "Astrophytum Myriostigma (Bonete de Obispo)",
+    "scientific_name": "Astrophytum myriostigma"
+  },
+  {
+    "name": "Ave del Paraíso",
+    "scientific_name": "Strelitzia reginae"
+  },
+  {
+    "name": "Azalea Enana",
+    "scientific_name": "Rhododendron simsii"
+  },
+  {
+    "name": "Azalea Japónica",
+    "scientific_name": "Rhododendron indicum"
+  },
+  {
+    "name": "Bambú de Jardín",
+    "scientific_name": "Phyllostachys aurea"
+  },
+  {
+    "name": "Bambú de la Suerte",
+    "scientific_name": "Dracaena sanderiana"
+  },
+  {
+    "name": "Bambú Sagrado (Nandina)",
+    "scientific_name": "Nandina domestica"
+  },
+  {
+    "name": "Banano Ornamental",
+    "scientific_name": "Musa × paradisiaca"
+  },
+  {
+    "name": "Begonia Dragon Wing",
+    "scientific_name": "Begonia × hybrida Dragon Wing"
+  },
+  {
+    "name": "Begonia Maculata (Alas de Ángel)",
+    "scientific_name": "Begonia maculata"
+  },
+  {
+    "name": "Begonia Rex",
+    "scientific_name": "Begonia rex"
+  },
+  {
+    "name": "Begonia Semperflorens",
+    "scientific_name": "Begonia × semperflorens"
+  },
+  {
+    "name": "Begonia Tuberosa",
+    "scientific_name": "Begonia × tuberhybrida"
+  },
+  {
+    "name": "Berberis Purpurea",
+    "scientific_name": "Berberis thunbergii Atropurpurea"
+  },
+  {
+    "name": "Berenjena",
+    "scientific_name": "Solanum melongena"
+  },
+  {
+    "name": "Bignonia Naranja",
+    "scientific_name": "Pyrostegia venusta"
+  },
+  {
+    "name": "Boca de Dragón",
+    "scientific_name": "Antirrhinum majus"
+  },
+  {
+    "name": "Boldo Paraguayo",
+    "scientific_name": "Plectranthus ornatus"
+  },
+  {
+    "name": "Bougainvillea (Santa Rita)",
+    "scientific_name": "Bougainvillea spectabilis"
+  },
+  {
+    "name": "Bromelia Guzmania",
+    "scientific_name": "Guzmania lingulata"
+  },
+  {
+    "name": "Bromelia Vriesea",
+    "scientific_name": "Vriesea splendens"
+  },
+  {
+    "name": "Burrito",
+    "scientific_name": "Aloysia polystachya"
+  },
+  {
+    "name": "Buxus (Boj)",
+    "scientific_name": "Buxus sempervirens"
+  },
+  {
+    "name": "Cactus San Pedro",
+    "scientific_name": "Trichocereus macrogonus var. pachanoi"
+  },
+  {
+    "name": "Cala Blanca",
+    "scientific_name": "Zantedeschia aethiopica"
+  },
+  {
+    "name": "Cala de Color",
+    "scientific_name": "Zantedeschia elliottiana"
+  },
+  {
+    "name": "Caladium",
+    "scientific_name": "Caladium bicolor"
+  },
+  {
+    "name": "Calathea Lancifolia (Rattlesnake)",
+    "scientific_name": "Goeppertia insignis"
+  },
+  {
+    "name": "Calathea Makoyana (Pavo Real)",
+    "scientific_name": "Goeppertia makoyana"
+  },
+  {
+    "name": "Calathea Medallion",
+    "scientific_name": "Goeppertia veitchiana"
+  },
+  {
+    "name": "Calathea Orbifolia",
+    "scientific_name": "Goeppertia orbifolia"
+  },
+  {
+    "name": "Calathea Triostar",
+    "scientific_name": "Stromanthe thalia Triostar"
+  },
+  {
+    "name": "Calceolaria (Zapatito de Venus)",
+    "scientific_name": "Calceolaria herbeohybrida"
+  },
+  {
+    "name": "Caléndula",
+    "scientific_name": "Calendula officinalis"
+  },
+  {
+    "name": "Caléndula Medicinal",
+    "scientific_name": "Calendula officinalis"
+  },
+  {
+    "name": "Calibrachoa (Mini Petunia)",
+    "scientific_name": "Calibrachoa × hybrida"
+  },
+  {
+    "name": "Callistemon (Limpiatubos)",
+    "scientific_name": "Melaleuca citrina"
+  },
+  {
+    "name": "Camalote",
+    "scientific_name": "Pontederia crassipes"
+  },
+  {
+    "name": "Camelia",
+    "scientific_name": "Camellia japonica"
+  },
+  {
+    "name": "Canna Indica (Achira)",
+    "scientific_name": "Canna indica"
+  },
+  {
+    "name": "Carex Bronce",
+    "scientific_name": "Carex comans"
+  },
+  {
+    "name": "Carpobrotus (Uña de Gato)",
+    "scientific_name": "Carpobrotus edulis"
+  },
+  {
+    "name": "Casuarina",
+    "scientific_name": "Casuarina cunninghamiana"
+  },
+  {
+    "name": "Catalpa",
+    "scientific_name": "Catalpa bignonioides"
+  },
+  {
+    "name": "Ceibo",
+    "scientific_name": "Erythrina crista-galli"
+  },
+  {
+    "name": "Cereus Peruvianus (Cardón)",
+    "scientific_name": "Cereus repandus"
+  },
+  {
+    "name": "Ceropegia Woodii (Collar de Corazones)",
+    "scientific_name": "Ceropegia woodii"
+  },
+  {
+    "name": "Chamaecereus Silvestrii (Cactus Maní)",
+    "scientific_name": "Echinopsis chamaecereus"
+  },
+  {
+    "name": "Ciboulette",
+    "scientific_name": "Allium schoenoprasum"
+  },
+  {
+    "name": "Ciclamen (Violeta de los Alpes)",
+    "scientific_name": "Cyclamen persicum"
+  },
+  {
+    "name": "Cilantro",
+    "scientific_name": "Coriandrum sativum"
+  },
+  {
+    "name": "Ciprés Leyland",
+    "scientific_name": "Cupressus × leylandii"
+  },
+  {
+    "name": "Cissus Rhombifolia",
+    "scientific_name": "Cissus alata"
+  },
+  {
+    "name": "Clavel del Poeta",
+    "scientific_name": "Dianthus barbatus"
+  },
+  {
+    "name": "Cleistocactus Strausii (Antorcha Plateada)",
+    "scientific_name": "Cleistocactus strausii"
+  },
+  {
+    "name": "Coleo (Cretona)",
+    "scientific_name": "Coleus scutellarioides"
+  },
+  {
+    "name": "Conejito (Tradescantia Pallida)",
+    "scientific_name": "Tradescantia pallida"
+  },
+  {
+    "name": "Copiapoa",
+    "scientific_name": "Copiapoa humilis"
+  },
+  {
+    "name": "Cordyline Rubra",
+    "scientific_name": "Cordyline fruticosa"
+  },
+  {
+    "name": "Coreopsis",
+    "scientific_name": "Coreopsis grandiflora"
+  },
+  {
+    "name": "Cortadera (Cola de Zorro)",
+    "scientific_name": "Cortaderia selloana"
+  },
+  {
+    "name": "Coryphantha",
+    "scientific_name": "Coryphantha elephantidens"
+  },
+  {
+    "name": "Cosmos",
+    "scientific_name": "Cosmos bipinnatus"
+  },
+  {
+    "name": "Cotoneaster Rastrero",
+    "scientific_name": "Cotoneaster horizontalis"
+  },
+  {
+    "name": "Cotyledon Pendens",
+    "scientific_name": "Cotyledon pendens"
+  },
+  {
+    "name": "Cotyledon Tomentosa (Garra de Oso)",
+    "scientific_name": "Cotyledon tomentosa"
+  },
+  {
+    "name": "Crassula Capitella (Campfire)",
+    "scientific_name": "Crassula capitella"
+  },
+  {
+    "name": "Crassula Gollum (Orejas de Shrek)",
+    "scientific_name": "Crassula ovata Gollum"
+  },
+  {
+    "name": "Crassula Morgan Beauty",
+    "scientific_name": "Crassula Morgan Beauty"
+  },
+  {
+    "name": "Crassula Perforata (Collar de Botones)",
+    "scientific_name": "Crassula perforata"
+  },
+  {
+    "name": "Crespón Blanco",
+    "scientific_name": "Lagerstroemia indica Alba"
+  },
+  {
+    "name": "Crespón Violeta",
+    "scientific_name": "Lagerstroemia indica Violacea"
+  },
+  {
+    "name": "Crisantemo",
+    "scientific_name": "Chrysanthemum × morifolium"
+  },
+  {
+    "name": "Croton Petra",
+    "scientific_name": "Codiaeum variegatum"
+  },
+  {
+    "name": "Ctenanthe Burle Marxii",
+    "scientific_name": "Ctenanthe burle-marxii"
+  },
+  {
+    "name": "Cúrcuma",
+    "scientific_name": "Curcuma longa"
+  },
+  {
+    "name": "Curry (Helicriso)",
+    "scientific_name": "Helichrysum italicum"
+  },
+  {
+    "name": "Cyca Revoluta",
+    "scientific_name": "Cycas revoluta"
+  },
+  {
+    "name": "Cyclamen Miniatura",
+    "scientific_name": "Cyclamen persicum Mini"
+  },
+  {
+    "name": "Dalia Enana",
+    "scientific_name": "Dahlia pinnata"
+  },
+  {
+    "name": "Dama de Noche",
+    "scientific_name": "Cestrum nocturnum"
+  },
+  {
+    "name": "Dichondra (Oreja de Ratón)",
+    "scientific_name": "Dichondra repens"
+  },
+  {
+    "name": "Dieffenbachia (Lotería)",
+    "scientific_name": "Dieffenbachia seguine"
+  },
+  {
+    "name": "Diente de León",
+    "scientific_name": "Taraxacum officinale"
+  },
+  {
+    "name": "Dietes (Lirio Africano)",
+    "scientific_name": "Dietes iridioides"
+  },
+  {
+    "name": "Dietes Bicolor",
+    "scientific_name": "Dietes bicolor"
+  },
+  {
+    "name": "Dimorfoteca (Margarita Africana)",
+    "scientific_name": "Osteospermum ecklonis"
+  },
+  {
+    "name": "Dracaena Compacta",
+    "scientific_name": "Dracaena fragrans Compacta"
+  },
+  {
+    "name": "Dracaena Marginata",
+    "scientific_name": "Dracaena marginata"
+  },
+  {
+    "name": "Dracaena Tricolor",
+    "scientific_name": "Dracaena marginata Tricolor"
+  },
+  {
+    "name": "Duranta Áurea",
+    "scientific_name": "Duranta erecta Aurea"
+  },
+  {
+    "name": "Duranta Geisha Girl",
+    "scientific_name": "Duranta erecta"
+  },
+  {
+    "name": "Duraznero",
+    "scientific_name": "Prunus persica"
+  },
+  {
+    "name": "Echeveria Black Prince",
+    "scientific_name": "Echeveria Black Prince"
+  },
+  {
+    "name": "Echeveria Elegans",
+    "scientific_name": "Echeveria elegans"
+  },
+  {
+    "name": "Echeveria Laui",
+    "scientific_name": "Echeveria laui"
+  },
+  {
+    "name": "Echeveria Lola",
+    "scientific_name": "Echeveria Lola"
+  },
+  {
+    "name": "Echeveria Pallida",
+    "scientific_name": "Echeveria pallida"
+  },
+  {
+    "name": "Echeveria Perle von Nurnberg",
+    "scientific_name": "Echeveria Perle von Nürnberg"
+  },
+  {
+    "name": "Echeveria Pulidonis",
+    "scientific_name": "Echeveria pulidonis"
+  },
+  {
+    "name": "Echeveria Setosa",
+    "scientific_name": "Echeveria setosa"
+  },
+  {
+    "name": "Eleagnus",
+    "scientific_name": "Elaeagnus × ebbingei"
+  },
+  {
+    "name": "Enamorada del Muro",
+    "scientific_name": "Ficus pumila"
+  },
+  {
+    "name": "Eneldo",
+    "scientific_name": "Anethum graveolens"
+  },
+  {
+    "name": "Epiphyllum (Dama de Noche Cactus)",
+    "scientific_name": "Epiphyllum oxypetalum"
+  },
+  {
+    "name": "Equinácea",
+    "scientific_name": "Echinacea purpurea"
+  },
+  {
+    "name": "Erica (Brezo)",
+    "scientific_name": "Erica gracilis"
+  },
+  {
+    "name": "Escallonia Rubra",
+    "scientific_name": "Escallonia rubra"
+  },
+  {
+    "name": "Espatifilo (Cuna de Moisés)",
+    "scientific_name": "Spathiphyllum wallisii"
+  },
+  {
+    "name": "Espinaca",
+    "scientific_name": "Spinacia oleracea"
+  },
+  {
+    "name": "Espinillo",
+    "scientific_name": "Vachellia caven"
+  },
+  {
+    "name": "Espostoa Lanata (Viejito Peruano)",
+    "scientific_name": "Espostoa lanata"
+  },
+  {
+    "name": "Espuela de Caballero",
+    "scientific_name": "Delphinium consolida"
+  },
+  {
+    "name": "Estragón Francés",
+    "scientific_name": "Artemisia dracunculus"
+  },
+  {
+    "name": "Estrella Federal",
+    "scientific_name": "Euphorbia pulcherrima"
+  },
+  {
+    "name": "Euphorbia Ingens (Candelabro)",
+    "scientific_name": "Euphorbia ingens"
+  },
+  {
+    "name": "Euphorbia Lactea Cristata",
+    "scientific_name": "Euphorbia lactea"
+  },
+  {
+    "name": "Euphorbia Milii (Corona de Cristo)",
+    "scientific_name": "Euphorbia milii"
+  },
+  {
+    "name": "Euphorbia Tirucalli (Palito)",
+    "scientific_name": "Euphorbia tirucalli"
+  },
+  {
+    "name": "Euphorbia Trigona (Cactus Africano)",
+    "scientific_name": "Euphorbia trigona"
+  },
+  {
+    "name": "Evónimo Disciplinado",
+    "scientific_name": "Euonymus japonicus Aureomarginatus"
+  },
+  {
+    "name": "Evónimo Verde",
+    "scientific_name": "Euonymus japonicus"
+  },
+  {
+    "name": "Ferocactus",
+    "scientific_name": "Ferocactus latispinus"
+  },
+  {
+    "name": "Ficus Ali",
+    "scientific_name": "Ficus binnendijkii"
+  },
+  {
+    "name": "Ficus Benjamina",
+    "scientific_name": "Ficus benjamina"
+  },
+  {
+    "name": "Ficus Benjamina Disciplinado",
+    "scientific_name": "Ficus benjamina Starlight"
+  },
+  {
+    "name": "Ficus Elástica Burgundy",
+    "scientific_name": "Ficus elastica Burgundy"
+  },
+  {
+    "name": "Ficus Elástica Ruby",
+    "scientific_name": "Ficus elastica Ruby"
+  },
+  {
+    "name": "Ficus Elástica Tineke",
+    "scientific_name": "Ficus elastica Tineke"
+  },
+  {
+    "name": "Ficus Lyrata",
+    "scientific_name": "Ficus lyrata"
+  },
+  {
+    "name": "Filodendro Birkin",
+    "scientific_name": "Philodendron Birkin"
+  },
+  {
+    "name": "Filodendro Brasil",
+    "scientific_name": "Philodendron hederaceum Brasil"
+  },
+  {
+    "name": "Filodendro Heartleaf",
+    "scientific_name": "Philodendron hederaceum"
+  },
+  {
+    "name": "Filodendro Imperial Red",
+    "scientific_name": "Philodendron Imperial Red"
+  },
+  {
+    "name": "Filodendro Lemon Lime",
+    "scientific_name": "Philodendron Lemon Lime"
+  },
+  {
+    "name": "Filodendro Pink Princess",
+    "scientific_name": "Philodendron erubescens Pink Princess"
+  },
+  {
+    "name": "Filodendro Xanadu",
+    "scientific_name": "Thaumatophyllum xanadu"
+  },
+  {
+    "name": "Fitonia Blanca",
+    "scientific_name": "Fittonia albivenis Argyroneura"
+  },
+  {
+    "name": "Fitonia Roja",
+    "scientific_name": "Fittonia albivenis"
+  },
+  {
+    "name": "Formio Disciplinado",
+    "scientific_name": "Phormium tenax Variegatum"
+  },
+  {
+    "name": "Formio Rubra",
+    "scientific_name": "Phormium tenax Purpureum"
+  },
+  {
+    "name": "Formio Verde",
+    "scientific_name": "Phormium tenax"
+  },
+  {
+    "name": "Forsythia",
+    "scientific_name": "Forsythia × intermedia"
+  },
+  {
+    "name": "Frailea Castanea",
+    "scientific_name": "Frailea castanea"
+  },
+  {
+    "name": "Fresia",
+    "scientific_name": "Freesia × hybrida"
+  },
+  {
+    "name": "Fresno Americano",
+    "scientific_name": "Fraxinus pennsylvanica"
+  },
+  {
+    "name": "Frutilla",
+    "scientific_name": "Fragaria × ananassa"
+  },
+  {
+    "name": "Gaillardia",
+    "scientific_name": "Gaillardia × grandiflora"
+  },
+  {
+    "name": "Gardenia Enana",
+    "scientific_name": "Gardenia jasminoides Radicans"
+  },
+  {
+    "name": "Gasteria",
+    "scientific_name": "Gasteria bicolor"
+  },
+  {
+    "name": "Gaura Blanca",
+    "scientific_name": "Oenothera lindheimeri"
+  },
+  {
+    "name": "Gazania",
+    "scientific_name": "Gazania rigens"
+  },
+  {
+    "name": "Geranio",
+    "scientific_name": "Pelargonium zonale"
+  },
+  {
+    "name": "Ginkgo Biloba",
+    "scientific_name": "Ginkgo biloba"
+  },
+  {
+    "name": "Girasol Ornamental",
+    "scientific_name": "Helianthus annuus"
+  },
+  {
+    "name": "Gladiolo",
+    "scientific_name": "Gladiolus × hortulanus"
+  },
+  {
+    "name": "Glicina",
+    "scientific_name": "Wisteria sinensis"
+  },
+  {
+    "name": "Granado",
+    "scientific_name": "Punica granatum"
+  },
+  {
+    "name": "Graptopetalum Paraguayense (Madreperla)",
+    "scientific_name": "Graptopetalum paraguayense"
+  },
+  {
+    "name": "Graptoveria Fred Ives",
+    "scientific_name": "× Graptoveria Fred Ives"
+  },
+  {
+    "name": "Grevillea",
+    "scientific_name": "Grevillea robusta"
+  },
+  {
+    "name": "Guayabo Común",
+    "scientific_name": "Psidium guajava"
+  },
+  {
+    "name": "Guayabo del País",
+    "scientific_name": "Acca sellowiana"
+  },
+  {
+    "name": "Gymnocalycium Baldianum",
+    "scientific_name": "Gymnocalycium baldianum"
+  },
+  {
+    "name": "Gymnocalycium Mihanovichii",
+    "scientific_name": "Gymnocalycium mihanovichii"
+  },
+  {
+    "name": "Gynura (Terciopelo Púrpura)",
+    "scientific_name": "Gynura aurantiaca"
+  },
+  {
+    "name": "Hatiora (Cactus de Pascua)",
+    "scientific_name": "Rhipsalidopsis gaertneri"
+  },
+  {
+    "name": "Haworthia Cooperi",
+    "scientific_name": "Haworthia cooperi"
+  },
+  {
+    "name": "Haworthia Cymbiformis",
+    "scientific_name": "Haworthia cymbiformis"
+  },
+  {
+    "name": "Haworthia Fasciata (Planta Cebra)",
+    "scientific_name": "Haworthiopsis fasciata"
+  },
+  {
+    "name": "Helecho Asplenium (Nido de Ave)",
+    "scientific_name": "Asplenium nidus"
+  },
+  {
+    "name": "Helecho Azul",
+    "scientific_name": "Phlebodium aureum"
+  },
+  {
+    "name": "Helecho Boston",
+    "scientific_name": "Nephrolepis exaltata"
+  },
+  {
+    "name": "Helecho Culantrillo",
+    "scientific_name": "Adiantum raddianum"
+  },
+  {
+    "name": "Helecho Pata de Conejo",
+    "scientific_name": "Davallia fejeensis"
+  },
+  {
+    "name": "Hemerocallis",
+    "scientific_name": "Hemerocallis fulva"
+  },
+  {
+    "name": "Heuchera",
+    "scientific_name": "Heuchera sanguinea"
+  },
+  {
+    "name": "Hibisco (Rosa China)",
+    "scientific_name": "Hibiscus rosa-sinensis"
+  },
+  {
+    "name": "Hibisco Siríaco",
+    "scientific_name": "Hibiscus syriacus"
+  },
+  {
+    "name": "Hiedra Común",
+    "scientific_name": "Hedera helix"
+  },
+  {
+    "name": "Hiedra Disciplinada",
+    "scientific_name": "Hedera helix Variegata"
+  },
+  {
+    "name": "Hierbabuena",
+    "scientific_name": "Mentha spicata"
+  },
+  {
+    "name": "Higuera",
+    "scientific_name": "Ficus carica"
+  },
+  {
+    "name": "Hortensia",
+    "scientific_name": "Hydrangea macrophylla"
+  },
+  {
+    "name": "Hosta",
+    "scientific_name": "Hosta plantaginea"
+  },
+  {
+    "name": "Hoya Carnosa (Flor de Cera)",
+    "scientific_name": "Hoya carnosa"
+  },
+  {
+    "name": "Huernia",
+    "scientific_name": "Huernia schneideriana"
+  },
+  {
+    "name": "Hypoestes (Paleta de Pintor)",
+    "scientific_name": "Hypoestes phyllostachya"
+  },
+  {
+    "name": "Ibirá Pitá",
+    "scientific_name": "Peltophorum dubium"
+  },
+  {
+    "name": "Iresine (Corazón de María)",
+    "scientific_name": "Iresine herbstii"
+  },
+  {
+    "name": "Jacarandá",
+    "scientific_name": "Jacaranda mimosifolia"
+  },
+  {
+    "name": "Jacinto",
+    "scientific_name": "Hyacinthus orientalis"
+  },
+  {
+    "name": "Jazmín Amarillo",
+    "scientific_name": "Jasminum mesnyi"
+  },
+  {
+    "name": "Jazmín Chino",
+    "scientific_name": "Trachelospermum jasminoides"
+  },
+  {
+    "name": "Jazmín de Leche",
+    "scientific_name": "Tabernaemontana divaricata"
+  },
+  {
+    "name": "Jazmín del Cabo",
+    "scientific_name": "Gardenia jasminoides"
+  },
+  {
+    "name": "Jazmín del País",
+    "scientific_name": "Jasminum polyanthum"
+  },
+  {
+    "name": "Jazmín Paraguayo",
+    "scientific_name": "Brunfelsia australis"
+  },
+  {
+    "name": "Jengibre",
+    "scientific_name": "Zingiber officinale"
+  },
+  {
+    "name": "Kalanchoe Calandiva",
+    "scientific_name": "Kalanchoe blossfeldiana"
+  },
+  {
+    "name": "Kalanchoe Daigremontiana (Aranto)",
+    "scientific_name": "Kalanchoe daigremontiana"
+  },
+  {
+    "name": "Kalanchoe Marmorata",
+    "scientific_name": "Kalanchoe marmorata"
+  },
+  {
+    "name": "Kalanchoe Thyrsiflora (Oreja de Elefante)",
+    "scientific_name": "Kalanchoe luciae"
+  },
+  {
+    "name": "Kalanchoe Tomentosa (Orejas de Panda)",
+    "scientific_name": "Kalanchoe tomentosa"
+  },
+  {
+    "name": "Lantana",
+    "scientific_name": "Lantana camara"
+  },
+  {
+    "name": "Lantana Rastrera",
+    "scientific_name": "Lantana montevidensis"
+  },
+  {
+    "name": "Lapacho Amarillo",
+    "scientific_name": "Handroanthus chrysotrichus"
+  },
+  {
+    "name": "Lapacho Rosado",
+    "scientific_name": "Handroanthus impetiginosus"
+  },
+  {
+    "name": "Laurel Comestible",
+    "scientific_name": "Laurus nobilis"
+  },
+  {
+    "name": "Laurentino",
+    "scientific_name": "Viburnum tinus"
+  },
+  {
+    "name": "Lavanda Dentata",
+    "scientific_name": "Lavandula dentata"
+  },
+  {
+    "name": "Lavanda Stoechas (Mariposa)",
+    "scientific_name": "Lavandula stoechas"
+  },
+  {
+    "name": "Lazo de Amor Exterior",
+    "scientific_name": "Chlorophytum comosum"
+  },
+  {
+    "name": "Lazo de Amor Variegado",
+    "scientific_name": "Chlorophytum comosum Vittatum"
+  },
+  {
+    "name": "Lechuga Mantecosa",
+    "scientific_name": "Lactuca sativa"
+  },
+  {
+    "name": "Lemongrass (Pasto Limón)",
+    "scientific_name": "Cymbopogon citratus"
+  },
+  {
+    "name": "Ligustrina",
+    "scientific_name": "Ligustrum sinense"
+  },
+  {
+    "name": "Ligustrina Disciplinada",
+    "scientific_name": "Ligustrum sinense Variegatum"
+  },
+  {
+    "name": "Lima Tahití",
+    "scientific_name": "Citrus × latifolia"
+  },
+  {
+    "name": "Limonero 4 Estaciones",
+    "scientific_name": "Citrus × limon"
+  },
+  {
+    "name": "Limonero Génova",
+    "scientific_name": "Citrus × limon Genova"
+  },
+  {
+    "name": "Liquidámbar",
+    "scientific_name": "Liquidambar styraciflua"
+  },
+  {
+    "name": "Lirio de Agua (Nenúfar)",
+    "scientific_name": "Nymphaea alba"
+  },
+  {
+    "name": "Lirio Germánico",
+    "scientific_name": "Iris germanica"
+  },
+  {
+    "name": "Liriope",
+    "scientific_name": "Liriope muscari"
+  },
+  {
+    "name": "Lithops (Piedras Vivas)",
+    "scientific_name": "Lithops lesliei"
+  },
+  {
+    "name": "Llantén",
+    "scientific_name": "Plantago major"
+  },
+  {
+    "name": "Lobelia",
+    "scientific_name": "Lobelia erinus"
+  },
+  {
+    "name": "Lobivia",
+    "scientific_name": "Echinopsis aurea"
+  },
+  {
+    "name": "Madreselva",
+    "scientific_name": "Lonicera japonica"
+  },
+  {
+    "name": "Magnolia Grandiflora",
+    "scientific_name": "Magnolia grandiflora"
+  },
+  {
+    "name": "Magnolia Tulipán",
+    "scientific_name": "Magnolia × soulangeana"
+  },
+  {
+    "name": "Malvón Colgante (Gitana)",
+    "scientific_name": "Pelargonium peltatum"
+  },
+  {
+    "name": "Malvón Común",
+    "scientific_name": "Pelargonium × hortorum"
+  },
+  {
+    "name": "Malvón Pensamiento",
+    "scientific_name": "Pelargonium × domesticum"
+  },
+  {
+    "name": "Mammillaria Bombycina",
+    "scientific_name": "Mammillaria bombycina"
+  },
+  {
+    "name": "Mammillaria Elongata (Dedo de Dama)",
+    "scientific_name": "Mammillaria elongata"
+  },
+  {
+    "name": "Mammillaria Gracilis",
+    "scientific_name": "Mammillaria vetula subsp. gracilis"
+  },
+  {
+    "name": "Mammillaria Hahniana (Viejita)",
+    "scientific_name": "Mammillaria hahniana"
+  },
+  {
+    "name": "Mandarino Criollo",
+    "scientific_name": "Citrus reticulata"
+  },
+  {
+    "name": "Mandarino Okitsu",
+    "scientific_name": "Citrus unshiu Okitsu"
+  },
+  {
+    "name": "Manzanilla",
+    "scientific_name": "Matricaria chamomilla"
+  },
+  {
+    "name": "Manzano",
+    "scientific_name": "Malus domestica"
+  },
+  {
+    "name": "Maranta Leuconeura (Planta de la Oración)",
+    "scientific_name": "Maranta leuconeura"
+  },
+  {
+    "name": "Marcela",
+    "scientific_name": "Achyrocline satureioides"
+  },
+  {
+    "name": "Margarita Blanca",
+    "scientific_name": "Argyranthemum frutescens"
+  },
+  {
+    "name": "Melisa (Toronjil)",
+    "scientific_name": "Melissa officinalis"
+  },
+  {
+    "name": "Melocactus",
+    "scientific_name": "Melocactus matanzanus"
+  },
+  {
+    "name": "Membrillero",
+    "scientific_name": "Cydonia oblonga"
+  },
+  {
+    "name": "Menta",
+    "scientific_name": "Mentha spicata"
+  },
+  {
+    "name": "Menta Piperita",
+    "scientific_name": "Mentha × piperita"
+  },
+  {
+    "name": "Miscanthus",
+    "scientific_name": "Miscanthus sinensis"
+  },
+  {
+    "name": "Monstera Adansonii",
+    "scientific_name": "Monstera adansonii"
+  },
+  {
+    "name": "Monstera Deliciosa",
+    "scientific_name": "Monstera deliciosa"
+  },
+  {
+    "name": "Monstera Esqueleto",
+    "scientific_name": "Epipremnum pinnatum"
+  },
+  {
+    "name": "Monstera Peru",
+    "scientific_name": "Monstera karstenianum"
+  },
+  {
+    "name": "Monstera Thai Constellation",
+    "scientific_name": "Monstera deliciosa Thai Constellation"
+  },
+  {
+    "name": "Morera Blanca",
+    "scientific_name": "Morus alba"
+  },
+  {
+    "name": "Moringa",
+    "scientific_name": "Moringa oleifera"
+  },
+  {
+    "name": "Morrón Rojo",
+    "scientific_name": "Capsicum annuum"
+  },
+  {
+    "name": "Myrtillocactus Geometrizans (Garambullo)",
+    "scientific_name": "Myrtillocactus geometrizans"
+  },
+  {
+    "name": "Naranjo de Ombligo",
+    "scientific_name": "Citrus × sinensis Washington Navel"
+  },
+  {
+    "name": "Naranjo Valencia",
+    "scientific_name": "Citrus × sinensis Valencia"
+  },
+  {
+    "name": "Narciso",
+    "scientific_name": "Narcissus pseudonarcissus"
+  },
+  {
+    "name": "Níspero",
+    "scientific_name": "Eriobotrya japonica"
+  },
+  {
+    "name": "Notocactus Ottonis",
+    "scientific_name": "Parodia ottonis"
+  },
+  {
+    "name": "Olivo",
+    "scientific_name": "Olea europaea"
+  },
+  {
+    "name": "Ombú",
+    "scientific_name": "Phytolacca dioica"
+  },
+  {
+    "name": "Ophiopogon (Pasto Inglés)",
+    "scientific_name": "Ophiopogon japonicus"
+  },
+  {
+    "name": "Ophiopogon Negro",
+    "scientific_name": "Ophiopogon planiscapus Nigrescens"
+  },
+  {
+    "name": "Opuntia Ficus-Indica (Tuna)",
+    "scientific_name": "Opuntia ficus-indica"
+  },
+  {
+    "name": "Opuntia Monacantha",
+    "scientific_name": "Opuntia monacantha"
+  },
+  {
+    "name": "Opuntia Subulata (Alfiler de Eva)",
+    "scientific_name": "Austrocylindropuntia subulata"
+  },
+  {
+    "name": "Orégano",
+    "scientific_name": "Origanum vulgare"
+  },
+  {
+    "name": "Oreocereus Trollii (Viejo de los Andes)",
+    "scientific_name": "Oreocereus trollii"
+  },
+  {
+    "name": "Orquídea Cymbidium",
+    "scientific_name": "Cymbidium × hybridum"
+  },
+  {
+    "name": "Orquídea Dendrobium",
+    "scientific_name": "Dendrobium nobile"
+  },
+  {
+    "name": "Orquídea Phalaenopsis",
+    "scientific_name": "Phalaenopsis aphrodite"
+  },
+  {
+    "name": "Pachira Aquatica (Árbol del Dinero)",
+    "scientific_name": "Pachira aquatica"
+  },
+  {
+    "name": "Pachyphytum Oviferum (Piedra de Luna)",
+    "scientific_name": "Pachyphytum oviferum"
+  },
+  {
+    "name": "Pachypodium Lamerei (Palmera de Madagascar)",
+    "scientific_name": "Pachypodium lamerei"
+  },
+  {
+    "name": "Palmera Areca",
+    "scientific_name": "Dypsis lutescens"
+  },
+  {
+    "name": "Palmera Chamaedorea (De Salón)",
+    "scientific_name": "Chamaedorea elegans"
+  },
+  {
+    "name": "Palmera Kentia",
+    "scientific_name": "Howea forsteriana"
+  },
+  {
+    "name": "Palmera Licuala",
+    "scientific_name": "Licuala grandis"
+  },
+  {
+    "name": "Palmera Phoenix",
+    "scientific_name": "Phoenix canariensis"
+  },
+  {
+    "name": "Palmera Pindó",
+    "scientific_name": "Syagrus romanzoffiana"
+  },
+  {
+    "name": "Palmera Roebelenii",
+    "scientific_name": "Phoenix roebelenii"
+  },
+  {
+    "name": "Palmera Washingtonia",
+    "scientific_name": "Washingtonia robusta"
+  },
+  {
+    "name": "Palo Borracho Rosado",
+    "scientific_name": "Ceiba speciosa"
+  },
+  {
+    "name": "Palo de Agua",
+    "scientific_name": "Dracaena fragrans"
+  },
+  {
+    "name": "Palto Hass",
+    "scientific_name": "Persea americana Hass"
+  },
+  {
+    "name": "Papiro Enano",
+    "scientific_name": "Cyperus alternifolius"
+  },
+  {
+    "name": "Parodia Leninghausii",
+    "scientific_name": "Parodia leninghausii"
+  },
+  {
+    "name": "Parodia Magnifica",
+    "scientific_name": "Parodia magnifica"
+  },
+  {
+    "name": "Pasionaria (Mburucuyá)",
+    "scientific_name": "Passiflora caerulea"
+  },
+  {
+    "name": "Pennisetum Rubrum",
+    "scientific_name": "Cenchrus setaceus Rubrum"
+  },
+  {
+    "name": "Pennisetum Villosum",
+    "scientific_name": "Cenchrus longisetus"
+  },
+  {
+    "name": "Pensamiento",
+    "scientific_name": "Viola × wittrockiana"
+  },
+  {
+    "name": "Penstemon",
+    "scientific_name": "Penstemon hartwegii"
+  },
+  {
+    "name": "Peperina",
+    "scientific_name": "Minthostachys verticillata"
+  },
+  {
+    "name": "Peperomia Caperata",
+    "scientific_name": "Peperomia caperata"
+  },
+  {
+    "name": "Peperomia Obtusifolia",
+    "scientific_name": "Peperomia obtusifolia"
+  },
+  {
+    "name": "Peperomia Rosso",
+    "scientific_name": "Peperomia Rosso"
+  },
+  {
+    "name": "Peperomia Sandía",
+    "scientific_name": "Peperomia argyreia"
+  },
+  {
+    "name": "Peral",
+    "scientific_name": "Pyrus communis"
+  },
+  {
+    "name": "Perejil Crespo",
+    "scientific_name": "Petroselinum crispum"
+  },
+  {
+    "name": "Perejil Liso",
+    "scientific_name": "Petroselinum crispum Neapolitanum"
+  },
+  {
+    "name": "Pereskia Aculeata (Ora-pro-nobis)",
+    "scientific_name": "Pereskia aculeata"
+  },
+  {
+    "name": "Petunia",
+    "scientific_name": "Petunia × atkinsiana"
+  },
+  {
+    "name": "Philodendron Gloriosum",
+    "scientific_name": "Philodendron gloriosum"
+  },
+  {
+    "name": "Photinia Red Robin",
+    "scientific_name": "Photinia × fraseri"
+  },
+  {
+    "name": "Pilea Peperomioides (Planta China del Dinero)",
+    "scientific_name": "Pilea peperomioides"
+  },
+  {
+    "name": "Pilosocereus Azureus",
+    "scientific_name": "Pilosocereus pachycladus"
+  },
+  {
+    "name": "Pino Elliottii",
+    "scientific_name": "Pinus elliottii"
+  },
+  {
+    "name": "Pitanga (Ñangapirí)",
+    "scientific_name": "Eugenia uniflora"
+  },
+  {
+    "name": "Pittosporum Enano",
+    "scientific_name": "Pittosporum tobira Nana"
+  },
+  {
+    "name": "Pittosporum Tobira (Azahar de la China)",
+    "scientific_name": "Pittosporum tobira"
+  },
+  {
+    "name": "Platycerium (Cuerno de Alce)",
+    "scientific_name": "Platycerium bifurcatum"
+  },
+  {
+    "name": "Plectranthus (Dólar)",
+    "scientific_name": "Plectranthus verticillatus"
+  },
+  {
+    "name": "Plectranthus Incienso",
+    "scientific_name": "Plectranthus madagascariensis"
+  },
+  {
+    "name": "Plumbago (Jazmín del Cielo)",
+    "scientific_name": "Plumbago auriculata"
+  },
+  {
+    "name": "Poinsettia Blanca",
+    "scientific_name": "Euphorbia pulcherrima Alba"
+  },
+  {
+    "name": "Polaskia Chichipe",
+    "scientific_name": "Polaskia chichipe"
+  },
+  {
+    "name": "Poleo",
+    "scientific_name": "Lippia turbinata"
+  },
+  {
+    "name": "Poliscias (Aralia)",
+    "scientific_name": "Polyscias fruticosa"
+  },
+  {
+    "name": "Polygala Myrtifolia",
+    "scientific_name": "Polygala myrtifolia"
+  },
+  {
+    "name": "Pomelo Rosado",
+    "scientific_name": "Citrus × paradisi"
+  },
+  {
+    "name": "Portulaca (Flor de Seda)",
+    "scientific_name": "Portulaca grandiflora"
+  },
+  {
+    "name": "Portulacaria Afra (Árbol de la Abundancia)",
+    "scientific_name": "Portulacaria afra"
+  },
+  {
+    "name": "Portulacaria Variegada",
+    "scientific_name": "Portulacaria afra Variegata"
+  },
+  {
+    "name": "Potus",
+    "scientific_name": "Epipremnum aureum"
+  },
+  {
+    "name": "Potus Marble Queen",
+    "scientific_name": "Epipremnum aureum Marble Queen"
+  },
+  {
+    "name": "Potus Neón",
+    "scientific_name": "Epipremnum aureum Neon"
+  },
+  {
+    "name": "Potus Njoy",
+    "scientific_name": "Epipremnum aureum Njoy"
+  },
+  {
+    "name": "Potus Satinado (Scindapsus)",
+    "scientific_name": "Scindapsus pictus Argyraeus"
+  },
+  {
+    "name": "Prímula",
+    "scientific_name": "Primula acaulis"
+  },
+  {
+    "name": "Pyracantha (Crataegus)",
+    "scientific_name": "Pyracantha coccinea"
+  },
+  {
+    "name": "Quinoto",
+    "scientific_name": "Citrus japonica"
+  },
+  {
+    "name": "Rayito de Sol",
+    "scientific_name": "Lampranthus spectabilis"
+  },
+  {
+    "name": "Rebutia",
+    "scientific_name": "Rebutia minuscula"
+  },
+  {
+    "name": "Rhipsalis (Cactus Muérdago)",
+    "scientific_name": "Rhipsalis baccifera"
+  },
+  {
+    "name": "Roble de los Pantanos",
+    "scientific_name": "Quercus palustris"
+  },
+  {
+    "name": "Roble Europeo",
+    "scientific_name": "Quercus robur"
+  },
+  {
+    "name": "Rododendro",
+    "scientific_name": "Rhododendron ferrugineum"
+  },
+  {
+    "name": "Romero Rastrero",
+    "scientific_name": "Salvia rosmarinus Prostratus"
+  },
+  {
+    "name": "Rosa Miniatura",
+    "scientific_name": "Rosa chinensis Minima"
+  },
+  {
+    "name": "Rosal Híbrido de Té",
+    "scientific_name": "Rosa × hybrida"
+  },
+  {
+    "name": "Rosal Iceberg",
+    "scientific_name": "Rosa Iceberg"
+  },
+  {
+    "name": "Rosal Trepador",
+    "scientific_name": "Rosa × multiflora"
+  },
+  {
+    "name": "Rúcula",
+    "scientific_name": "Eruca vesicaria"
+  },
+  {
+    "name": "Ruda Macho",
+    "scientific_name": "Ruta graveolens"
+  },
+  {
+    "name": "Rudbeckia",
+    "scientific_name": "Rudbeckia hirta"
+  },
+  {
+    "name": "Salvia Azul (Guaranítica)",
+    "scientific_name": "Salvia guaranitica"
+  },
+  {
+    "name": "Salvia Común",
+    "scientific_name": "Salvia officinalis"
+  },
+  {
+    "name": "Salvia Farinacea",
+    "scientific_name": "Salvia farinacea"
+  },
+  {
+    "name": "Salvia Gregii Roja",
+    "scientific_name": "Salvia greggii"
+  },
+  {
+    "name": "Salvia Leucantha",
+    "scientific_name": "Salvia leucantha"
+  },
+  {
+    "name": "Salvia Piña",
+    "scientific_name": "Salvia elegans"
+  },
+  {
+    "name": "Sansevieria",
+    "scientific_name": "Dracaena trifasciata"
+  },
+  {
+    "name": "Sansevieria Black Coral",
+    "scientific_name": "Dracaena trifasciata Black Coral"
+  },
+  {
+    "name": "Sansevieria Cilíndrica",
+    "scientific_name": "Dracaena angolensis"
+  },
+  {
+    "name": "Sansevieria Enana (Hahnii)",
+    "scientific_name": "Dracaena trifasciata Hahnii"
+  },
+  {
+    "name": "Sansevieria Fernwood",
+    "scientific_name": "Dracaena Fernwood"
+  },
+  {
+    "name": "Sansevieria Moonshine",
+    "scientific_name": "Dracaena trifasciata Moonshine"
+  },
+  {
+    "name": "Santolina",
+    "scientific_name": "Santolina chamaecyparissus"
+  },
+  {
+    "name": "Sauce Criollo",
+    "scientific_name": "Salix humboldtiana"
+  },
+  {
+    "name": "Sauce Llorón",
+    "scientific_name": "Salix babylonica"
+  },
+  {
+    "name": "Schefflera Arboricola",
+    "scientific_name": "Heptapleurum arboricola"
+  },
+  {
+    "name": "Schefflera Disciplinada",
+    "scientific_name": "Heptapleurum arboricola Variegatum"
+  },
+  {
+    "name": "Schlumbergera (Cactus de Navidad)",
+    "scientific_name": "Schlumbergera truncata"
+  },
+  {
+    "name": "Sedum Acre",
+    "scientific_name": "Sedum acre"
+  },
+  {
+    "name": "Sedum Burrito",
+    "scientific_name": "Sedum burrito"
+  },
+  {
+    "name": "Sedum Morganianum (Cola de Burro)",
+    "scientific_name": "Sedum morganianum"
+  },
+  {
+    "name": "Sedum Palmeri",
+    "scientific_name": "Sedum palmeri"
+  },
+  {
+    "name": "Sedum Rubrotinctum (Nariz de Payaso)",
+    "scientific_name": "Sedum rubrotinctum"
+  },
+  {
+    "name": "Sedum Rupestre Angelina",
+    "scientific_name": "Petrosedum rupestre Angelina"
+  },
+  {
+    "name": "Selenicereus (Pitaya)",
+    "scientific_name": "Selenicereus undatus"
+  },
+  {
+    "name": "Sempervivum (Siempreviva)",
+    "scientific_name": "Sempervivum tectorum"
+  },
+  {
+    "name": "Sen del Campo",
+    "scientific_name": "Senna corymbosa"
+  },
+  {
+    "name": "Senecio Mandraliscae (Dedos Azules)",
+    "scientific_name": "Curio talinoides var. mandraliscae"
+  },
+  {
+    "name": "Senecio Rowleyanus (Rosario)",
+    "scientific_name": "Curio rowleyanus"
+  },
+  {
+    "name": "Senecio Serpens",
+    "scientific_name": "Curio repens"
+  },
+  {
+    "name": "Singonio Albo",
+    "scientific_name": "Syngonium podophyllum Albo"
+  },
+  {
+    "name": "Singonio Rosado",
+    "scientific_name": "Syngonium podophyllum Neon Robusta"
+  },
+  {
+    "name": "Singonio Verde",
+    "scientific_name": "Syngonium podophyllum"
+  },
+  {
+    "name": "Soleirolia (Lágrimas de Ángel)",
+    "scientific_name": "Soleirolia soleirolii"
+  },
+  {
+    "name": "Spatifilo Chico",
+    "scientific_name": "Spathiphyllum Chopin"
+  },
+  {
+    "name": "Spiraea (Corona de Novia)",
+    "scientific_name": "Spiraea cantoniensis"
+  },
+  {
+    "name": "Stapelia (Estrella Africana)",
+    "scientific_name": "Stapelia gigantea"
+  },
+  {
+    "name": "Stenocactus",
+    "scientific_name": "Stenocactus multicostatus"
+  },
+  {
+    "name": "Stenocereus Pruinosus",
+    "scientific_name": "Stenocereus pruinosus"
+  },
+  {
+    "name": "Stevia",
+    "scientific_name": "Stevia rebaudiana"
+  },
+  {
+    "name": "Stipa (Flechilla)",
+    "scientific_name": "Nassella tenuissima"
+  },
+  {
+    "name": "Surfinia",
+    "scientific_name": "Petunia Surfinia"
+  },
+  {
+    "name": "Taco de Reina (Capuchina)",
+    "scientific_name": "Tropaeolum majus"
+  },
+  {
+    "name": "Tagete Patula",
+    "scientific_name": "Tagetes patula"
+  },
+  {
+    "name": "Tala",
+    "scientific_name": "Celtis ehrenbergiana"
+  },
+  {
+    "name": "Té de Burro",
+    "scientific_name": "Aloysia gratissima"
+  },
+  {
+    "name": "Tecomaria (Bignonia Roja)",
+    "scientific_name": "Tecoma capensis"
+  },
+  {
+    "name": "Tephrocactus Articulatus (Papel)",
+    "scientific_name": "Tephrocactus articulatus"
+  },
+  {
+    "name": "Tillandsia (Clavel del Aire)",
+    "scientific_name": "Tillandsia aeranthos"
+  },
+  {
+    "name": "Tipa Blanca",
+    "scientific_name": "Tipuana tipu"
+  },
+  {
+    "name": "Tomate Cherry",
+    "scientific_name": "Solanum lycopersicum var. cerasiforme"
+  },
+  {
+    "name": "Tomate Perita",
+    "scientific_name": "Solanum lycopersicum"
+  },
+  {
+    "name": "Tomillo Común",
+    "scientific_name": "Thymus vulgaris"
+  },
+  {
+    "name": "Tomillo Limón",
+    "scientific_name": "Thymus citriodorus"
+  },
+  {
+    "name": "Tradescantia Zebrina",
+    "scientific_name": "Tradescantia zebrina"
+  },
+  {
+    "name": "Trichocereus Terscheckii (Cardón Grande)",
+    "scientific_name": "Leucostele terscheckii"
+  },
+  {
+    "name": "Tulipán",
+    "scientific_name": "Tulipa gesneriana"
+  },
+  {
+    "name": "Tuya Dorada",
+    "scientific_name": "Thuja occidentalis Aureospicata"
+  },
+  {
+    "name": "Tuya Oriental",
+    "scientific_name": "Platycladus orientalis"
+  },
+  {
+    "name": "Verbena",
+    "scientific_name": "Glandularia × hybrida"
+  },
+  {
+    "name": "Verbena Bonariensis",
+    "scientific_name": "Verbena bonariensis"
+  },
+  {
+    "name": "Viburno Lucidum",
+    "scientific_name": "Viburnum lucidum"
+  },
+  {
+    "name": "Viola (Mini Pensamiento)",
+    "scientific_name": "Viola cornuta"
+  },
+  {
+    "name": "Violeta Africana",
+    "scientific_name": "Streptocarpus ionanthus"
+  },
+  {
+    "name": "Westringia (Romero Australiano)",
+    "scientific_name": "Westringia fruticosa"
+  },
+  {
+    "name": "Yucca de Interior",
+    "scientific_name": "Yucca elephantipes"
+  },
+  {
+    "name": "Zamioculca",
+    "scientific_name": "Zamioculcas zamiifolia"
+  },
+  {
+    "name": "Zinnia",
+    "scientific_name": "Zinnia elegans"
+  }
+]

@@ -642,22 +642,30 @@ export function DashboardClient({
                 >
                   {/* Imagen principal (~2/3 de la tarjeta) */}
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#E8F5E9]">
-                    {p.image_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={p.image_url}
-                        alt={p.name}
-                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center text-[#2E7D32]/35">
-                        <Sprout className="h-14 w-14" />
-                      </div>
-                    )}
+                    <Link
+                      href={`/q/${p.short_code}`}
+                      target="_blank"
+                      title={`Abrir ficha de ${p.name}`}
+                      aria-label={`Abrir ficha de ${p.name}`}
+                      className="block h-full w-full cursor-pointer"
+                    >
+                      {p.image_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={p.image_url}
+                          alt={p.name}
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-[#2E7D32]/35">
+                          <Sprout className="h-14 w-14" />
+                        </div>
+                      )}
+                    </Link>
 
                     {/* Checkbox de selección sobre la imagen */}
                     <label
-                      className="absolute left-3 top-3 flex cursor-pointer items-center justify-center rounded-lg bg-white/90 p-1.5 shadow-sm backdrop-blur-sm transition hover:bg-white"
+                      className="absolute left-3 top-3 z-10 flex cursor-pointer items-center justify-center rounded-lg bg-white/90 p-1.5 shadow-sm backdrop-blur-sm transition hover:bg-white"
                       title="Seleccionar para imprimir PDF"
                     >
                       <input
@@ -669,7 +677,7 @@ export function DashboardClient({
                     </label>
 
                     {/* Categoría y estado pausado */}
-                    <div className="absolute right-3 top-3 flex items-center gap-1.5">
+                    <div className="pointer-events-none absolute right-3 top-3 flex items-center gap-1.5">
                       <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-700 shadow-sm backdrop-blur-sm">
                         {p.category}
                       </span>
