@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Sparkles,
   Upload,
+  X,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import type { Nursery } from '@/types/database';
@@ -97,6 +98,7 @@ export function SettingsClient({
   const [pwdMsg, setPwdMsg] = useState<string | null>(null);
   const [pwdError, setPwdError] = useState<string | null>(null);
   const [resetSent, setResetSent] = useState(false);
+  const [legalModal, setLegalModal] = useState<'terms' | 'privacy' | null>(null);
 
   // Contratación de plan
   const [requestedPlan, setRequestedPlan] = useState<string | null>(
@@ -791,16 +793,23 @@ export function SettingsClient({
       {/* Legal y Privacidad */}
       <div className="mt-6 border-t border-neutral-100 pt-4">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-500">
-            <details className="group">
-              <summary className="inline-flex cursor-pointer items-center gap-1 font-medium text-neutral-600 hover:text-[#2E7D32]">
-                <FileText className="h-3.5 w-3.5" />
-                Términos y Privacidad
-              </summary>
-              <p className="mt-2 max-w-2xl rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-[11px] leading-relaxed text-neutral-600">
-                GreenCode almacena únicamente los datos del vivero necesarios para mostrar tus fichas públicas, generar códigos QR y registrar métricas agregadas de escaneos y clics a WhatsApp. No compartimos ni vendemos información de contacto a terceros. Podés actualizar o eliminar tus datos en cualquier momento desde esta pantalla o solicitándolo a soporte.
-              </p>
-            </details>
+          <div className="flex flex-wrap items-center gap-4 text-xs text-neutral-500">
+            <button
+              type="button"
+              onClick={() => setLegalModal('terms')}
+              className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-neutral-600 transition hover:text-[#2E7D32]"
+            >
+              <FileText className="h-3.5 w-3.5" />
+              Términos y Condiciones
+            </button>
+            <button
+              type="button"
+              onClick={() => setLegalModal('privacy')}
+              className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-neutral-600 transition hover:text-[#2E7D32]"
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Política de Privacidad y Datos
+            </button>
           </div>
           <p className="text-[11px] text-neutral-400">
             © 2026 GreenCode · Plataforma para viveros
@@ -808,6 +817,185 @@ export function SettingsClient({
         </div>
       </div>
     </section>
+
+    {/* Modal Legal: Términos y Política de Privacidad */}
+    {legalModal && (
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+        onClick={() => setLegalModal(null)}
+      >
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={
+            legalModal === 'terms'
+              ? 'Términos y Condiciones de Uso'
+              : 'Política de Privacidad y Tratamiento de Datos'
+          }
+          className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-2xl"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex items-center justify-between gap-3 border-b border-neutral-100 px-6 py-4">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setLegalModal('terms')}
+                className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                  legalModal === 'terms'
+                    ? 'bg-[#2E7D32] text-white'
+                    : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                }`}
+              >
+                Términos de Uso
+              </button>
+              <button
+                type="button"
+                onClick={() => setLegalModal('privacy')}
+                className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                  legalModal === 'privacy'
+                    ? 'bg-[#2E7D32] text-white'
+                    : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                }`}
+              >
+                Privacidad y Datos
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => setLegalModal(null)}
+              aria-label="Cerrar"
+              className="rounded-xl p-1.5 text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+
+          <div className="overflow-y-auto px-6 py-5 text-xs leading-relaxed text-neutral-600 space-y-4">
+            {legalModal === 'terms' ? (
+              <>
+                <div>
+                  <h3 className="text-base font-bold text-neutral-900">
+                    Términos y Condiciones de Uso de GreenCode
+                  </h3>
+                  <p className="mt-0.5 text-[11px] text-neutral-400">
+                    Última actualización: diciembre de 2026
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <h4 className="font-bold text-neutral-800">1. Objeto y Aceptación</h4>
+                  <p>
+                    El acceso y uso de la plataforma GreenCode (incluyendo su aplicación web y versión PWA instalable) implica la aceptación plena de los presentes Términos y Condiciones. GreenCode provee herramientas digitales para la gestión de catálogos botánicos, generación de fichas públicas, impresión de etiquetas con códigos QR y visualización de estadísticas de interacción para viveros y comercios afines.
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <h4 className="font-bold text-neutral-800">2. Cuenta y Responsabilidad del Titular</h4>
+                  <p>
+                    El usuario es responsable de mantener la confidencialidad de sus credenciales de acceso y de toda actividad realizada bajo su cuenta. El vivero garantiza que la información cargada —incluyendo nombres comerciales, precios, stock, fotografías, descripciones y número de WhatsApp— es veraz, lícita y no infringe derechos de propiedad intelectual o de imagen de terceros.
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <h4 className="font-bold text-neutral-800">3. Planes, Límites y Disponibilidad</h4>
+                  <p>
+                    GreenCode ofrece modalidades gratuitas (Plan FREE, con límites operativos de especies activas) y planes pagos (Plan PRO y Enterprise) sujetos a las condiciones vigentes al momento de su contratación. GreenCode realiza esfuerzos razonables para mantener la disponibilidad continua del servicio, pudiendo efectuar mantenimientos programados o actualizaciones de mejora sin previo aviso cuando sea necesario por razones técnicas o de seguridad.
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <h4 className="font-bold text-neutral-800">4. Propiedad Intelectual</h4>
+                  <p>
+                    El software, diseño de interfaz, marca GreenCode, estructura de datos y el catálogo botánico maestro base pertenecen a sus respectivos titulares y están protegidos por la normativa de propiedad intelectual vigente. Las fotografías, logotipos y textos propios incorporados por cada vivero continúan siendo de su exclusiva titularidad, otorgando a GreenCode una licencia limitada únicamente para alojarlos y exhibirlos en las fichas públicas asociadas a sus códigos QR.
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <h4 className="font-bold text-neutral-800">5. Limitación de Responsabilidad</h4>
+                  <p>
+                    La información botánica provista en la biblioteca tiene carácter orientativo y educativo; GreenCode no garantiza resultados agronómicos ni asume responsabilidad por el estado fitosanitario de las plantas comercializadas, por transacciones celebradas entre el vivero y sus clientes a través de WhatsApp o fuera de la plataforma, ni por interrupciones atribuibles a proveedores externos de conectividad, mensajería o impresión.
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <h4 className="font-bold text-neutral-800">6. Modificaciones y Baja</h4>
+                  <p>
+                    GreenCode podrá actualizar estos términos para reflejar cambios funcionales o normativos, comunicando las modificaciones relevantes dentro de la plataforma. El usuario puede solicitar la suspensión o baja definitiva de su cuenta en cualquier momento a través de los canales de soporte habilitados.
+                  </p>
+                </div>
+              </>
+            ) : (
+              <>
+                <div>
+                  <h3 className="text-base font-bold text-neutral-900">
+                    Política de Privacidad y Tratamiento de Datos
+                  </h3>
+                  <p className="mt-0.5 text-[11px] text-neutral-400">
+                    Última actualización: diciembre de 2026
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <h4 className="font-bold text-neutral-800">1. Datos que Recopilamos</h4>
+                  <p>
+                    Para operar el servicio de forma segura y funcional, GreenCode recopila y trata únicamente las siguientes categorías de información:
+                  </p>
+                  <ul className="list-disc space-y-1 pl-5">
+                    <li>
+                      <strong>Datos de cuenta y autenticación:</strong> dirección de correo electrónico e identificadores de sesión necesarios para validar el acceso del titular.
+                    </li>
+                    <li>
+                      <strong>Datos comerciales del vivero:</strong> nombre del establecimiento, logotipo, color de marca, número de WhatsApp de contacto, catálogo de especies, imágenes, precios y stock cargados voluntariamente.
+                    </li>
+                    <li>
+                      <strong>Métricas de interacción (visitantes de QR):</strong> registros técnicos agregados de escaneos de códigos QR y clics hacia el botón de WhatsApp asociados a cada ficha, sin requerir registro ni recopilar datos personales identificatorios (como nombre, teléfono o ubicación GPS) de los clientes finales que escanean una etiqueta.
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="space-y-1">
+                  <h4 className="font-bold text-neutral-800">2. Finalidad del Tratamiento</h4>
+                  <p>
+                    Los datos se utilizan exclusivamente para: (a) autenticar y administrar la cuenta del vivero; (b) generar y mostrar las fichas públicas accesibles mediante códigos QR; (c) emitir planchas de etiquetas en formato PDF; (d) elaborar estadísticas de escaneos y conversión para el propio vivero; y (e) brindar soporte técnico, gestionar solicitudes de plan y mejorar la estabilidad de la plataforma.
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <h4 className="font-bold text-neutral-800">3. Visibilidad Pública y Terceros</h4>
+                  <p>
+                    La información configurada en las fichas de plantas (nombre del vivero, logotipo, número de WhatsApp y catálogo activo) es visible públicamente para cualquier persona que escanee el código QR correspondiente, con el fin de facilitar consultas comerciales. GreenCode <strong>no vende, alquila ni cede</strong> bases de datos ni información de contacto a terceros con fines publicitarios. Solo se utilizan proveedores de infraestructura en la nube, almacenamiento y autenticación estrictamente necesarios para la prestación técnica del servicio.
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <h4 className="font-bold text-neutral-800">4. Almacenamiento, Seguridad y Cookies Técnicas</h4>
+                  <p>
+                    La información se aloja en infraestructura en la nube con cifrado en tránsito (HTTPS/TLS) y políticas de control de acceso aisladas por cuenta de vivero. La plataforma utiliza almacenamiento local y cookies estrictamente técnicas para mantener la sesión iniciada y habilitar las funciones de aplicación web progresiva (PWA), sin emplear cookies de rastreo publicitario de terceros.
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <h4 className="font-bold text-neutral-800">5. Conservación y Derechos del Titular</h4>
+                  <p>
+                    Los datos se conservan mientras la cuenta permanezca activa o resulten necesarios para cumplir obligaciones legales y operativas. Como titular de los datos, podés ejercer en todo momento tus derechos de acceso, rectificación, actualización y supresión editando la información directamente desde este panel de Configuración o solicitando la eliminación integral de tu cuenta mediante nuestro canal de soporte por WhatsApp.
+                  </p>
+                </div>
+              </>
+            )}
+          </div>
+
+          <div className="flex items-center justify-end border-t border-neutral-100 bg-neutral-50 px-6 py-3">
+            <button
+              type="button"
+              onClick={() => setLegalModal(null)}
+              className="rounded-xl bg-[#2E7D32] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#256628]"
+            >
+              Entendido
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
   </div>
   );
 }
