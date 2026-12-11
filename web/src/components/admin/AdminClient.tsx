@@ -6,6 +6,7 @@ import Link from 'next/link';
 import {
   CheckCircle2,
   Crown,
+  FileText,
   MessageCircle,
   Search,
   ShieldCheck,
@@ -173,13 +174,22 @@ export function AdminClient({ initialData, adminEmail }: AdminClientProps) {
             </div>
           </div>
 
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Volver al Panel
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/admin/folleto"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#2E7D32]/30 bg-[#E8F5E9] px-3.5 py-2 text-xs font-semibold text-[#2E7D32] transition hover:bg-[#d8eedb]"
+            >
+              <FileText className="h-4 w-4" />
+              Folleto A5
+            </Link>
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Volver al Panel
+            </Link>
+          </div>
         </div>
       </header>
 

@@ -12,6 +12,7 @@ import {
   Leaf,
   Mail,
   MessageCircle,
+  Phone,
   Save,
   ShieldCheck,
   Sparkles,
@@ -243,11 +244,6 @@ export function SettingsClient({
   const getPlanWhatsAppUrl = (planLabel: string) =>
     buildSupportWhatsAppUrl(
       `Hola! Quiero contratar el ${planLabel} para mi vivero "${nursery.name}" (Email: ${userEmail || 'N/A'}, ID: ${nursery.id}).`
-    );
-
-  const getGeneralSupportWhatsAppUrl = () =>
-    buildSupportWhatsAppUrl(
-      `Hola equipo de GreenCode! Necesito ayuda con mi vivero "${nursery.name}" (Email: ${userEmail || 'N/A'}).`
     );
 
   const handleRequestPlan = async (planId: 'pro' | 'enterprise', planLabel: string) => {
@@ -740,15 +736,22 @@ export function SettingsClient({
           </div>
         </div>
 
-        <a
-          href={getGeneralSupportWhatsAppUrl()}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#20BD5A]"
-        >
-          <MessageCircle className="h-4 w-4" />
-          Soporte por WhatsApp
-        </a>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <a
+            href="tel:+5492235269826"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-semibold text-neutral-700 transition hover:border-[#2E7D32]/40 hover:bg-[#E8F5E9]/60 hover:text-[#2E7D32]"
+          >
+            <Phone className="h-3.5 w-3.5 text-[#2E7D32]" />
+            <span>+549-223-526-9826</span>
+          </a>
+          <a
+            href="mailto:danielsosa15@hotmail.com"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-semibold text-neutral-700 transition hover:border-[#2E7D32]/40 hover:bg-[#E8F5E9]/60 hover:text-[#2E7D32]"
+          >
+            <Mail className="h-3.5 w-3.5 text-[#2E7D32]" />
+            <span>danielsosa15@hotmail.com</span>
+          </a>
+        </div>
       </div>
 
       {/* Cómo funciona en 3 pasos */}
