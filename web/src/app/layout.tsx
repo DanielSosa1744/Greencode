@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { PwaRegister } from "@/components/pwa/PwaRegister";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,9 +13,51 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+export const viewport: Viewport = {
+  themeColor: "#2E7D32",
+  width: "device-width",
+  initialScale: 1,
+};
+
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "http://localhost:3000");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "GreenCode — Plataforma SaaS para Viveros",
   description: "Fichas digitales con códigos QR para viveros y tiendas de plantas.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "GreenCode",
+  },
+  openGraph: {
+    type: "website",
+    locale: "es_AR",
+    siteName: "GreenCode",
+    title: "GreenCode — Plataforma SaaS para Viveros",
+    description: "Fichas digitales con códigos QR, stock y precios para viveros y tiendas de plantas.",
+    images: [
+      {
+        url: "/icons/icon-512.png",
+        width: 512,
+        height: 512,
+        alt: "GreenCode",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: "GreenCode — Plataforma SaaS para Viveros",
+    description: "Fichas digitales con códigos QR, stock y precios para viveros y tiendas de plantas.",
+    images: ["/icons/icon-512.png"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -23,7 +66,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="es"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <PwaRegister />
+      </body>
     </html>
   );
 }

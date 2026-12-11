@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -11,8 +12,14 @@ import {
   Sparkles,
   PlusCircle,
   Crown,
+  Download,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
 
 interface DashboardNavProps {
   nurseryName: string;
@@ -31,6 +38,25 @@ export function DashboardNav({
 }: DashboardNavProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setInstallPrompt(null);
+    }
+  };
 
   const handleSignOut = async () => {
     const supabase = createClient();
@@ -137,13 +163,26 @@ export function DashboardNav({
           )}
         </nav>
 
-        <button
-          onClick={handleSignOut}
-          className="order-2 mb-2 inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50 sm:order-3"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          Salir
-        </button>
+        <div className="order-2 mb-2 flex items-center gap-2 sm:order-3">
+          {installPrompt && (
+            <button
+              type="button"
+              onClick={handleInstallApp}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#E8F5E9] px-3 py-1.5 text-xs font-semibold text-[#2E7D32] transition hover:bg-[#d8eedb]"
+              title="Instalar GreenCode en tu dispositivo"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Instalar App
+            </button>
+          )}
+          <button
+            onClick={handleSignOut}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Salir
+          </button>
+        </div>
       </div>
     </header>
   );

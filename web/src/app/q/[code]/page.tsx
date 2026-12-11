@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const { data: plant } = await supabase
     .from('plants')
-    .select('name, scientific_name, description')
+    .select('name, scientific_name, description, image_url')
     .eq('short_code', code)
     .eq('qr_active', true)
     .single();
@@ -25,9 +25,25 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: 'Ficha no encontrada — GreenCode' };
   }
 
+  const title = `${plant.name} (${plant.scientific_name}) — GreenCode`;
+  const previewImage = plant.image_url || '/icons/icon-512.png';
+
   return {
-    title: `${plant.name} (${plant.scientific_name}) — GreenCode`,
+    title,
     description: plant.description,
+    openGraph: {
+      type: 'article',
+      siteName: 'GreenCode',
+      title,
+      description: plant.description,
+      images: [{ url: previewImage, alt: plant.name }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description: plant.description,
+      images: [previewImage],
+    },
   };
 }
 
