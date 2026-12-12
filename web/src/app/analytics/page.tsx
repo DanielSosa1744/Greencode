@@ -31,7 +31,7 @@ async function AnalyticsContent() {
       supabase
         .from('plant_instances')
         .select(
-          'id, nursery_id, plant_id, qr_token, assigned_name_id, status, created_at, activated_at, plant_names(name)'
+          'id, nursery_id, plant_id, qr_token, assigned_name_id, display_name, name_prefix, name_story, status, created_at, activated_at, plant_names(name)'
         )
         .eq('nursery_id', nursery.id)
         .neq('status', 'void')

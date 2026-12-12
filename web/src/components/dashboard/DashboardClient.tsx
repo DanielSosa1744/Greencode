@@ -142,7 +142,7 @@ export function DashboardClient({
       const supabase = createClient();
       const { data } = await supabase
         .from('plant_instances')
-        .select('id, nursery_id, plant_id, qr_token, assigned_name_id, status, created_at, activated_at, plant_names(name)')
+        .select('id, nursery_id, plant_id, qr_token, assigned_name_id, display_name, name_prefix, name_story, status, created_at, activated_at, plant_names(name)')
         .eq('nursery_id', nursery.id)
         .neq('status', 'void')
         .order('created_at', { ascending: false });
@@ -342,7 +342,7 @@ export function DashboardClient({
                 qr_token: crypto.randomUUID().replace(/-/g, '').slice(0, 8),
                 status: 'pending',
               })
-              .select('id, nursery_id, plant_id, qr_token, assigned_name_id, status, created_at, activated_at, plant_names(name)')
+              .select('id, nursery_id, plant_id, qr_token, assigned_name_id, display_name, name_prefix, name_story, status, created_at, activated_at, plant_names(name)')
               .single();
             if (inst) {
               setInstances((prev) => [inst as unknown as PlantInstance, ...prev]);
@@ -516,7 +516,7 @@ export function DashboardClient({
           const { data: instData } = await supabase
             .from('plant_instances')
             .insert(newInstances)
-            .select('id, nursery_id, plant_id, qr_token, assigned_name_id, status, created_at, activated_at, plant_names(name)');
+            .select('id, nursery_id, plant_id, qr_token, assigned_name_id, display_name, name_prefix, name_story, status, created_at, activated_at, plant_names(name)');
           if (instData) {
             setInstances((prev) => [
               ...(instData as unknown as PlantInstance[]),
@@ -588,7 +588,7 @@ export function DashboardClient({
               qr_token: crypto.randomUUID().replace(/-/g, '').slice(0, 8),
               status: 'pending',
             })
-            .select('id, nursery_id, plant_id, qr_token, assigned_name_id, status, created_at, activated_at, plant_names(name)')
+            .select('id, nursery_id, plant_id, qr_token, assigned_name_id, display_name, name_prefix, name_story, status, created_at, activated_at, plant_names(name)')
             .single();
           if (inst) {
             setInstances((prev) => [inst as unknown as PlantInstance, ...prev]);
@@ -958,7 +958,7 @@ export function DashboardClient({
                             : 'bg-white text-neutral-700 border border-neutral-200'
                         }`}
                       >
-                        {inst.plant_names?.name || `Muestra #${idx + 1}`}
+                        {inst.display_name || inst.plant_names?.name || `Muestra #${idx + 1}`}
                       </button>
                     ))}
                   </div>

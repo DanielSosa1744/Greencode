@@ -63,6 +63,10 @@ export interface PlantInstance {
   plant_id: string;
   qr_token: string;
   assigned_name_id: string | null;
+  epithet_id?: string | null;
+  name_prefix?: string | null;
+  display_name?: string | null;
+  name_story?: string | null;
   status: 'pending' | 'activated' | 'void';
   created_at: string;
   activated_at: string | null;

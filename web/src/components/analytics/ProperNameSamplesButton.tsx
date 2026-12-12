@@ -43,7 +43,7 @@ export function ProperNameSamplesButton({
       const { data } = await supabase
         .from('plant_instances')
         .select(
-          'id, nursery_id, plant_id, qr_token, assigned_name_id, status, created_at, activated_at, plant_names(name)'
+          'id, nursery_id, plant_id, qr_token, assigned_name_id, display_name, name_prefix, name_story, status, created_at, activated_at, plant_names(name)'
         )
         .eq('nursery_id', nurseryId)
         .neq('status', 'void')
@@ -111,7 +111,7 @@ export function ProperNameSamplesButton({
                 instances.map((inst) => {
                   const plant = plants.find((p) => p.id === inst.plant_id);
                   if (!plant) return null;
-                  const assignedName = inst.plant_names?.name || null;
+                  const assignedName = inst.display_name || inst.plant_names?.name || null;
                   return (
                     <div
                       key={inst.id}

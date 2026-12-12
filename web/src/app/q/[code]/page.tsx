@@ -94,13 +94,22 @@ async function PublicQrContent({ params, searchParams }: PageProps) {
   }
 
   let properName: string | null = null;
+  let properNamePrefix: string | null = null;
+  let properNameStory: string | null = null;
 
   if (instanceToken && instanceToken.trim()) {
     const { data: reveal } = await supabase.rpc('reveal_plant_instance_name', {
       p_qr_token: instanceToken.trim(),
     });
     if (reveal && typeof reveal === 'object' && 'assigned_name' in reveal) {
-      properName = (reveal as { assigned_name?: string | null }).assigned_name || null;
+      const revealObj = reveal as {
+        assigned_name?: string | null;
+        name_prefix?: string | null;
+        name_story?: string | null;
+      };
+      properName = revealObj.assigned_name || null;
+      properNamePrefix = revealObj.name_prefix || null;
+      properNameStory = revealObj.name_story || null;
     }
   }
 
@@ -115,6 +124,8 @@ async function PublicQrContent({ params, searchParams }: PageProps) {
         plant={plant as Plant}
         nursery={nursery}
         properName={properName}
+        properNamePrefix={properNamePrefix}
+        properNameStory={properNameStory}
       />
       <footer className="mt-6 text-center text-xs text-neutral-500">
         Ficha digital generada con <strong>GreenCode</strong> · {nursery.name}

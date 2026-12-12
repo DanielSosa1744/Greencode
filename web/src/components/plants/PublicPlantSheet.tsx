@@ -31,12 +31,16 @@ interface PublicPlantSheetProps {
   plant: Plant;
   nursery: Pick<Nursery, 'id' | 'name' | 'whatsapp_phone' | 'brand_color' | 'logo_url'>;
   properName?: string | null;
+  properNamePrefix?: string | null;
+  properNameStory?: string | null;
 }
 
 export function PublicPlantSheet({
   plant,
   nursery,
   properName,
+  properNamePrefix,
+  properNameStory,
 }: PublicPlantSheetProps) {
   const photos = [plant.image_url, ...(plant.gallery_urls || [])]
     .filter((u): u is string => Boolean(u && u.trim()))
@@ -51,6 +55,7 @@ export function PublicPlantSheet({
   const [openDiag, setOpenDiag] = useState<string>('yellow_leaves');
   const [activeSpecKey, setActiveSpecKey] = useState<string | null>(null);
   const [showFactsModal, setShowFactsModal] = useState(false);
+  const [showNameStory, setShowNameStory] = useState(false);
 
   const care = getEffectiveCareDetails(plant);
 
@@ -419,10 +424,35 @@ export function PublicPlantSheet({
               </span>
             </h1>
             {properName && (
-              <p className="mt-2 text-base font-medium text-neutral-700 underline decoration-[#2E7D32]/60 underline-offset-4 sm:text-[19px] lg:text-[23px]">
-                Me llamo{' '}
-                <span className="font-bold text-[#2E7D32]">{properName}</span>
-              </p>
+              <div className="mt-2.5">
+                <div className="inline-flex items-start gap-1.5">
+                  <p className="text-base font-medium text-neutral-700 sm:text-[19px] lg:text-[23px]">
+                    {properNamePrefix || 'Me llamo'}{' '}
+                    <span className="font-bold text-[#2E7D32]">{properName}</span>
+                  </p>
+                  {properNameStory && (
+                    <button
+                      type="button"
+                      onClick={() => setShowNameStory((prev) => !prev)}
+                      aria-expanded={showNameStory}
+                      aria-label="¿Por qué se llama así?"
+                      title="¿Por qué se llama así?"
+                      className={`-mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-extrabold leading-none transition ${
+                        showNameStory
+                          ? 'border-[#2E7D32] bg-[#2E7D32] text-white'
+                          : 'border-[#2E7D32]/40 bg-[#E8F5E9] text-[#2E7D32] hover:bg-[#2E7D32] hover:text-white'
+                      }`}
+                    >
+                      !
+                    </button>
+                  )}
+                </div>
+                {properNameStory && showNameStory && (
+                  <p className="mt-2 rounded-2xl border border-[#2E7D32]/20 bg-[#E8F5E9]/65 px-3.5 py-2.5 text-xs leading-relaxed text-neutral-700 sm:text-sm">
+                    {properNameStory}
+                  </p>
+                )}
+              </div>
             )}
           </div>
 

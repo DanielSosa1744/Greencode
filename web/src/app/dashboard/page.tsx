@@ -113,7 +113,7 @@ async function DashboardContent({
       supabase.from('master_species').select('*').order('name'),
       supabase
         .from('plant_instances')
-        .select('id, nursery_id, plant_id, qr_token, assigned_name_id, status, created_at, activated_at, plant_names(name)')
+        .select('id, nursery_id, plant_id, qr_token, assigned_name_id, display_name, name_prefix, name_story, status, created_at, activated_at, plant_names(name)')
         .eq('nursery_id', nursery.id)
         .neq('status', 'void')
         .order('created_at', { ascending: false }),
