@@ -47,7 +47,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-gradient-to-b from-[#F1F8F1] via-[#F8FBF8] to-[#F5F5F5] text-[#222922]">
       <header className="sticky top-0 z-30 border-b border-emerald-950/10 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
           <Link href="/" className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <Image
               src="/icons/icon-192.png"
@@ -84,69 +84,70 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pb-12 pt-6 sm:px-6 sm:pt-8">
-        {/* Hero */}
-        <section className="mx-auto max-w-3xl text-center">
-          <h1 className="text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-4xl lg:text-[46px] lg:leading-[1.08]">
-            La plataforma inteligente para{' '}
-            <span className="relative inline-block">
-              viveros
-              <span
-                aria-hidden="true"
-                className="absolute -bottom-1 left-0 h-2 w-full -rotate-1 rounded-full bg-[#81C784]/55"
-              />
-            </span>
-          </h1>
+      <main className="mx-auto max-w-7xl px-4 pb-12 pt-6 sm:px-6 lg:px-8 lg:pt-10">
+        {/* Hero + Mockup */}
+        <section className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+          <div className="text-center lg:col-span-5 lg:text-left">
+            <h1 className="text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-4xl xl:text-[46px] xl:leading-[1.08]">
+              La plataforma inteligente para{' '}
+              <span className="relative inline-block">
+                viveros
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-1 left-0 h-2 w-full -rotate-1 rounded-full bg-[#81C784]/55"
+                />
+              </span>
+            </h1>
 
-          <p className="mx-auto mt-3.5 max-w-xl text-sm font-medium leading-relaxed text-neutral-600 sm:text-base">
-            Cataloga, organiza y controla tu stock con códigos QR. Ofrecé fichas
-            digitales al instante con botón directo a tu WhatsApp.
-          </p>
+            <p className="mx-auto mt-4 max-w-xl text-sm font-medium leading-relaxed text-neutral-600 sm:text-base lg:mx-0">
+              Cataloga, organiza y controla tu stock con códigos QR. Ofrecé
+              fichas digitales al instante con botón directo a tu WhatsApp.
+            </p>
 
-          <div className="mt-5 flex justify-center">
-            <Link
-              href="/login?mode=register"
-              className="inline-flex items-center gap-2 rounded-full bg-[#2E7D32] px-7 py-3 text-sm font-bold text-white shadow-md shadow-[#2E7D32]/20 transition hover:-translate-y-0.5 hover:bg-[#256628]"
-            >
-              Comenzar gratis
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </section>
-
-        {/* Mockup Laptop + Mobile */}
-        <section className="relative mx-auto mt-8 max-w-4xl sm:mt-10">
-          <div className="relative flex flex-col items-center lg:block lg:pr-20">
-            {/* Laptop */}
-            <div className="w-full max-w-3xl">
-              <div className="mx-2 rounded-t-2xl border-[5px] border-neutral-800 bg-neutral-900 p-1 shadow-xl sm:mx-3 sm:rounded-t-3xl sm:border-[8px] sm:p-1.5">
-                <div className="overflow-hidden rounded-lg bg-white sm:rounded-xl">
-                  <Image
-                    src="/images/flyer-pc.jpg"
-                    alt="Panel de GreenCode en computadora"
-                    width={1024}
-                    height={491}
-                    priority
-                    className="h-auto w-full object-cover"
-                  />
-                </div>
-              </div>
-              <div className="h-3 w-full rounded-b-2xl bg-gradient-to-b from-neutral-300 to-neutral-400 shadow-md" />
-              <div className="mx-auto h-1 w-24 rounded-b-lg bg-neutral-500/70" />
+            <div className="mt-6 flex justify-center lg:justify-start">
+              <Link
+                href="/login?mode=register"
+                className="inline-flex items-center gap-2 rounded-full bg-[#2E7D32] px-7 py-3 text-sm font-bold text-white shadow-md shadow-[#2E7D32]/20 transition hover:-translate-y-0.5 hover:bg-[#256628]"
+              >
+                Comenzar gratis
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
+          </div>
 
-            {/* Mobile */}
-            <div className="mt-6 w-52 sm:w-56 lg:absolute lg:-bottom-3 lg:right-2 lg:mt-0 lg:w-48 xl:w-52">
-              <div className="rounded-[2rem] border-[6px] border-neutral-900 bg-neutral-900 p-1 shadow-2xl">
-                <div className="mx-auto mb-1 h-3 w-16 rounded-full bg-neutral-800" />
-                <div className="overflow-hidden rounded-[1.5rem] bg-white">
-                  <Image
-                    src="/images/flyer-mobile.jpg"
-                    alt="Panel de GreenCode en celular"
-                    width={450}
-                    height={975}
-                    className="h-auto w-full object-cover"
-                  />
+          <div className="relative lg:col-span-7">
+            <div className="relative flex flex-col items-center sm:block sm:pr-14 lg:pr-16">
+              {/* Laptop */}
+              <div className="w-full">
+                <div className="mx-2 rounded-t-2xl border-[5px] border-neutral-800 bg-neutral-900 p-1 shadow-xl sm:mx-3 sm:rounded-t-3xl sm:border-[8px] sm:p-1.5">
+                  <div className="overflow-hidden rounded-lg bg-white sm:rounded-xl">
+                    <Image
+                      src="/images/flyer-pc.jpg"
+                      alt="Panel de GreenCode en computadora"
+                      width={1024}
+                      height={491}
+                      priority
+                      className="h-auto w-full object-cover"
+                    />
+                  </div>
+                </div>
+                <div className="h-3 w-full rounded-b-2xl bg-gradient-to-b from-neutral-300 to-neutral-400 shadow-md" />
+                <div className="mx-auto h-1 w-24 rounded-b-lg bg-neutral-500/70" />
+              </div>
+
+              {/* Mobile */}
+              <div className="mt-6 w-52 sm:absolute sm:-bottom-3 sm:right-0 sm:mt-0 sm:w-44 md:w-48 xl:w-52">
+                <div className="rounded-[2rem] border-[6px] border-neutral-900 bg-neutral-900 p-1 shadow-2xl">
+                  <div className="mx-auto mb-1 h-3 w-16 rounded-full bg-neutral-800" />
+                  <div className="overflow-hidden rounded-[1.5rem] bg-white">
+                    <Image
+                      src="/images/flyer-mobile.jpg"
+                      alt="Panel de GreenCode en celular"
+                      width={450}
+                      height={975}
+                      className="h-auto w-full object-cover"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -154,7 +155,7 @@ export default function HomePage() {
         </section>
 
         {/* 6 Features Grid */}
-        <section className="mx-auto mt-12 max-w-4xl sm:mt-14">
+        <section className="mt-10 sm:mt-14">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {features.map((item) => {
               const Icon = item.icon;
