@@ -22,26 +22,56 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     .single();
 
   if (!plant) {
-    return { title: 'Ficha no encontrada — GreenCode' };
+    return {
+      title: 'Ficha no encontrada — GreenCode',
+      openGraph: {
+        type: 'website',
+        url: `/q/${code}`,
+        siteName: 'GreenCode',
+        title: 'Ficha no encontrada — GreenCode',
+        description: 'Fichas digitales con códigos QR para viveros y tiendas de plantas.',
+        images: [
+          {
+            url: '/icons/icon-512.png',
+            type: 'image/png',
+            width: 512,
+            height: 512,
+            alt: 'GreenCode',
+          },
+        ],
+      },
+    };
   }
 
   const title = `${plant.name} (${plant.scientific_name}) — GreenCode`;
+  const description =
+    plant.description || 'Ficha digital de cuidados en GreenCode.';
   const previewImage = plant.image_url || '/icons/icon-512.png';
+  const ogImage = plant.image_url
+    ? { url: plant.image_url, alt: plant.name }
+    : {
+        url: '/icons/icon-512.png',
+        type: 'image/png',
+        width: 512,
+        height: 512,
+        alt: plant.name,
+      };
 
   return {
     title,
-    description: plant.description,
+    description,
     openGraph: {
       type: 'article',
+      url: `/q/${code}`,
       siteName: 'GreenCode',
       title,
-      description: plant.description,
-      images: [{ url: previewImage, alt: plant.name }],
+      description,
+      images: [ogImage],
     },
     twitter: {
       card: 'summary_large_image',
       title,
-      description: plant.description,
+      description,
       images: [previewImage],
     },
   };
