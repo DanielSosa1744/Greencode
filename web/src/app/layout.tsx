@@ -37,7 +37,7 @@ const siteUrl = resolveSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "GreenCode — Plataforma SaaS para Viveros",
+  title: "GreenCode - VIVEROS",
   description: "Fichas digitales con códigos QR para viveros y tiendas de plantas.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     url: "/",
     locale: "es_AR",
     siteName: "GreenCode",
-    title: "GreenCode — Plataforma SaaS para Viveros",
+    title: "GreenCode - VIVEROS",
     description: "Fichas digitales con códigos QR, stock y precios para viveros y tiendas de plantas.",
     images: [
       {
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "GreenCode — Plataforma SaaS para Viveros",
+    title: "GreenCode - VIVEROS",
     description: "Fichas digitales con códigos QR, stock y precios para viveros y tiendas de plantas.",
     images: ["/icons/icon-512.png"],
   },

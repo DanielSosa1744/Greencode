@@ -1,5 +1,6 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { Leaf, QrCode, Printer, BarChart3, ArrowRight } from 'lucide-react';
+import { QrCode, Printer, BarChart3, ArrowRight } from 'lucide-react';
 
 export default function HomePage() {
   return (
@@ -7,9 +8,13 @@ export default function HomePage() {
       <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <div className="grid h-9 w-9 place-items-center rounded-xl bg-[#2E7D32] text-white shadow-sm">
-              <Leaf className="h-5 w-5" />
-            </div>
+            <Image
+              src="/icons/icon-192.png"
+              alt="GreenCode"
+              width={36}
+              height={36}
+              className="h-9 w-9 rounded-xl object-cover shadow-sm"
+            />
             <div>
               <span className="text-lg font-bold tracking-tight">GreenCode</span>
               <span className="block text-[11px] font-medium text-[#2E7D32]">

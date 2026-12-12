@@ -2,8 +2,8 @@
 
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import Image from 'next/image';
 import Link from 'next/link';
-import { Leaf } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { slugify } from '@/lib/short-code';
 
@@ -92,9 +92,13 @@ function LoginForm() {
   return (
     <div className="w-full max-w-md rounded-3xl border border-neutral-200 bg-white p-8 shadow-md">
       <Link href="/" className="mb-6 flex items-center gap-2.5">
-        <div className="grid h-9 w-9 place-items-center rounded-xl bg-[#2E7D32] text-white">
-          <Leaf className="h-5 w-5" />
-        </div>
+        <Image
+          src="/icons/icon-192.png"
+          alt="GreenCode"
+          width={36}
+          height={36}
+          className="h-9 w-9 rounded-xl object-cover shadow-sm"
+        />
         <span className="text-lg font-bold tracking-tight text-neutral-900">
           GreenCode
         </span>

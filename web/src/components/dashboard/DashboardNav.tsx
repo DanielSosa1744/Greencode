@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  Leaf,
   LayoutGrid,
   BarChart3,
   Settings,
@@ -134,9 +134,13 @@ export function DashboardNav({
       <header className="sticky top-0 z-30 w-full border-b border-neutral-200 bg-white/95 backdrop-blur">
         <div className="flex w-full items-center justify-between gap-3 px-4 py-2 sm:px-6 sm:pb-0 sm:pt-2 lg:px-8">
           <Link href="/dashboard" className="flex items-center gap-2.5 sm:pb-2">
-            <div className="grid h-9 w-9 place-items-center rounded-xl bg-[#2E7D32] text-white shadow-sm">
-              <Leaf className="h-5 w-5" />
-            </div>
+            <Image
+              src="/icons/icon-192.png"
+              alt="GreenCode"
+              width={36}
+              height={36}
+              className="h-9 w-9 rounded-xl object-cover shadow-sm"
+            />
             <div>
               <span className="text-base font-bold tracking-tight text-neutral-900">
                 {nurseryName}
