@@ -6,14 +6,14 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-[#F5F5F5] text-[#333333]">
       <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-2.5">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6">
+          <div className="flex items-center gap-3">
             <Image
               src="/icons/icon-192.png"
               alt="GreenCode"
-              width={36}
-              height={36}
-              className="h-9 w-9 rounded-xl object-cover shadow-sm"
+              width={72}
+              height={72}
+              className="h-16 w-16 rounded-2xl object-cover shadow-sm sm:h-[72px] sm:w-[72px]"
             />
             <div>
               <span className="text-lg font-bold tracking-tight">GreenCode</span>
