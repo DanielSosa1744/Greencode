@@ -30,6 +30,7 @@ interface FlyerA5ClientProps {
   plants: FlyerPlantOption[];
   defaultBaseUrl: string;
   defaultEmail?: string;
+  defaultPhone?: string;
 }
 
 function formatArgPhone(raw: string): string {
@@ -44,6 +45,7 @@ export function FlyerA5Client({
   plants,
   defaultBaseUrl,
   defaultEmail = '',
+  defaultPhone = '2235269826',
 }: FlyerA5ClientProps) {
   const monsteraPlant = plants.find(
     (p) =>
@@ -54,7 +56,7 @@ export function FlyerA5Client({
 
   const [selectedId, setSelectedId] = useState<string>(initialPlant?.id || '');
   const [contactName, setContactName] = useState<string>('Daniel Sosa');
-  const [phone, setPhone] = useState<string>('2235269826');
+  const [phone, setPhone] = useState<string>(defaultPhone);
   const [email, setEmail] = useState<string>(defaultEmail);
   const [location, setLocation] = useState<string>('Mar del Plata');
   const [customUrl, setCustomUrl] = useState<string>('');
@@ -308,19 +310,31 @@ export function FlyerA5Client({
           })}
         </section>
 
-        {/* 4. Bloque inferior: CTA + QR Demo + Datos de contacto */}
-        <section className="relative z-10 grid grid-cols-12 items-center gap-3 rounded-2xl border border-[#2E7D32]/20 bg-white/90 p-2.5 shadow-sm backdrop-blur-xs">
-          <div className="col-span-4 flex flex-col items-center rounded-xl border border-neutral-200 bg-white p-1.5 text-center">
-            <QrSvg value={qrTargetUrl} size={82} />
-            <span className="mt-1 text-[8px] font-extrabold uppercase tracking-wider text-[#1E6B24]">
-              Escaneá la demo
-            </span>
-            <span className="line-clamp-1 text-[8.5px] font-semibold text-neutral-700">
-              {qrLabel}
-            </span>
+        {/* 4. Bloque inferior: 2 QRs (Demo + Inicio) + CTA + Datos de contacto */}
+        <section className="relative z-10 grid grid-cols-12 items-center gap-2.5 rounded-2xl border border-[#2E7D32]/20 bg-white/90 p-2.5 shadow-sm backdrop-blur-xs">
+          <div className="col-span-5 grid grid-cols-2 gap-1.5">
+            <div className="flex flex-col items-center rounded-xl border border-neutral-200 bg-white p-1.5 text-center">
+              <QrSvg value={qrTargetUrl} size={66} />
+              <span className="mt-1 text-[7.5px] font-extrabold uppercase tracking-wider text-[#1E6B24]">
+                Demo ficha
+              </span>
+              <span className="line-clamp-1 text-[8px] font-semibold text-neutral-700">
+                {qrLabel}
+              </span>
+            </div>
+
+            <div className="flex flex-col items-center rounded-xl border border-neutral-200 bg-white p-1.5 text-center">
+              <QrSvg value={cleanBase} size={66} />
+              <span className="mt-1 text-[7.5px] font-extrabold uppercase tracking-wider text-[#1E6B24]">
+                Página inicio
+              </span>
+              <span className="line-clamp-1 text-[8px] font-semibold text-neutral-700">
+                GreenCode
+              </span>
+            </div>
           </div>
 
-          <div className="col-span-8 flex flex-col justify-between gap-1.5">
+          <div className="col-span-7 flex flex-col justify-between gap-1.5">
             <div className="inline-flex items-center justify-between rounded-full bg-gradient-to-r from-[#1E6B24] to-[#2E7D32] px-3.5 py-1.5 text-white shadow-xs">
               <span className="text-[11px] font-extrabold tracking-tight">
                 Probá 10 plantas GRATIS →

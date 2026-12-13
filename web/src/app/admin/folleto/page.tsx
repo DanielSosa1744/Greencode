@@ -23,11 +23,20 @@ async function FlyerContent() {
     redirect('/dashboard');
   }
 
-  const { data: plantsData } = await supabase
-    .from('plants')
-    .select('id, name, scientific_name, short_code')
-    .order('created_at', { ascending: false })
-    .limit(50);
+  const { data: nursery } = await supabase
+    .from('nurseries')
+    .select('id, whatsapp_phone')
+    .eq('owner_id', user.id)
+    .maybeSingle();
+
+  const { data: plantsData } = nursery
+    ? await supabase
+        .from('plants')
+        .select('id, name, scientific_name, short_code')
+        .eq('nursery_id', nursery.id)
+        .order('created_at', { ascending: false })
+        .limit(50)
+    : { data: [] };
 
   const defaultBaseUrl =
     process.env.NEXT_PUBLIC_APP_URL &&
@@ -40,6 +49,7 @@ async function FlyerContent() {
       plants={(plantsData || []) as FlyerPlantOption[]}
       defaultBaseUrl={defaultBaseUrl}
       defaultEmail={user.email || ''}
+      defaultPhone={nursery?.whatsapp_phone || '2235269826'}
     />
   );
 }
