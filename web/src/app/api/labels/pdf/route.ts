@@ -19,6 +19,10 @@ export async function POST(req: Request) {
 
     const body = await req.json();
     const plantIds: string[] = Array.isArray(body?.plantIds) ? body.plantIds : [];
+    const reprintInstanceToken =
+      typeof body?.reprintInstanceToken === 'string'
+        ? body.reprintInstanceToken.trim()
+        : '';
     const mode: 'once' | 'fill_page' | 'copies' =
       body?.mode === 'fill_page' || body?.mode === 'copies' ? body.mode : 'once';
     const layout: LabelLayout =
@@ -32,7 +36,7 @@ export async function POST(req: Request) {
       120
     );
 
-    if (plantIds.length === 0) {
+    if (!reprintInstanceToken && plantIds.length === 0) {
       return NextResponse.json(
         { error: 'Seleccioná al menos una planta' },
         { status: 400 }
@@ -47,6 +51,60 @@ export async function POST(req: Request) {
 
     if (!nursery) {
       return NextResponse.json({ error: 'Vivero no encontrado' }, { status: 404 });
+    }
+
+    if (reprintInstanceToken) {
+      const { data: instance, error: instErr } = await supabase
+        .from('plant_instances')
+        .select('id, plant_id, qr_token')
+        .eq('nursery_id', nursery.id)
+        .eq('qr_token', reprintInstanceToken)
+        .neq('status', 'void')
+        .single();
+
+      if (instErr || !instance) {
+        return NextResponse.json(
+          { error: 'Etiqueta QR no encontrada' },
+          { status: 404 }
+        );
+      }
+
+      const { data: plant, error: plantErr } = await supabase
+        .from('plants')
+        .select('id, short_code, name, scientific_name')
+        .eq('nursery_id', nursery.id)
+        .eq('id', instance.plant_id)
+        .single();
+
+      if (plantErr || !plant) {
+        return NextResponse.json(
+          { error: 'Planta asociada no encontrada' },
+          { status: 404 }
+        );
+      }
+
+      const reprintCount = mode === 'copies' ? copiesPerPlant : 1;
+      const reprintLabels: LabelPlantInput[] = Array.from(
+        { length: reprintCount },
+        () => ({
+          ...plant,
+          qr_token: instance.qr_token,
+        })
+      );
+
+      const pdfBytes = await generateLabelsPdf(
+        reprintLabels,
+        nursery.name,
+        layout
+      );
+
+      return new NextResponse(Buffer.from(pdfBytes), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/pdf',
+          'Content-Disposition': `attachment; filename="greencode-reimpresion-${instance.qr_token}.pdf"`,
+        },
+      });
     }
 
     const { data: plants, error } = await supabase

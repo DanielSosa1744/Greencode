@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ExternalLink, QrCode, X } from 'lucide-react';
+import { ExternalLink, Printer, QrCode, Search, X } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { getPublicPlantUrl } from '@/lib/short-code';
 import { QrSvg } from '@/components/qr/QrSvg';
@@ -31,10 +31,41 @@ export function ProperNameSamplesButton({
   const [instances, setInstances] = useState<PlantInstance[]>(initialInstances);
   const [open, setOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [reprintLayout, setReprintLayout] = useState<'3x4' | '4x6' | 'thermal_60x40'>('3x4');
+  const [reprintingToken, setReprintingToken] = useState<string | null>(null);
   const [qrTarget, setQrTarget] = useState<{
     plant: SimplePlant;
     token: string;
+    assignedName: string | null;
   } | null>(null);
+
+  const handleReprintPdf = async (token: string) => {
+    setReprintingToken(token);
+    try {
+      const res = await fetch('/api/labels/pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          reprintInstanceToken: token,
+          mode: 'once',
+          layout: reprintLayout,
+        }),
+      });
+      if (!res.ok) throw new Error('Error generando PDF');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `greencode-reimpresion-${token}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'No se pudo reimprimir el PDF');
+    } finally {
+      setReprintingToken(null);
+    }
+  };
 
   const refreshInstances = async () => {
     setRefreshing(true);
@@ -101,14 +132,60 @@ export function ProperNameSamplesButton({
               </div>
             </div>
 
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <div className="relative min-w-[200px] flex-1">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Buscar por nombre propio, planta o token..."
+                  className="w-full rounded-xl border border-neutral-200 py-1.5 pl-8 pr-3 text-xs text-neutral-800 outline-none focus:border-[#2E7D32]"
+                />
+              </div>
+              <select
+                value={reprintLayout}
+                onChange={(e) =>
+                  setReprintLayout(e.target.value as '3x4' | '4x6' | 'thermal_60x40')
+                }
+                aria-label="Formato de etiqueta para reimpresión"
+                className="rounded-xl border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-neutral-700 outline-none focus:border-[#2E7D32]"
+              >
+                <option value="3x4">Formato A4 (3×4)</option>
+                <option value="4x6">Formato A4 (4×6)</option>
+                <option value="thermal_60x40">Térmica 60×40mm</option>
+              </select>
+            </div>
+
             <div className="flex-1 space-y-2 overflow-y-auto pr-1">
-              {instances.length === 0 ? (
-                <div className="py-8 text-center text-xs text-neutral-500">
-                  No hay muestras creadas todavía. Imprimí etiquetas PDF con la
-                  opción de nombres propios activada para generarlas.
-                </div>
-              ) : (
-                instances.map((inst) => {
+              {(() => {
+                const q = searchQuery.trim().toLowerCase();
+                const filtered = instances.filter((inst) => {
+                  if (!q) return true;
+                  const plant = plants.find((p) => p.id === inst.plant_id);
+                  const assignedName = (
+                    inst.display_name ||
+                    inst.plant_names?.name ||
+                    ''
+                  ).toLowerCase();
+                  return (
+                    assignedName.includes(q) ||
+                    inst.qr_token.toLowerCase().includes(q) ||
+                    (plant?.name.toLowerCase().includes(q) ?? false)
+                  );
+                });
+
+                if (filtered.length === 0) {
+                  return (
+                    <div className="py-8 text-center text-xs text-neutral-500">
+                      {instances.length === 0
+                        ? 'No hay muestras creadas todavía. Imprimí etiquetas PDF con la opción de nombres propios activada para generarlas.'
+                        : 'No se encontraron muestras que coincidan con la búsqueda.'}
+                    </div>
+                  );
+                }
+
+                return filtered.map((inst) => {
                   const plant = plants.find((p) => p.id === inst.plant_id);
                   if (!plant) return null;
                   const assignedName = inst.display_name || inst.plant_names?.name || null;
@@ -141,8 +218,17 @@ export function ProperNameSamplesButton({
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
+                          onClick={() => handleReprintPdf(inst.qr_token)}
+                          disabled={reprintingToken === inst.qr_token}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#2E7D32]/30 bg-[#E8F5E9]/60 px-2.5 py-1.5 text-xs font-semibold text-[#2E7D32] hover:bg-[#E8F5E9] disabled:opacity-50"
+                        >
+                          <Printer className="h-3.5 w-3.5" />
+                          {reprintingToken === inst.qr_token ? 'Generando...' : 'Reimprimir PDF'}
+                        </button>
+                        <button
+                          type="button"
                           onClick={() =>
-                            setQrTarget({ plant, token: inst.qr_token })
+                            setQrTarget({ plant, token: inst.qr_token, assignedName })
                           }
                           className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-50"
                         >
@@ -160,8 +246,8 @@ export function ProperNameSamplesButton({
                       </div>
                     </div>
                   );
-                })
-              )}
+                });
+              })()}
             </div>
           </div>
         </div>
@@ -197,12 +283,28 @@ export function ProperNameSamplesButton({
             <h3 className="text-lg font-bold text-neutral-900">
               {qrTarget.plant.name}
             </h3>
+            {qrTarget.assignedName && (
+              <p className="mt-0.5 text-xs font-semibold text-[#2E7D32]">
+                {qrTarget.assignedName}
+              </p>
+            )}
             <p className="text-xs italic text-neutral-500">
               {qrTarget.plant.scientific_name}
             </p>
             <p className="mt-3 break-all rounded-lg bg-neutral-100 px-3 py-1.5 text-xs text-neutral-600">
               {getPublicPlantUrl(qrTarget.plant.short_code, qrTarget.token)}
             </p>
+            <button
+              type="button"
+              onClick={() => handleReprintPdf(qrTarget.token)}
+              disabled={reprintingToken === qrTarget.token}
+              className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#2E7D32] py-2.5 text-xs font-semibold text-white hover:bg-[#256628] disabled:opacity-60"
+            >
+              <Printer className="h-4 w-4" />
+              {reprintingToken === qrTarget.token
+                ? 'Generando PDF...'
+                : 'Reimprimir etiqueta PDF'}
+            </button>
           </div>
         </div>
       )}

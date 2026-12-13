@@ -103,6 +103,11 @@ export function DashboardClient({
   const [catalogLimit, setCatalogLimit] = useState(100);
   const [selectedCatalogIds, setSelectedCatalogIds] = useState<string[]>([]);
   const [showPrintModal, setShowPrintModal] = useState(false);
+  const [reprintTarget, setReprintTarget] = useState<{
+    plant: Plant;
+    qrToken: string;
+    label: string;
+  } | null>(null);
   const [printMode, setPrintMode] = useState<'fill_page' | 'copies' | 'once'>('fill_page');
   const [printLayout, setPrintLayout] = useState<'3x4' | '4x6' | 'thermal_60x40'>('3x4');
   const [copiesPerPlant, setCopiesPerPlant] = useState<number>(6);
@@ -604,31 +609,42 @@ export function DashboardClient({
   };
 
   const handleDownloadPdf = async () => {
-    if (selectedIds.length === 0) return;
+    if (!reprintTarget && selectedIds.length === 0) return;
     setPrintingPdf(true);
     try {
+      const payload = reprintTarget
+        ? {
+            reprintInstanceToken: reprintTarget.qrToken,
+            mode: 'once',
+            layout: printLayout,
+          }
+        : {
+            plantIds: selectedIds,
+            mode: printMode,
+            layout: printLayout,
+            copiesPerPlant,
+          };
+
       const res = await fetch('/api/labels/pdf', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          plantIds: selectedIds,
-          mode: printMode,
-          layout: printLayout,
-          copiesPerPlant,
-        }),
+        body: JSON.stringify(payload),
       });
       if (!res.ok) throw new Error('Error generando PDF');
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `greencode-etiquetas-${nursery.slug}.pdf`;
+      a.download = reprintTarget
+        ? `greencode-reimpresion-${reprintTarget.qrToken}.pdf`
+        : `greencode-etiquetas-${nursery.slug}.pdf`;
       a.click();
       URL.revokeObjectURL(url);
-      if (nursery.proper_names_enabled) {
+      if (!reprintTarget && nursery.proper_names_enabled) {
         refreshInstances();
       }
       setShowPrintModal(false);
+      setReprintTarget(null);
     } catch (err) {
       alert(err instanceof Error ? err.message : 'No se pudo generar el PDF');
     } finally {
@@ -978,14 +994,30 @@ export function DashboardClient({
                 </Link>
                 <button
                   onClick={() => {
-                    setSelectedIds([qrPlant.id]);
+                    if (activeToken) {
+                      const activeInst = plantInstances.find(
+                        (i) => i.qr_token === activeToken
+                      );
+                      const label =
+                        activeInst?.display_name ||
+                        activeInst?.plant_names?.name ||
+                        activeToken;
+                      setReprintTarget({
+                        plant: qrPlant,
+                        qrToken: activeToken,
+                        label,
+                      });
+                    } else {
+                      setReprintTarget(null);
+                      setSelectedIds([qrPlant.id]);
+                    }
                     setQrPlant(null);
                     setSelectedQrToken(null);
                     setShowPrintModal(true);
                   }}
                   className="flex-1 rounded-xl border border-neutral-200 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50"
                 >
-                  Imprimir PDF
+                  {activeToken ? 'Reimprimir PDF' : 'Imprimir PDF'}
                 </button>
               </div>
             </div>
@@ -999,10 +1031,13 @@ export function DashboardClient({
           <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-bold text-neutral-900">
-                Imprimir Etiquetas PDF
+                {reprintTarget ? 'Reimprimir Etiqueta PDF' : 'Imprimir Etiquetas PDF'}
               </h2>
               <button
-                onClick={() => setShowPrintModal(false)}
+                onClick={() => {
+                  setShowPrintModal(false);
+                  setReprintTarget(null);
+                }}
                 className="rounded-lg p-1 text-neutral-400 hover:bg-neutral-100"
               >
                 <X className="h-5 w-5" />
@@ -1010,6 +1045,15 @@ export function DashboardClient({
             </div>
 
             <div className="space-y-4">
+              {reprintTarget && (
+                <div className="rounded-xl border border-[#2E7D32]/20 bg-[#E8F5E9]/70 px-3.5 py-2.5 text-xs text-[#1B5E20]">
+                  Reimprimiendo QR existente de{' '}
+                  <strong>{reprintTarget.plant.name}</strong> (
+                  <strong>{reprintTarget.label}</strong>). Mantiene su nombre,
+                  historia y escaneos.
+                </div>
+              )}
+
               <div>
                 <label className="mb-2 block text-xs font-semibold text-neutral-700">
                   Formato de etiqueta
@@ -1069,6 +1113,7 @@ export function DashboardClient({
                 </div>
               </div>
 
+              {!reprintTarget && (
               <div>
                 <label className="mb-2 block text-xs font-semibold text-neutral-700">
                   Cantidad de etiquetas
@@ -1154,34 +1199,40 @@ export function DashboardClient({
                   </label>
                 </div>
               </div>
+              )}
 
               <div className="rounded-xl bg-[#E8F5E9] px-3.5 py-2.5 text-xs font-semibold text-[#2E7D32]">
-                {(() => {
-                  const perPage =
-                    printLayout === '4x6'
-                      ? 24
-                      : printLayout === 'thermal_60x40'
-                      ? 1
-                      : 12;
-                  const total =
-                    printMode === 'fill_page'
-                      ? Math.ceil(selectedIds.length / perPage) * perPage
-                      : printMode === 'copies'
-                      ? selectedIds.length * copiesPerPlant
-                      : selectedIds.length;
-                  const pages = Math.ceil(total / perPage);
-                  if (printLayout === 'thermal_60x40') {
-                    return `Se descargarán ${total} etiqueta(s) individuales de 60×40mm.`;
-                  }
-                  return `Se descargará ${pages} hoja(s) A4 con ${total} etiqueta(s).`;
-                })()}
+                {reprintTarget
+                  ? `Se descargará 1 etiqueta de reposición (token: ${reprintTarget.qrToken}).`
+                  : (() => {
+                      const perPage =
+                        printLayout === '4x6'
+                          ? 24
+                          : printLayout === 'thermal_60x40'
+                          ? 1
+                          : 12;
+                      const total =
+                        printMode === 'fill_page'
+                          ? Math.ceil(selectedIds.length / perPage) * perPage
+                          : printMode === 'copies'
+                          ? selectedIds.length * copiesPerPlant
+                          : selectedIds.length;
+                      const pages = Math.ceil(total / perPage);
+                      if (printLayout === 'thermal_60x40') {
+                        return `Se descargarán ${total} etiqueta(s) individuales de 60×40mm.`;
+                      }
+                      return `Se descargará ${pages} hoja(s) A4 con ${total} etiqueta(s).`;
+                    })()}
               </div>
             </div>
 
             <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setShowPrintModal(false)}
+                onClick={() => {
+                  setShowPrintModal(false);
+                  setReprintTarget(null);
+                }}
                 className="rounded-xl border border-neutral-200 px-4 py-2 text-sm font-semibold"
               >
                 Cancelar
