@@ -19,6 +19,10 @@ import {
   Flower2,
   Leaf,
   CheckCircle2,
+  ArrowUp,
+  ArrowDown,
+  GripVertical,
+  Star,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { createShortCode, getPublicPlantUrl, slugify } from '@/lib/short-code';
@@ -64,12 +68,30 @@ const EMPTY_FORM = {
   image_url_3: '',
   image_url_4: '',
   image_url_5: '',
+  image_url_6: '',
   description: '',
   origin_history: '',
   botanical_fact: '',
   curiosities: '',
   qr_active: true,
 };
+
+type PhotoSlotKey =
+  | 'image_url'
+  | 'image_url_2'
+  | 'image_url_3'
+  | 'image_url_4'
+  | 'image_url_5'
+  | 'image_url_6';
+
+const PHOTO_SLOTS: { key: PhotoSlotKey; label: string; placeholder: string }[] = [
+  { key: 'image_url', label: 'Portada', placeholder: 'Foto 1 (Principal / planta entera) https://...' },
+  { key: 'image_url_2', label: 'Foto 2', placeholder: 'Foto 2 (Detalle de hoja / flor) opcional' },
+  { key: 'image_url_3', label: 'Foto 3', placeholder: 'Foto 3 (Otro estado / etapa) opcional' },
+  { key: 'image_url_4', label: 'Foto 4', placeholder: 'Foto 4 (En maceta / ambiente) opcional' },
+  { key: 'image_url_5', label: 'Foto 5', placeholder: 'Foto 5 (Vista adicional) opcional' },
+  { key: 'image_url_6', label: 'Foto 6', placeholder: 'Foto 6 (Vista adicional) opcional' },
+];
 
 export function DashboardClient({
   nursery,
@@ -82,6 +104,8 @@ export function DashboardClient({
   const [plants, setPlants] = useState<Plant[]>(initialPlants);
   const [instances, setInstances] = useState<PlantInstance[]>(initialInstances);
   const [selectedQrToken, setSelectedQrToken] = useState<string | null>(null);
+  const [dragPhotoIdx, setDragPhotoIdx] = useState<number | null>(null);
+  const [dragOverPhotoIdx, setDragOverPhotoIdx] = useState<number | null>(null);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string>('Todas');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -210,6 +234,7 @@ export function DashboardClient({
       image_url_3: p.gallery_urls?.[1] || '',
       image_url_4: p.gallery_urls?.[2] || '',
       image_url_5: p.gallery_urls?.[3] || '',
+      image_url_6: p.gallery_urls?.[4] || '',
       description: p.description,
       origin_history: p.care_details?.interesting_facts?.origin_history || '',
       botanical_fact: p.care_details?.interesting_facts?.botanical_fact || '',
@@ -219,9 +244,31 @@ export function DashboardClient({
     setShowPlantModal(true);
   };
 
+  const movePhotoSlot = (fromIdx: number, toIdx: number) => {
+    if (
+      fromIdx === toIdx ||
+      fromIdx < 0 ||
+      toIdx < 0 ||
+      fromIdx >= PHOTO_SLOTS.length ||
+      toIdx >= PHOTO_SLOTS.length
+    ) {
+      return;
+    }
+    setForm((prev) => {
+      const values = PHOTO_SLOTS.map((s) => prev[s.key]);
+      const [moved] = values.splice(fromIdx, 1);
+      values.splice(toIdx, 0, moved);
+      const next = { ...prev };
+      PHOTO_SLOTS.forEach((s, i) => {
+        next[s.key] = values[i];
+      });
+      return next;
+    });
+  };
+
   const handleImageUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
-    field: 'image_url' | 'image_url_2' | 'image_url_3' | 'image_url_4' | 'image_url_5' = 'image_url'
+    field: PhotoSlotKey = 'image_url'
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -257,12 +304,17 @@ export function DashboardClient({
     try {
       const supabase = createClient();
 
-      const gallery_urls = [
+      const allOrderedPhotos = [
+        form.image_url.trim(),
         form.image_url_2.trim(),
         form.image_url_3.trim(),
         form.image_url_4.trim(),
         form.image_url_5.trim(),
+        form.image_url_6.trim(),
       ].filter(Boolean);
+      const uniqueOrderedPhotos = Array.from(new Set(allOrderedPhotos));
+      const primaryImageUrl = uniqueOrderedPhotos[0] || null;
+      const gallery_urls = uniqueOrderedPhotos.slice(1);
 
       const interesting_facts = {
         ...(form.origin_history.trim() ? { origin_history: form.origin_history.trim() } : {}),
@@ -294,7 +346,7 @@ export function DashboardClient({
             location: form.location.trim(),
             substrate: form.substrate.trim(),
             pets: form.pets.trim(),
-            image_url: form.image_url.trim() || null,
+            image_url: primaryImageUrl,
             gallery_urls,
             description: form.description.trim(),
             care_details: nextCareDetails,
@@ -330,7 +382,7 @@ export function DashboardClient({
             location: form.location.trim(),
             substrate: form.substrate.trim(),
             pets: form.pets.trim(),
-            image_url: form.image_url.trim() || null,
+            image_url: primaryImageUrl,
             gallery_urls,
             description: form.description.trim(),
             care_details:
@@ -1715,40 +1767,142 @@ export function DashboardClient({
               </div>
 
               <div className="space-y-2">
-                <label className="block text-xs font-semibold">
-                  Fotos de la planta (hasta 5 vistas: portada, estados, floración, detalle)
-                </label>
-                {(
-                  [
-                    { key: 'image_url', placeholder: 'Foto 1 (Principal / planta entera) https://...' },
-                    { key: 'image_url_2', placeholder: 'Foto 2 (Detalle de hoja / flor) opcional' },
-                    { key: 'image_url_3', placeholder: 'Foto 3 (Otro estado / etapa) opcional' },
-                    { key: 'image_url_4', placeholder: 'Foto 4 (En maceta / ambiente) opcional' },
-                    { key: 'image_url_5', placeholder: 'Foto 5 (Vista adicional) opcional' },
-                  ] as const
-                ).map((slot) => (
-                  <div key={slot.key} className="flex gap-2">
-                    <input
-                      type="text"
-                      value={form[slot.key]}
-                      onChange={(e) =>
-                        setForm({ ...form, [slot.key]: e.target.value })
-                      }
-                      placeholder={slot.placeholder}
-                      className="flex-1 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs"
-                    />
-                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50">
-                      <Upload className="h-3.5 w-3.5" />
-                      {uploadingImg ? '...' : 'Subir'}
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => handleImageUpload(e, slot.key)}
-                      />
-                    </label>
-                  </div>
-                ))}
+                <div className="flex items-center justify-between gap-2">
+                  <label className="block text-xs font-semibold">
+                    Fotos de la planta (hasta 6 vistas — arrastrá o usá las flechas para ordenar)
+                  </label>
+                </div>
+                <div className="space-y-2">
+                  {PHOTO_SLOTS.map((slot, idx) => {
+                    const url = form[slot.key].trim();
+                    const isDragTarget = dragOverPhotoIdx === idx && dragPhotoIdx !== idx;
+                    return (
+                      <div
+                        key={slot.key}
+                        draggable
+                        onDragStart={() => {
+                          setDragPhotoIdx(idx);
+                          setDragOverPhotoIdx(idx);
+                        }}
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          if (dragOverPhotoIdx !== idx) setDragOverPhotoIdx(idx);
+                        }}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          if (dragPhotoIdx !== null) {
+                            movePhotoSlot(dragPhotoIdx, idx);
+                          }
+                          setDragPhotoIdx(null);
+                          setDragOverPhotoIdx(null);
+                        }}
+                        onDragEnd={() => {
+                          setDragPhotoIdx(null);
+                          setDragOverPhotoIdx(null);
+                        }}
+                        className={`flex flex-wrap items-center gap-2 rounded-xl border p-2 transition ${
+                          isDragTarget
+                            ? 'border-emerald-500 bg-emerald-50/70'
+                            : 'border-neutral-200 bg-neutral-50/60'
+                        }`}
+                      >
+                        <span
+                          className="cursor-grab text-neutral-400 hover:text-neutral-600 active:cursor-grabbing"
+                          title="Arrastrar para reordenar"
+                        >
+                          <GripVertical className="h-4 w-4" />
+                        </span>
+
+                        <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-neutral-200 bg-white">
+                          {url ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={url}
+                              alt={`${slot.label}`}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center text-[10px] font-bold text-neutral-400">
+                              {idx + 1}
+                            </div>
+                          )}
+                          {idx === 0 && (
+                            <span className="absolute inset-x-0 bottom-0 bg-emerald-700/90 text-center text-[9px] font-bold text-white">
+                              Portada
+                            </span>
+                          )}
+                        </div>
+
+                        <input
+                          type="text"
+                          value={form[slot.key]}
+                          onChange={(e) =>
+                            setForm({ ...form, [slot.key]: e.target.value })
+                          }
+                          placeholder={slot.placeholder}
+                          className="min-w-[140px] flex-1 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs"
+                        />
+
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => movePhotoSlot(idx, idx - 1)}
+                            title="Subir orden"
+                            aria-label={`Subir ${slot.label}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-35"
+                          >
+                            <ArrowUp className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === PHOTO_SLOTS.length - 1}
+                            onClick={() => movePhotoSlot(idx, idx + 1)}
+                            title="Bajar orden"
+                            aria-label={`Bajar ${slot.label}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-35"
+                          >
+                            <ArrowDown className="h-3.5 w-3.5" />
+                          </button>
+                          {idx > 0 && url && (
+                            <button
+                              type="button"
+                              onClick={() => movePhotoSlot(idx, 0)}
+                              title="Usar como portada"
+                              aria-label={`Usar ${slot.label} como portada`}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100"
+                            >
+                              <Star className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                          {url && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setForm((prev) => ({ ...prev, [slot.key]: '' }))
+                              }
+                              title="Quitar foto"
+                              aria-label={`Quitar ${slot.label}`}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-500 hover:bg-red-50 hover:text-red-600"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                          <label className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-50">
+                            <Upload className="h-3.5 w-3.5" />
+                            {uploadingImg ? '...' : 'Subir'}
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => handleImageUpload(e, slot.key)}
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
 
               <div>

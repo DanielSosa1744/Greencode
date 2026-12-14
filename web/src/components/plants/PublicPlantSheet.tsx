@@ -42,8 +42,15 @@ export function PublicPlantSheet({
   properNamePrefix,
   properNameStory,
 }: PublicPlantSheetProps) {
+  const seenPhotoKeys = new Set<string>();
   const photos = [plant.image_url, ...(plant.gallery_urls || [])]
     .filter((u): u is string => Boolean(u && u.trim()))
+    .filter((u) => {
+      const key = u.split('?')[0].trim();
+      if (seenPhotoKeys.has(key)) return false;
+      seenPhotoKeys.add(key);
+      return true;
+    })
     .slice(0, 6);
 
   const [activeIdx, setActiveIdx] = useState(0);
