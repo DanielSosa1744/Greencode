@@ -28,6 +28,8 @@ export async function POST(req: Request) {
     const layout: LabelLayout =
       body?.layout === '4x6'
         ? '4x6'
+        : body?.layout === '30x40'
+        ? '30x40'
         : body?.layout === 'thermal_60x40'
         ? 'thermal_60x40'
         : '3x4';
@@ -120,7 +122,14 @@ export async function POST(req: Request) {
       );
     }
 
-    const perPage = layout === '4x6' ? 24 : layout === 'thermal_60x40' ? 1 : 12;
+    const perPage =
+      layout === '30x40'
+        ? 36
+        : layout === '4x6'
+        ? 24
+        : layout === 'thermal_60x40'
+        ? 1
+        : 12;
     let labels: LabelPlantInput[] = [];
 
     if (mode === 'fill_page') {

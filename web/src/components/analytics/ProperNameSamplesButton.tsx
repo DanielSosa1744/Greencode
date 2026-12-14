@@ -32,7 +32,7 @@ export function ProperNameSamplesButton({
   const [open, setOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [reprintLayout, setReprintLayout] = useState<'3x4' | '4x6' | 'thermal_60x40'>('3x4');
+  const [reprintLayout, setReprintLayout] = useState<'3x4' | '4x6' | '30x40' | 'thermal_60x40'>('3x4');
   const [reprintingToken, setReprintingToken] = useState<string | null>(null);
   const [qrTarget, setQrTarget] = useState<{
     plant: SimplePlant;
@@ -146,13 +146,16 @@ export function ProperNameSamplesButton({
               <select
                 value={reprintLayout}
                 onChange={(e) =>
-                  setReprintLayout(e.target.value as '3x4' | '4x6' | 'thermal_60x40')
+                  setReprintLayout(
+                    e.target.value as '3x4' | '4x6' | '30x40' | 'thermal_60x40'
+                  )
                 }
                 aria-label="Formato de etiqueta para reimpresión"
                 className="rounded-xl border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-neutral-700 outline-none focus:border-[#2E7D32]"
               >
                 <option value="3x4">Formato A4 (3×4)</option>
                 <option value="4x6">Formato A4 (4×6)</option>
+                <option value="30x40">Formato A4 (30×40 mm)</option>
                 <option value="thermal_60x40">Térmica 60×40mm</option>
               </select>
             </div>

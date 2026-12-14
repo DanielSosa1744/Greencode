@@ -109,7 +109,9 @@ export function DashboardClient({
     label: string;
   } | null>(null);
   const [printMode, setPrintMode] = useState<'fill_page' | 'copies' | 'once'>('fill_page');
-  const [printLayout, setPrintLayout] = useState<'3x4' | '4x6' | 'thermal_60x40'>('3x4');
+  const [printLayout, setPrintLayout] = useState<'3x4' | '4x6' | '30x40' | 'thermal_60x40'>('3x4');
+  const [printNote, setPrintNote] = useState('');
+  const [requestingPrint, setRequestingPrint] = useState(false);
   const [copiesPerPlant, setCopiesPerPlant] = useState<number>(6);
   const [qrPlant, setQrPlant] = useState<Plant | null>(null);
   const [stockPricePlant, setStockPricePlant] = useState<Plant | null>(null);
@@ -652,6 +654,54 @@ export function DashboardClient({
     }
   };
 
+  const handleRequestPrintToManager = async () => {
+    if (selectedIds.length === 0) return;
+    setRequestingPrint(true);
+    try {
+      const supabase = createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) throw new Error('Sesión expirada');
+
+      const perPage =
+        printLayout === '30x40'
+          ? 36
+          : printLayout === '4x6'
+          ? 24
+          : printLayout === 'thermal_60x40'
+          ? 1
+          : 12;
+      const totalLabels =
+        printMode === 'fill_page'
+          ? Math.ceil(selectedIds.length / perPage) * perPage
+          : printMode === 'copies'
+          ? selectedIds.length * copiesPerPlant
+          : selectedIds.length;
+
+      const { error } = await supabase.from('print_requests').insert({
+        nursery_id: nursery.id,
+        requested_by: user.id,
+        layout: printLayout,
+        mode: printMode,
+        copies_per_plant: copiesPerPlant,
+        plant_ids: selectedIds,
+        total_labels: totalLabels,
+        note: printNote.trim() || null,
+        status: 'pending',
+      });
+
+      if (error) throw new Error(error.message);
+      setPrintNote('');
+      setShowPrintModal(false);
+      alert('Solicitud de impresión enviada a GreenCode Manager.');
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'No se pudo enviar la solicitud');
+    } finally {
+      setRequestingPrint(false);
+    }
+  };
+
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-[#F5F5F5] text-[#333333]">
       <DashboardNav
@@ -1058,7 +1108,7 @@ export function DashboardClient({
                 <label className="mb-2 block text-xs font-semibold text-neutral-700">
                   Formato de etiqueta
                 </label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setPrintLayout('3x4')}
@@ -1089,6 +1139,22 @@ export function DashboardClient({
                     </div>
                     <div className="text-[11px] text-neutral-500">
                       24 por hoja
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPrintLayout('30x40')}
+                    className={`rounded-xl border p-2.5 text-left transition ${
+                      printLayout === '30x40'
+                        ? 'border-[#2E7D32] bg-[#E8F5E9]/60'
+                        : 'border-neutral-200 hover:bg-neutral-50'
+                    }`}
+                  >
+                    <div className="text-xs font-bold text-neutral-900">
+                      A4 (30×40 mm)
+                    </div>
+                    <div className="text-[11px] text-neutral-500">
+                      36 por hoja (porta QR)
                     </div>
                   </button>
                   <button
@@ -1206,7 +1272,9 @@ export function DashboardClient({
                   ? `Se descargará 1 etiqueta de reposición (token: ${reprintTarget.qrToken}).`
                   : (() => {
                       const perPage =
-                        printLayout === '4x6'
+                        printLayout === '30x40'
+                          ? 36
+                          : printLayout === '4x6'
                           ? 24
                           : printLayout === 'thermal_60x40'
                           ? 1
@@ -1224,9 +1292,24 @@ export function DashboardClient({
                       return `Se descargará ${pages} hoja(s) A4 con ${total} etiqueta(s).`;
                     })()}
               </div>
+
+              {!reprintTarget && (
+                <div>
+                  <label className="mb-1 block text-[11px] font-semibold text-neutral-600">
+                    Nota para Manager (opcional, si pedís impresión)
+                  </label>
+                  <input
+                    type="text"
+                    value={printNote}
+                    onChange={(e) => setPrintNote(e.target.value)}
+                    placeholder="Ej: Para porta-QR 30x40, retiro viernes"
+                    className="w-full rounded-xl border border-neutral-200 px-3 py-1.5 text-xs outline-none focus:border-[#2E7D32]"
+                  />
+                </div>
+              )}
             </div>
 
-            <div className="mt-5 flex justify-end gap-2">
+            <div className="mt-5 flex flex-wrap justify-end gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -1237,9 +1320,19 @@ export function DashboardClient({
               >
                 Cancelar
               </button>
+              {!reprintTarget && (
+                <button
+                  type="button"
+                  disabled={printingPdf || requestingPrint}
+                  onClick={handleRequestPrintToManager}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#2E7D32] bg-white px-3.5 py-2 text-sm font-semibold text-[#2E7D32] hover:bg-[#E8F5E9] disabled:opacity-60"
+                >
+                  {requestingPrint ? 'Enviando...' : 'Solicitar a Manager'}
+                </button>
+              )}
               <button
                 type="button"
-                disabled={printingPdf}
+                disabled={printingPdf || requestingPrint}
                 onClick={handleDownloadPdf}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#2E7D32] px-4 py-2 text-sm font-semibold text-white hover:bg-[#256628] disabled:opacity-60"
               >

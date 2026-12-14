@@ -10,7 +10,7 @@ export interface LabelPlantInput {
   qr_token?: string;
 }
 
-export type LabelLayout = '3x4' | '4x6' | 'thermal_60x40';
+export type LabelLayout = '3x4' | '4x6' | '30x40' | 'thermal_60x40';
 
 export async function generateLabelsPdf(
   labels: LabelPlantInput[],
@@ -103,6 +103,103 @@ export async function generateLabelsPdf(
         font: fontRegular,
         color: green,
       });
+    }
+
+    return pdfDoc.save();
+  }
+
+  // Modo Hoja A4: 30x40mm exactos (6x6 = 36 etiquetas por hoja)
+  if (layout === '30x40') {
+    const pageWidth = 595.28;
+    const pageHeight = 841.89;
+    const cols = 6;
+    const rows = 6;
+    const perPage = cols * rows;
+    const cardW = 85.04; // 30 mm
+    const cardH = 113.39; // 40 mm
+    const gapX = 6;
+    const gapY = 8;
+    const marginX = (pageWidth - cols * cardW - (cols - 1) * gapX) / 2;
+    const marginY = (pageHeight - rows * cardH - (rows - 1) * gapY) / 2;
+
+    for (let i = 0; i < labels.length; i += perPage) {
+      const page = pdfDoc.addPage([pageWidth, pageHeight]);
+      const slice = labels.slice(i, i + perPage);
+
+      for (let idx = 0; idx < slice.length; idx++) {
+        const plant = slice[idx];
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+
+        const x = marginX + col * (cardW + gapX);
+        const y = pageHeight - marginY - (row + 1) * cardH - row * gapY;
+
+        page.drawRectangle({
+          x,
+          y,
+          width: cardW,
+          height: cardH,
+          borderColor: borderGray,
+          borderWidth: 0.75,
+          borderDashArray: [3, 2],
+        });
+
+        const brandSize = 5.5;
+        const brandText = nurseryName.toUpperCase().slice(0, 14);
+        const brandWidth = fontBold.widthOfTextAtSize(brandText, brandSize);
+        page.drawText(brandText, {
+          x: x + (cardW - brandWidth) / 2,
+          y: y + cardH - 11,
+          size: brandSize,
+          font: fontBold,
+          color: green,
+        });
+
+        const cacheKey = plant.qr_token ? `${plant.id}:${plant.qr_token}` : plant.id;
+        const qrImage = qrImageCache.get(cacheKey)!;
+        const qrSize = 54;
+        page.drawImage(qrImage, {
+          x: x + (cardW - qrSize) / 2,
+          y: y + cardH - 14 - qrSize - 2,
+          width: qrSize,
+          height: qrSize,
+        });
+
+        const titleSize = 6.5;
+        const title = plant.name.slice(0, 15);
+        const titleWidth = fontBold.widthOfTextAtSize(title, titleSize);
+        page.drawText(title, {
+          x: x + (cardW - titleWidth) / 2,
+          y: y + 23,
+          size: titleSize,
+          font: fontBold,
+          color: dark,
+        });
+
+        const sciSize = 5;
+        const sci = plant.scientific_name.slice(0, 19);
+        const sciWidth = fontItalic.widthOfTextAtSize(sci, sciSize);
+        page.drawText(sci, {
+          x: x + (cardW - sciWidth) / 2,
+          y: y + 15,
+          size: sciSize,
+          font: fontItalic,
+          color: muted,
+        });
+
+        const ctaSize = 4.8;
+        const cta = plant.qr_token
+          ? 'Escaneá y conocé su nombre'
+          : 'Escanee para ver cuidados';
+        const ctaWidth = fontRegular.widthOfTextAtSize(cta, ctaSize);
+        page.drawText(cta, {
+          x: x + (cardW - ctaWidth) / 2,
+          y: y + 6,
+          size: ctaSize,
+          font: fontRegular,
+          color: green,
+        });
+      }
     }
 
     return pdfDoc.save();

@@ -8,6 +8,7 @@ import {
   Crown,
   FileText,
   MessageCircle,
+  Printer,
   Search,
   ShieldCheck,
   XCircle,
@@ -41,9 +42,26 @@ export interface AdminPlanRequestRow {
   created_at: string;
 }
 
+export interface AdminPrintRequestRow {
+  id: string;
+  nursery_id: string;
+  nursery_name: string;
+  proper_names_enabled: boolean;
+  layout: '3x4' | '4x6' | '30x40' | 'thermal_60x40';
+  mode: 'once' | 'fill_page' | 'copies';
+  copies_per_plant: number;
+  plant_count: number;
+  total_labels: number;
+  note: string | null;
+  status: 'pending' | 'printed' | 'rejected';
+  created_at: string;
+  processed_at: string | null;
+}
+
 export interface AdminOverviewData {
   nurseries: AdminNurseryRow[];
   plan_requests: AdminPlanRequestRow[];
+  print_requests?: AdminPrintRequestRow[];
   totals: {
     total_nurseries: number;
     pro_nurseries: number;
@@ -52,6 +70,7 @@ export interface AdminOverviewData {
     total_scans: number;
     total_whatsapp_clicks: number;
     pending_requests: number;
+    pending_print_requests?: number;
   };
 }
 
@@ -156,6 +175,68 @@ export function AdminClient({ initialData, adminEmail }: AdminClientProps) {
     }
   };
 
+  const handlePrintRequestAction = async (
+    reqItem: AdminPrintRequestRow,
+    action: 'print' | 'reject'
+  ) => {
+    setBusyId(reqItem.id);
+    setFeedback(null);
+    try {
+      const res = await fetch('/api/admin/print-requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requestId: reqItem.id, action }),
+      });
+
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => null);
+        throw new Error(errJson?.error || 'Error procesando solicitud de impresión');
+      }
+
+      if (action === 'print') {
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `greencode-${reqItem.nursery_name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${reqItem.layout}.pdf`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      setData((prev) => ({
+        ...prev,
+        print_requests: (prev.print_requests || []).map((r) =>
+          r.id === reqItem.id
+            ? {
+                ...r,
+                status: action === 'print' ? 'printed' : 'rejected',
+                processed_at: new Date().toISOString(),
+              }
+            : r
+        ),
+        totals: {
+          ...prev.totals,
+          pending_print_requests: Math.max(
+            0,
+            (prev.totals.pending_print_requests || 0) -
+              (reqItem.status === 'pending' ? 1 : 0)
+          ),
+        },
+      }));
+
+      setFeedback(
+        action === 'print'
+          ? `PDF generado para ${reqItem.nursery_name} (${reqItem.total_labels} etiquetas, respetando su vivero).`
+          : `Solicitud de impresión de ${reqItem.nursery_name} rechazada.`
+      );
+      router.refresh();
+    } catch (err) {
+      setFeedback(err instanceof Error ? err.message : 'Error inesperado');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-[#F5F5F5] text-[#333333]">
       <header className="sticky top-0 z-30 w-full border-b border-neutral-200 bg-white/95 backdrop-blur">
@@ -250,6 +331,109 @@ export function AdminClient({ initialData, adminEmail }: AdminClientProps) {
             </div>
           </div>
         </div>
+
+        {/* Solicitudes de Impresión de Etiquetas */}
+        <section className="mb-6 rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-bold text-neutral-900">
+                Solicitudes de Impresión
+              </h2>
+              <p className="mt-1 text-xs text-neutral-500">
+                Generá el PDF usando las plantas, WhatsApp y nombres propios del vivero solicitante.
+              </p>
+            </div>
+            {(data.totals.pending_print_requests ?? 0) > 0 && (
+              <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">
+                {data.totals.pending_print_requests} pendiente(s)
+              </span>
+            )}
+          </div>
+
+          {(data.print_requests || []).length === 0 ? (
+            <div className="mt-4 rounded-2xl border border-dashed border-neutral-200 p-6 text-center text-xs text-neutral-500">
+              Todavía no hay solicitudes de impresión de viveros.
+            </div>
+          ) : (
+            <div className="mt-4 space-y-2.5">
+              {(data.print_requests || []).map((reqItem) => {
+                const layoutLabel =
+                  reqItem.layout === '30x40'
+                    ? 'A4 (30×40 mm)'
+                    : reqItem.layout === '4x6'
+                    ? 'A4 (4×6)'
+                    : reqItem.layout === 'thermal_60x40'
+                    ? 'Térmica 60×40 mm'
+                    : 'A4 (3×4)';
+
+                return (
+                  <div
+                    key={reqItem.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200 p-4"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-bold text-neutral-900">
+                          {reqItem.nursery_name}
+                        </span>
+                        <span className="rounded-full bg-[#E8F5E9] px-2.5 py-0.5 text-[11px] font-bold text-[#2E7D32]">
+                          {layoutLabel} · {reqItem.total_labels} etiqueta(s)
+                        </span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            reqItem.status === 'printed'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : reqItem.status === 'rejected'
+                              ? 'bg-red-100 text-red-700'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}
+                        >
+                          {reqItem.status === 'printed'
+                            ? 'Impresa'
+                            : reqItem.status === 'rejected'
+                            ? 'Rechazada'
+                            : 'Pendiente'}
+                        </span>
+                      </div>
+                      <div className="mt-1 text-xs text-neutral-500">
+                        {reqItem.plant_count} especie(s) ·{' '}
+                        {reqItem.proper_names_enabled
+                          ? 'Con nombres propios del vivero'
+                          : 'QR estándar'}
+                        {reqItem.note ? ` · Nota: "${reqItem.note}"` : ''}
+                      </div>
+                    </div>
+
+                    {reqItem.status === 'pending' && (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={busyId === reqItem.id}
+                          onClick={() => handlePrintRequestAction(reqItem, 'print')}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#2E7D32] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#256628] disabled:opacity-50"
+                        >
+                          <Printer className="h-3.5 w-3.5" />
+                          {busyId === reqItem.id
+                            ? 'Generando...'
+                            : 'Generar y descargar PDF'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyId === reqItem.id}
+                          onClick={() => handlePrintRequestAction(reqItem, 'reject')}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                        >
+                          <XCircle className="h-3.5 w-3.5" />
+                          Rechazar
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
 
         {/* Solicitudes de Cambio de Plan */}
         <section className="mb-6 rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm">
