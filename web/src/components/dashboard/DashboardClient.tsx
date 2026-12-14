@@ -270,7 +270,8 @@ export function DashboardClient({
     e: React.ChangeEvent<HTMLInputElement>,
     field: PhotoSlotKey = 'image_url'
   ) => {
-    const file = e.target.files?.[0];
+    const inputEl = e.target;
+    const file = inputEl.files?.[0];
     if (!file) return;
     setUploadingImg(true);
     try {
@@ -294,6 +295,7 @@ export function DashboardClient({
         reader.readAsDataURL(file);
       }
     } finally {
+      inputEl.value = '';
       setUploadingImg(false);
     }
   };
@@ -1780,7 +1782,16 @@ export function DashboardClient({
                       <div
                         key={slot.key}
                         draggable
-                        onDragStart={() => {
+                        onDragStart={(e) => {
+                          if (
+                            e.target instanceof HTMLElement &&
+                            e.target.closest('input, button, label')
+                          ) {
+                            e.preventDefault();
+                            return;
+                          }
+                          e.dataTransfer.effectAllowed = 'move';
+                          e.dataTransfer.setData('text/plain', String(idx));
                           setDragPhotoIdx(idx);
                           setDragOverPhotoIdx(idx);
                         }}
@@ -1837,7 +1848,10 @@ export function DashboardClient({
                           type="text"
                           value={form[slot.key]}
                           onChange={(e) =>
-                            setForm({ ...form, [slot.key]: e.target.value })
+                            setForm((prev) => ({
+                              ...prev,
+                              [slot.key]: e.target.value,
+                            }))
                           }
                           placeholder={slot.placeholder}
                           className="min-w-[140px] flex-1 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs"
@@ -1864,15 +1878,25 @@ export function DashboardClient({
                           >
                             <ArrowDown className="h-3.5 w-3.5" />
                           </button>
+                          {idx === 0 && url && (
+                            <span
+                              title="Foto principal / portada de la ficha"
+                              className="inline-flex h-8 items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2 text-[11px] font-bold text-emerald-700"
+                            >
+                              <Star className="h-3 w-3 fill-emerald-600 text-emerald-600" />
+                              Portada
+                            </span>
+                          )}
                           {idx > 0 && url && (
                             <button
                               type="button"
                               onClick={() => movePhotoSlot(idx, 0)}
                               title="Usar como portada"
                               aria-label={`Usar ${slot.label} como portada`}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100"
+                              className="inline-flex h-8 items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2 text-[11px] font-semibold text-amber-700 hover:bg-amber-100"
                             >
                               <Star className="h-3.5 w-3.5" />
+                              <span className="hidden sm:inline">Portada</span>
                             </button>
                           )}
                           {url && (
