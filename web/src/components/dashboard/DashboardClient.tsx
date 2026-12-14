@@ -106,6 +106,7 @@ export function DashboardClient({
   const [selectedQrToken, setSelectedQrToken] = useState<string | null>(null);
   const [dragPhotoIdx, setDragPhotoIdx] = useState<number | null>(null);
   const [dragOverPhotoIdx, setDragOverPhotoIdx] = useState<number | null>(null);
+  const [syncMasterPhotos, setSyncMasterPhotos] = useState(false);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string>('Todas');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -214,11 +215,13 @@ export function DashboardClient({
     }
     setEditingPlantId(null);
     setForm(EMPTY_FORM);
+    setSyncMasterPhotos(false);
     setShowPlantModal(true);
   };
 
   const openEditModal = (p: Plant) => {
     setEditingPlantId(p.id);
+    setSyncMasterPhotos(false);
     setForm({
       name: p.name,
       scientific_name: p.scientific_name,
@@ -418,9 +421,28 @@ export function DashboardClient({
         }
       }
 
+      if (isAdmin && syncMasterPhotos && form.scientific_name.trim()) {
+        const res = await fetch('/api/admin/master-species-photos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            scientificName: form.scientific_name.trim(),
+            defaultImageUrl: primaryImageUrl,
+            galleryUrls: gallery_urls,
+          }),
+        });
+        if (!res.ok) {
+          const payload = (await res.json().catch(() => null)) as { error?: string } | null;
+          alert(
+            `La ficha se guardó en tu vivero, pero no se pudo actualizar la Biblioteca global: ${payload?.error || 'error desconocido'}`
+          );
+        }
+      }
+
       setShowPlantModal(false);
       setEditingPlantId(null);
       setForm(EMPTY_FORM);
+      setSyncMasterPhotos(false);
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Error guardando planta');
     } finally {
@@ -1643,7 +1665,7 @@ export function DashboardClient({
       {/* Modal Nueva / Editar Planta */}
       {showPlantModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6 shadow-xl">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-bold">
                 {editingPlantId ? 'Editar Planta' : 'Nueva Planta'}
@@ -1877,7 +1899,7 @@ export function DashboardClient({
                           <GripVertical className="h-4 w-4" />
                         </span>
 
-                        <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-neutral-200 bg-white">
+                        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-neutral-200 bg-white sm:h-28 sm:w-28">
                           {url ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
@@ -1887,12 +1909,12 @@ export function DashboardClient({
                               className="h-full w-full select-none object-cover"
                             />
                           ) : (
-                            <div className="flex h-full w-full items-center justify-center text-[10px] font-bold text-neutral-400">
+                            <div className="flex h-full w-full items-center justify-center text-xs font-bold text-neutral-400">
                               {idx + 1}
                             </div>
                           )}
                           {idx === 0 && (
-                            <span className="absolute inset-x-0 bottom-0 bg-emerald-700/90 text-center text-[9px] font-bold text-white">
+                            <span className="absolute inset-x-0 bottom-0 bg-emerald-700/90 py-0.5 text-center text-[10px] font-bold text-white">
                               Portada
                             </span>
                           )}
@@ -2061,6 +2083,24 @@ export function DashboardClient({
                   QR Activo (ficha visible al público)
                 </label>
               )}
+
+              {isAdmin &&
+                form.scientific_name.trim() &&
+                masterSpecies.some(
+                  (m) =>
+                    m.scientific_name.trim().toLowerCase() ===
+                    form.scientific_name.trim().toLowerCase()
+                ) && (
+                  <label className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs font-semibold text-emerald-900">
+                    <input
+                      type="checkbox"
+                      checked={syncMasterPhotos}
+                      onChange={(e) => setSyncMasterPhotos(e.target.checked)}
+                      className="h-4 w-4 accent-[#2E7D32]"
+                    />
+                    Aplicar también esta portada y orden de fotos en la Biblioteca global
+                  </label>
+                )}
 
               <div className="flex justify-end gap-2 pt-2">
                 <button
