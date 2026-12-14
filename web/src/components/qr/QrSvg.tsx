@@ -7,9 +7,19 @@ interface QrSvgProps {
   value: string;
   size?: number;
   className?: string;
+  margin?: number;
+  darkColor?: string;
+  errorCorrectionLevel?: 'L' | 'M' | 'Q' | 'H';
 }
 
-export function QrSvg({ value, size = 180, className = '' }: QrSvgProps) {
+export function QrSvg({
+  value,
+  size = 180,
+  className = '',
+  margin = 1,
+  darkColor = '#1B3B1E',
+  errorCorrectionLevel = 'M',
+}: QrSvgProps) {
   const [svgMarkup, setSvgMarkup] = useState<string>('');
 
   useEffect(() => {
@@ -17,8 +27,9 @@ export function QrSvg({ value, size = 180, className = '' }: QrSvgProps) {
     QRCode.toString(value, {
       type: 'svg',
       width: size,
-      margin: 1,
-      color: { dark: '#1B3B1E', light: '#FFFFFF' },
+      margin,
+      errorCorrectionLevel,
+      color: { dark: darkColor, light: '#FFFFFF' },
     })
       .then((svg) => {
         if (active) setSvgMarkup(svg);
@@ -30,7 +41,7 @@ export function QrSvg({ value, size = 180, className = '' }: QrSvgProps) {
     return () => {
       active = false;
     };
-  }, [value, size]);
+  }, [value, size, margin, darkColor, errorCorrectionLevel]);
 
   if (!svgMarkup) {
     return (

@@ -1506,13 +1506,19 @@ export function DashboardClient({
 
             <div className="flex-1 space-y-2 overflow-y-auto pr-1">
               {(() => {
-                const cq = catalogQuery.trim().toLowerCase();
+                const normalize = (val: string) =>
+                  val
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '');
+                const cq = normalize(catalogQuery.trim());
                 const matches = masterSpecies.filter((s) => {
                   const okCat = catalogCategory === 'Todas' || s.category === catalogCategory;
                   const okTxt =
                     !cq ||
-                    s.name.toLowerCase().includes(cq) ||
-                    s.scientific_name.toLowerCase().includes(cq);
+                    normalize(s.name).includes(cq) ||
+                    normalize(s.scientific_name).includes(cq) ||
+                    normalize(s.description || '').includes(cq);
                   return okCat && okTxt;
                 });
 
