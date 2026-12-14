@@ -18,6 +18,7 @@ import {
   Sun,
   Flower2,
   Leaf,
+  CheckCircle2,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { createShortCode, getPublicPlantUrl, slugify } from '@/lib/short-code';
@@ -112,6 +113,11 @@ export function DashboardClient({
   const [printLayout, setPrintLayout] = useState<'3x4' | '4x6' | '30x40' | 'thermal_60x40'>('3x4');
   const [printNote, setPrintNote] = useState('');
   const [requestingPrint, setRequestingPrint] = useState(false);
+  const [printRequestFeedback, setPrintRequestFeedback] = useState<{
+    type: 'success' | 'error';
+    title: string;
+    message: string;
+  } | null>(null);
   const [copiesPerPlant, setCopiesPerPlant] = useState<number>(6);
   const [qrPlant, setQrPlant] = useState<Plant | null>(null);
   const [stockPricePlant, setStockPricePlant] = useState<Plant | null>(null);
@@ -694,9 +700,21 @@ export function DashboardClient({
       if (error) throw new Error(error.message);
       setPrintNote('');
       setShowPrintModal(false);
-      alert('Solicitud de impresión enviada a GreenCode Manager.');
+      setPrintRequestFeedback({
+        type: 'success',
+        title: 'Solicitud enviada',
+        message:
+          'Tu pedido de impresión fue enviado a GreenCode Manager. Te avisaremos cuando esté listo.',
+      });
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'No se pudo enviar la solicitud');
+      setPrintRequestFeedback({
+        type: 'error',
+        title: 'No se pudo enviar',
+        message:
+          err instanceof Error
+            ? err.message
+            : 'No se pudo enviar la solicitud de impresión.',
+      });
     } finally {
       setRequestingPrint(false);
     }
@@ -1078,7 +1096,7 @@ export function DashboardClient({
       {/* Modal Opciones de Impresión PDF */}
       {showPrintModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-6 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-bold text-neutral-900">
                 {reprintTarget ? 'Reimprimir Etiqueta PDF' : 'Imprimir Etiquetas PDF'}
@@ -1217,7 +1235,7 @@ export function DashboardClient({
                       </div>
                       {printMode === 'copies' && (
                         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                          {[4, 6, 12, 24].map((n) => (
+                          {[4, 6, 12, 24, 36].map((n) => (
                             <button
                               key={n}
                               type="button"
@@ -1239,7 +1257,7 @@ export function DashboardClient({
                             onChange={(e) =>
                               setCopiesPerPlant(Math.max(1, Number(e.target.value) || 1))
                             }
-                            className="w-16 rounded-lg border border-neutral-200 px-2 py-1 text-xs"
+                            className="w-24 rounded-lg border border-neutral-200 px-2.5 py-1 text-center text-sm font-semibold text-neutral-900 outline-none focus:border-[#2E7D32]"
                           />
                         </div>
                       )}
@@ -1340,6 +1358,46 @@ export function DashboardClient({
                 {printingPdf ? 'Generando...' : 'Descargar PDF'}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Confirmación Solicitud a Manager */}
+      {printRequestFeedback && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+          onClick={() => setPrintRequestFeedback(null)}
+        >
+          <div
+            className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              className={`mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl ${
+                printRequestFeedback.type === 'success'
+                  ? 'bg-[#E8F5E9] text-[#2E7D32]'
+                  : 'bg-red-50 text-red-600'
+              }`}
+            >
+              {printRequestFeedback.type === 'success' ? (
+                <CheckCircle2 className="h-6 w-6" />
+              ) : (
+                <X className="h-6 w-6" />
+              )}
+            </div>
+            <h3 className="text-base font-bold text-neutral-900">
+              {printRequestFeedback.title}
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-neutral-600">
+              {printRequestFeedback.message}
+            </p>
+            <button
+              type="button"
+              onClick={() => setPrintRequestFeedback(null)}
+              className="mt-5 w-full rounded-xl bg-[#2E7D32] py-2.5 text-sm font-semibold text-white hover:bg-[#256628]"
+            >
+              Aceptar
+            </button>
           </div>
         </div>
       )}
