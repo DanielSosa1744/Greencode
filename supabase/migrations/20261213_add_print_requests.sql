@@ -147,8 +147,7 @@ as $function$
 declare
   v_req record;
   v_nursery record;
-  v_plants jsonb;
-  v_plant_list record[];
+  v_plant_count int;
   v_per_page int;
   v_total_slots int;
   v_idx int;
@@ -179,13 +178,13 @@ begin
     raise exception 'Nursery not found';
   end if;
 
-  select array_agg(row(p.id, p.short_code, p.name, p.scientific_name) order by p.name)
-  into v_plant_list
+  select count(*)
+  into v_plant_count
   from public.plants p
   where p.nursery_id = v_req.nursery_id
     and p.id = any(v_req.plant_ids);
 
-  if v_plant_list is null or array_length(v_plant_list, 1) is null then
+  if v_plant_count is null or v_plant_count = 0 then
     raise exception 'No plants found for this nursery';
   end if;
 
@@ -197,7 +196,7 @@ begin
   end;
 
   if v_req.mode = 'fill_page' then
-    v_total_slots := ceil(array_length(v_plant_list, 1)::numeric / v_per_page) * v_per_page;
+    v_total_slots := ceil(v_plant_count::numeric / v_per_page) * v_per_page;
     for v_idx in 0..(v_total_slots - 1) loop
       select id, short_code, name, scientific_name
       into v_plant_row
@@ -205,7 +204,7 @@ begin
       where p.nursery_id = v_req.nursery_id
         and p.id = any(v_req.plant_ids)
       order by p.name
-      offset (v_idx % array_length(v_plant_list, 1)) limit 1;
+      offset (v_idx % v_plant_count) limit 1;
 
       v_token := null;
       if v_nursery.proper_names_enabled then
