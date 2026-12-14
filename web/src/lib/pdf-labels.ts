@@ -144,12 +144,12 @@ export async function generateLabelsPdf(
           borderDashArray: [3, 2],
         });
 
-        const brandSize = 5.5;
+        const brandSize = 6;
         const brandText = nurseryName.toUpperCase().slice(0, 14);
         const brandWidth = fontBold.widthOfTextAtSize(brandText, brandSize);
         page.drawText(brandText, {
           x: x + (cardW - brandWidth) / 2,
-          y: y + cardH - 11,
+          y: y + cardH - 10,
           size: brandSize,
           font: fontBold,
           color: green,
@@ -157,47 +157,23 @@ export async function generateLabelsPdf(
 
         const cacheKey = plant.qr_token ? `${plant.id}:${plant.qr_token}` : plant.id;
         const qrImage = qrImageCache.get(cacheKey)!;
-        const qrSize = 54;
+        const qrSize = 78;
         page.drawImage(qrImage, {
           x: x + (cardW - qrSize) / 2,
-          y: y + cardH - 14 - qrSize - 2,
+          y: y + (cardH - qrSize) / 2,
           width: qrSize,
           height: qrSize,
         });
 
-        const titleSize = 6.5;
+        const titleSize = 7;
         const title = plant.name.slice(0, 15);
         const titleWidth = fontBold.widthOfTextAtSize(title, titleSize);
         page.drawText(title, {
           x: x + (cardW - titleWidth) / 2,
-          y: y + 23,
+          y: y + 6,
           size: titleSize,
           font: fontBold,
           color: dark,
-        });
-
-        const sciSize = 5;
-        const sci = plant.scientific_name.slice(0, 19);
-        const sciWidth = fontItalic.widthOfTextAtSize(sci, sciSize);
-        page.drawText(sci, {
-          x: x + (cardW - sciWidth) / 2,
-          y: y + 15,
-          size: sciSize,
-          font: fontItalic,
-          color: muted,
-        });
-
-        const ctaSize = 4.8;
-        const cta = plant.qr_token
-          ? 'Escaneá y conocé su nombre'
-          : 'Escanee para ver cuidados';
-        const ctaWidth = fontRegular.widthOfTextAtSize(cta, ctaSize);
-        page.drawText(cta, {
-          x: x + (cardW - ctaWidth) / 2,
-          y: y + 6,
-          size: ctaSize,
-          font: fontRegular,
-          color: green,
         });
       }
     }
