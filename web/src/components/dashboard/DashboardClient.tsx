@@ -1787,12 +1787,11 @@ export function DashboardClient({
                     return (
                       <div
                         key={slot.key}
+                        data-photo-slot-idx={idx}
                         draggable
                         onDragStart={(e) => {
-                          if (
-                            e.target instanceof HTMLElement &&
-                            e.target.closest('input, button, label')
-                          ) {
+                          const targetEl = e.target as HTMLElement | null;
+                          if (targetEl?.closest('input, button, label')) {
                             e.preventDefault();
                             return;
                           }
@@ -1801,14 +1800,27 @@ export function DashboardClient({
                           setDragPhotoIdx(idx);
                           setDragOverPhotoIdx(idx);
                         }}
+                        onDragEnter={(e) => {
+                          e.preventDefault();
+                          if (dragOverPhotoIdx !== idx) setDragOverPhotoIdx(idx);
+                        }}
                         onDragOver={(e) => {
                           e.preventDefault();
+                          e.dataTransfer.dropEffect = 'move';
                           if (dragOverPhotoIdx !== idx) setDragOverPhotoIdx(idx);
                         }}
                         onDrop={(e) => {
                           e.preventDefault();
-                          if (dragPhotoIdx !== null) {
-                            movePhotoSlot(dragPhotoIdx, idx);
+                          const rawIdx = e.dataTransfer.getData('text/plain');
+                          const parsedIdx = rawIdx !== '' ? Number(rawIdx) : NaN;
+                          const fromIdx =
+                            dragPhotoIdx !== null
+                              ? dragPhotoIdx
+                              : !Number.isNaN(parsedIdx)
+                                ? parsedIdx
+                                : null;
+                          if (fromIdx !== null) {
+                            movePhotoSlot(fromIdx, idx);
                           }
                           setDragPhotoIdx(null);
                           setDragOverPhotoIdx(null);
@@ -1820,12 +1832,47 @@ export function DashboardClient({
                         className={`flex flex-wrap items-center gap-2 rounded-xl border p-2 transition ${
                           isDragTarget
                             ? 'border-emerald-500 bg-emerald-50/70'
-                            : 'border-neutral-200 bg-neutral-50/60'
+                            : dragPhotoIdx === idx
+                              ? 'border-emerald-300 bg-emerald-50/40 opacity-75'
+                              : 'border-neutral-200 bg-neutral-50/60'
                         }`}
                       >
                         <span
-                          className="cursor-grab text-neutral-400 hover:text-neutral-600 active:cursor-grabbing"
+                          data-drag-handle
+                          onTouchStart={() => {
+                            setDragPhotoIdx(idx);
+                            setDragOverPhotoIdx(idx);
+                          }}
+                          onTouchMove={(e) => {
+                            const touch = e.touches[0];
+                            if (!touch) return;
+                            const el = document.elementFromPoint(
+                              touch.clientX,
+                              touch.clientY
+                            );
+                            const row = el?.closest('[data-photo-slot-idx]');
+                            const overAttr = row?.getAttribute('data-photo-slot-idx');
+                            if (overAttr !== null && overAttr !== undefined) {
+                              const overIdx = Number(overAttr);
+                              if (!Number.isNaN(overIdx) && overIdx !== dragOverPhotoIdx) {
+                                setDragOverPhotoIdx(overIdx);
+                              }
+                            }
+                          }}
+                          onTouchEnd={() => {
+                            if (
+                              dragPhotoIdx !== null &&
+                              dragOverPhotoIdx !== null &&
+                              dragPhotoIdx !== dragOverPhotoIdx
+                            ) {
+                              movePhotoSlot(dragPhotoIdx, dragOverPhotoIdx);
+                            }
+                            setDragPhotoIdx(null);
+                            setDragOverPhotoIdx(null);
+                          }}
+                          className="cursor-grab touch-none rounded p-1 text-neutral-400 hover:text-neutral-600 active:cursor-grabbing"
                           title="Arrastrar para reordenar"
+                          aria-label={`Arrastrar ${slot.label} para reordenar`}
                         >
                           <GripVertical className="h-4 w-4" />
                         </span>
@@ -1836,7 +1883,8 @@ export function DashboardClient({
                             <img
                               src={url}
                               alt={`${slot.label}`}
-                              className="h-full w-full object-cover"
+                              draggable={false}
+                              className="h-full w-full select-none object-cover"
                             />
                           ) : (
                             <div className="flex h-full w-full items-center justify-center text-[10px] font-bold text-neutral-400">
