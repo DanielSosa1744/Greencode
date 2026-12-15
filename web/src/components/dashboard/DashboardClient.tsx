@@ -25,6 +25,7 @@ import {
   Star,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { matchesPlantQuery } from '@/lib/plant-aliases';
 import { createShortCode, getPublicPlantUrl, slugify } from '@/lib/short-code';
 import {
   buildSupportRenewWhatsAppUrl,
@@ -56,6 +57,7 @@ interface DashboardClientProps {
 const EMPTY_FORM = {
   name: '',
   scientific_name: '',
+  common_names: '',
   category: 'Interior' as PlantCategory,
   difficulty: 'Fácil' as PlantDifficulty,
   light: 'Luz indirecta brillante',
@@ -167,11 +169,12 @@ export function DashboardClient({
 
   const filtered = plants.filter((p) => {
     const matchCat = category === 'Todas' || p.category === category;
-    const q = query.trim().toLowerCase();
-    const matchText =
-      !q ||
-      p.name.toLowerCase().includes(q) ||
-      p.scientific_name.toLowerCase().includes(q);
+    const matchText = matchesPlantQuery(query, [
+      p.name,
+      p.scientific_name,
+      p.common_names,
+      p.description,
+    ]);
     return matchCat && matchText;
   });
 
@@ -225,6 +228,7 @@ export function DashboardClient({
     setForm({
       name: p.name,
       scientific_name: p.scientific_name,
+      common_names: p.common_names || '',
       category: p.category,
       difficulty: p.difficulty,
       light: p.light,
@@ -344,6 +348,7 @@ export function DashboardClient({
           .update({
             name: form.name.trim(),
             scientific_name: form.scientific_name.trim(),
+            common_names: form.common_names.trim() || null,
             category: form.category,
             difficulty: form.difficulty,
             light: form.light.trim(),
@@ -380,6 +385,7 @@ export function DashboardClient({
             slug,
             name: form.name.trim(),
             scientific_name: form.scientific_name.trim(),
+            common_names: form.common_names.trim() || null,
             category: form.category,
             difficulty: form.difficulty,
             light: form.light.trim(),
@@ -571,6 +577,7 @@ export function DashboardClient({
           slug: `${slugify(spec.name) || 'planta'}-${short_code}`,
           name: spec.name,
           scientific_name: spec.scientific_name,
+          common_names: spec.common_names || null,
           category: spec.category,
           difficulty: spec.difficulty,
           light: spec.light,
@@ -648,6 +655,7 @@ export function DashboardClient({
           slug,
           name: spec.name,
           scientific_name: spec.scientific_name,
+          common_names: spec.common_names || null,
           category: spec.category,
           difficulty: spec.difficulty,
           light: spec.light,
@@ -1528,19 +1536,14 @@ export function DashboardClient({
 
             <div className="flex-1 space-y-2 overflow-y-auto pr-1">
               {(() => {
-                const normalize = (val: string) =>
-                  val
-                    .toLowerCase()
-                    .normalize('NFD')
-                    .replace(/[\u0300-\u036f]/g, '');
-                const cq = normalize(catalogQuery.trim());
                 const matches = masterSpecies.filter((s) => {
                   const okCat = catalogCategory === 'Todas' || s.category === catalogCategory;
-                  const okTxt =
-                    !cq ||
-                    normalize(s.name).includes(cq) ||
-                    normalize(s.scientific_name).includes(cq) ||
-                    normalize(s.description || '').includes(cq);
+                  const okTxt = matchesPlantQuery(catalogQuery, [
+                    s.name,
+                    s.scientific_name,
+                    s.common_names,
+                    s.description,
+                  ]);
                   return okCat && okTxt;
                 });
 
@@ -1598,6 +1601,11 @@ export function DashboardClient({
                               <div className="truncate text-xs italic text-neutral-500">
                                 {spec.scientific_name} · {spec.category}
                               </div>
+                              {spec.common_names && (
+                                <div className="truncate text-[11px] text-neutral-500">
+                                  También: {spec.common_names}
+                                </div>
+                              )}
                             </div>
                           </label>
                           <button
@@ -1703,6 +1711,20 @@ export function DashboardClient({
                     className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold">
+                  Otros nombres comunes / coloquiales
+                </label>
+                <input
+                  value={form.common_names}
+                  onChange={(e) =>
+                    setForm({ ...form, common_names: e.target.value })
+                  }
+                  placeholder="Ej: Nopal, Tuna, Chumbera (separados por coma)"
+                  className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm"
+                />
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">

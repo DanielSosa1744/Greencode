@@ -77,6 +77,7 @@ export interface MasterSpecies {
   id: string;
   name: string;
   scientific_name: string;
+  common_names?: string | null;
   category: PlantCategory;
   difficulty: PlantDifficulty;
   light: string;
@@ -97,6 +98,7 @@ export interface Plant {
   slug: string;
   name: string;
   scientific_name: string;
+  common_names?: string | null;
   category: PlantCategory;
   difficulty: PlantDifficulty;
   light: string;

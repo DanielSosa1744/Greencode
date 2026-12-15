@@ -80,6 +80,7 @@ async function DashboardContent({
             slug: `${slugify(spec.name) || 'planta'}-${short_code}`,
             name: spec.name,
             scientific_name: spec.scientific_name,
+            common_names: spec.common_names || null,
             category: spec.category,
             difficulty: spec.difficulty,
             light: spec.light,

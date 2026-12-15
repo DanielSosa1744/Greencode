@@ -430,6 +430,12 @@ export function PublicPlantSheet({
                 ({plant.scientific_name})
               </span>
             </h1>
+            {plant.common_names && (
+              <p className="mt-1 text-xs text-neutral-500 sm:text-sm">
+                También conocida como:{' '}
+                <span className="font-medium text-neutral-700">{plant.common_names}</span>
+              </p>
+            )}
             {properName && (
               <div className="mt-2.5">
                 <div className="inline-flex items-start gap-1.5">
