@@ -883,7 +883,7 @@ export function DashboardClient({
 
         {/* Toolbar */}
         <div className="mb-4 flex flex-col gap-2.5 rounded-2xl border border-neutral-200 bg-white p-2.5 shadow-sm sm:mb-5 sm:gap-3 sm:p-3.5">
-          <div className="flex items-stretch gap-1.5 overflow-x-auto pb-0.5 sm:gap-2">
+          <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6 lg:flex lg:items-stretch lg:gap-1.5">
             {categories.map((c) => {
               const Icon = categoryIcons[c] || Leaf;
               const count = categoryCounts[c] ?? 0;
@@ -892,15 +892,14 @@ export function DashboardClient({
                 <button
                   key={c}
                   onClick={() => setCategory(c)}
-                  className={`flex shrink-0 grow flex-col items-center justify-center gap-1 rounded-xl border px-2.5 py-2 text-center transition sm:px-3 sm:py-2.5 ${
+                  className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1.5 py-2 text-center transition lg:flex-1 lg:px-1.5 lg:py-2 ${
                     isActive
                       ? 'border-[#2E7D32] bg-[#2E7D32] text-white shadow-sm'
                       : 'border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-900'
                   }`}
                 >
-                  <Icon className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" strokeWidth={1.75} />
-                  <span className="flex items-center justify-center gap-1 text-[11px] font-semibold leading-tight">
-                    <span className="whitespace-nowrap">{c}</span>
+                  <span className="flex items-center justify-center gap-1">
+                    <Icon className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" strokeWidth={1.75} />
                     <span
                       className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums ${
                         isActive
@@ -911,6 +910,9 @@ export function DashboardClient({
                       {count}
                     </span>
                   </span>
+                  <span className="line-clamp-2 w-full text-[10px] font-semibold leading-tight sm:text-[11px]">
+                    {c}
+                  </span>
                 </button>
               );
             })}
@@ -918,10 +920,10 @@ export function DashboardClient({
             {filtered.length > 0 && (
               <button
                 onClick={toggleSelectAll}
-                className="flex shrink-0 flex-col items-center justify-center gap-1 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-center text-[11px] font-semibold leading-tight text-neutral-700 transition hover:bg-neutral-50 sm:min-w-[76px] sm:px-3.5 sm:py-2.5"
+                className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-neutral-200 bg-white px-1.5 py-2 text-center text-[10px] font-semibold leading-tight text-neutral-700 transition hover:bg-neutral-50 sm:text-[11px] lg:flex-1 lg:px-1.5 lg:py-2"
               >
-                <CheckSquare className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" strokeWidth={1.75} />
-                <span className="whitespace-nowrap">
+                <CheckSquare className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" strokeWidth={1.75} />
+                <span>
                   {selectedIds.length === filtered.length ? 'Ninguna' : 'Todas'}
                 </span>
               </button>
@@ -930,12 +932,15 @@ export function DashboardClient({
             {selectedIds.length > 0 && (
               <button
                 onClick={() => setShowPrintModal(true)}
-                className="flex shrink-0 flex-col items-center justify-center gap-1 rounded-xl bg-neutral-900 px-3 py-2 text-center text-[11px] font-semibold leading-tight text-white transition hover:bg-neutral-800 sm:px-3.5 sm:py-2.5"
+                className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-neutral-900 px-1.5 py-2 text-center text-[10px] font-semibold leading-tight text-white transition hover:bg-neutral-800 sm:text-[11px] lg:flex-1 lg:px-1.5 lg:py-2"
               >
-                <Printer className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" strokeWidth={1.75} />
-                <span className="whitespace-nowrap">
-                  PDF ({selectedIds.length})
+                <span className="flex items-center justify-center gap-1">
+                  <Printer className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" strokeWidth={1.75} />
+                  <span className="rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums">
+                    {selectedIds.length}
+                  </span>
                 </span>
+                <span>PDF</span>
               </button>
             )}
           </div>
