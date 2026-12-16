@@ -882,12 +882,8 @@ export function DashboardClient({
         )}
 
         {/* Toolbar */}
-        <div className="mb-4 flex flex-col gap-2.5 rounded-2xl border border-neutral-200 bg-white p-2.5 shadow-sm sm:mb-5 sm:gap-3 sm:p-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between xl:flex-nowrap">
-          <h1 className="hidden shrink-0 whitespace-nowrap text-lg font-bold tracking-tight text-neutral-900 sm:block lg:order-1 xl:text-xl">
-            Panel del Vivero
-          </h1>
-
-          <div className="order-2 flex flex-wrap items-center gap-1.5 sm:gap-2 lg:order-2">
+        <div className="mb-4 flex flex-col gap-2.5 rounded-2xl border border-neutral-200 bg-white p-2.5 shadow-sm sm:mb-5 sm:gap-3 sm:p-3.5">
+          <div className="flex items-stretch gap-1.5 overflow-x-auto pb-0.5 sm:gap-2">
             {categories.map((c) => {
               const Icon = categoryIcons[c] || Leaf;
               const count = categoryCounts[c] ?? 0;
@@ -896,22 +892,24 @@ export function DashboardClient({
                 <button
                   key={c}
                   onClick={() => setCategory(c)}
-                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition sm:gap-1.5 sm:rounded-xl sm:px-3 sm:py-1.5 sm:text-xs xl:text-sm ${
+                  className={`flex shrink-0 grow flex-col items-center justify-center gap-1 rounded-xl border px-2.5 py-2 text-center transition sm:px-3 sm:py-2.5 ${
                     isActive
                       ? 'border-[#2E7D32] bg-[#2E7D32] text-white shadow-sm'
                       : 'border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-900'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5 shrink-0 sm:h-5 sm:w-5" strokeWidth={1.75} />
-                  <span>{c}</span>
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums sm:text-[11px] ${
-                      isActive
-                        ? 'bg-white/20 text-white'
-                        : 'bg-neutral-200/80 text-neutral-600'
-                    }`}
-                  >
-                    {count}
+                  <Icon className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" strokeWidth={1.75} />
+                  <span className="flex items-center justify-center gap-1 text-[11px] font-semibold leading-tight">
+                    <span className="whitespace-nowrap">{c}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums ${
+                        isActive
+                          ? 'bg-white/20 text-white'
+                          : 'bg-neutral-200/80 text-neutral-600'
+                      }`}
+                    >
+                      {count}
+                    </span>
                   </span>
                 </button>
               );
@@ -920,32 +918,36 @@ export function DashboardClient({
             {filtered.length > 0 && (
               <button
                 onClick={toggleSelectAll}
-                className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-neutral-700 transition hover:bg-neutral-50 sm:gap-1.5 sm:rounded-xl sm:px-3 sm:py-1.5 sm:text-xs xl:text-sm"
+                className="flex shrink-0 flex-col items-center justify-center gap-1 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-center text-[11px] font-semibold leading-tight text-neutral-700 transition hover:bg-neutral-50 sm:min-w-[76px] sm:px-3.5 sm:py-2.5"
               >
-                <CheckSquare className="h-3.5 w-3.5 shrink-0 sm:h-5 sm:w-5" strokeWidth={1.75} />
-                {selectedIds.length === filtered.length ? 'Ninguna' : 'Todas'}
+                <CheckSquare className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" strokeWidth={1.75} />
+                <span className="whitespace-nowrap">
+                  {selectedIds.length === filtered.length ? 'Ninguna' : 'Todas'}
+                </span>
               </button>
             )}
 
             {selectedIds.length > 0 && (
               <button
                 onClick={() => setShowPrintModal(true)}
-                className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-neutral-800 sm:ml-0 sm:rounded-xl sm:px-3.5 sm:text-xs"
+                className="flex shrink-0 flex-col items-center justify-center gap-1 rounded-xl bg-neutral-900 px-3 py-2 text-center text-[11px] font-semibold leading-tight text-white transition hover:bg-neutral-800 sm:px-3.5 sm:py-2.5"
               >
-                <Printer className="h-3.5 w-3.5" />
-                Imprimir PDF ({selectedIds.length})
+                <Printer className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" strokeWidth={1.75} />
+                <span className="whitespace-nowrap">
+                  PDF ({selectedIds.length})
+                </span>
               </button>
             )}
           </div>
 
-          <div className="relative order-1 w-full lg:order-3 lg:w-56 xl:w-64">
+          <div className="relative w-full">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar por nombre, científico o coloquial..."
-              className="w-full rounded-xl border border-neutral-200 bg-neutral-50 py-2 pl-9 pr-3 text-sm outline-none focus:border-[#2E7D32] focus:bg-white"
+              className="w-full rounded-xl border border-neutral-200 bg-neutral-50 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#2E7D32] focus:bg-white"
             />
           </div>
         </div>

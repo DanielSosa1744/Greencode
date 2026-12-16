@@ -23,6 +23,27 @@ const STARTER_SPECIES_NAMES = [
   'Opuntia Microdasys (Orejas de Conejo)',
 ];
 
+const MASTER_SPECIES_PAGE_SIZE = 1000;
+
+async function fetchAllMasterSpecies(
+  supabase: Awaited<ReturnType<typeof createClient>>
+): Promise<MasterSpecies[]> {
+  const all: MasterSpecies[] = [];
+  for (let from = 0; ; from += MASTER_SPECIES_PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from('master_species')
+      .select('*')
+      .order('name')
+      .order('id')
+      .range(from, from + MASTER_SPECIES_PAGE_SIZE - 1);
+
+    if (error || !data || data.length === 0) break;
+    all.push(...(data as MasterSpecies[]));
+    if (data.length < MASTER_SPECIES_PAGE_SIZE) break;
+  }
+  return all;
+}
+
 function buildDefaultNurserySlug() {
   return `mi-vivero-${crypto.randomUUID().slice(0, 6)}`;
 }
@@ -104,14 +125,14 @@ async function DashboardContent({
     redirect('/login');
   }
 
-  const [{ data: plants }, { data: masterSpecies }, { data: instances }, { data: isAdmin }] =
+  const [{ data: plants }, masterSpecies, { data: instances }, { data: isAdmin }] =
     await Promise.all([
       supabase
         .from('plants')
         .select('*')
         .eq('nursery_id', nursery.id)
         .order('created_at', { ascending: false }),
-      supabase.from('master_species').select('*').order('name'),
+      fetchAllMasterSpecies(supabase),
       supabase
         .from('plant_instances')
         .select('id, nursery_id, plant_id, qr_token, assigned_name_id, display_name, name_prefix, name_story, status, created_at, activated_at, plant_names(name)')
