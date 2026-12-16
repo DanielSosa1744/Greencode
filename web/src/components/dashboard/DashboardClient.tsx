@@ -23,6 +23,10 @@ import {
   ArrowDown,
   GripVertical,
   Star,
+  Trees,
+  Apple,
+  Compass,
+  Waves,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { matchesPlantQuery } from '@/lib/plant-aliases';
@@ -156,7 +160,18 @@ export function DashboardClient({
 
   const [form, setForm] = useState(EMPTY_FORM);
 
-  const categories = ['Todas', 'Interior', 'Exterior', 'Suculentas', 'Aromáticas', 'Cactus'];
+  const categories = [
+    'Todas',
+    'Interior',
+    'Cactus',
+    'Suculentas',
+    'Árboles y Arbustos',
+    'Frutales',
+    'Aromáticas',
+    'Nativas Argentinas',
+    'Trepadoras y Cubresuelos',
+    'Acuáticas',
+  ];
 
   const categoryIcons: Record<string, typeof LayoutGrid> = {
     Todas: LayoutGrid,
@@ -165,6 +180,11 @@ export function DashboardClient({
     Suculentas: Sprout,
     Aromáticas: Flower2,
     Cactus: Leaf,
+    'Árboles y Arbustos': Trees,
+    Frutales: Apple,
+    'Nativas Argentinas': Compass,
+    'Trepadoras y Cubresuelos': Sun,
+    Acuáticas: Waves,
   };
 
   const filtered = plants.filter((p) => {
@@ -1743,10 +1763,15 @@ export function DashboardClient({
                     className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm"
                   >
                     <option value="Interior">Interior</option>
-                    <option value="Exterior">Exterior</option>
-                    <option value="Suculentas">Suculentas</option>
-                    <option value="Aromáticas">Aromáticas</option>
                     <option value="Cactus">Cactus</option>
+                    <option value="Suculentas">Suculentas</option>
+                    <option value="Árboles y Arbustos">Árboles y Arbustos</option>
+                    <option value="Frutales">Frutales</option>
+                    <option value="Aromáticas">Aromáticas</option>
+                    <option value="Nativas Argentinas">Nativas Argentinas</option>
+                    <option value="Trepadoras y Cubresuelos">Trepadoras y Cubresuelos</option>
+                    <option value="Acuáticas">Acuáticas</option>
+                    <option value="Exterior">Exterior (General)</option>
                   </select>
                 </div>
                 <div>

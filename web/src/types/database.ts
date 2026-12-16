@@ -3,7 +3,12 @@ export type PlantCategory =
   | 'Exterior'
   | 'Suculentas'
   | 'Aromáticas'
-  | 'Cactus';
+  | 'Cactus'
+  | 'Árboles y Arbustos'
+  | 'Frutales'
+  | 'Nativas Argentinas'
+  | 'Trepadoras y Cubresuelos'
+  | 'Acuáticas';
 
 export type PlantDifficulty = 'Fácil' | 'Intermedia' | 'Avanzada';
 
