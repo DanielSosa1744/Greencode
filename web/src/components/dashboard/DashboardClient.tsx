@@ -187,6 +187,14 @@ export function DashboardClient({
     Acuáticas: Waves,
   };
 
+  const categoryCounts = categories.reduce<Record<string, number>>((acc, c) => {
+    acc[c] =
+      c === 'Todas'
+        ? plants.length
+        : plants.filter((p) => p.category === c).length;
+    return acc;
+  }, {});
+
   const filtered = plants.filter((p) => {
     const matchCat = category === 'Todas' || p.category === category;
     const matchText = matchesPlantQuery(query, [
@@ -882,18 +890,29 @@ export function DashboardClient({
           <div className="order-2 flex flex-wrap items-center gap-1.5 sm:gap-2 lg:order-2">
             {categories.map((c) => {
               const Icon = categoryIcons[c] || Leaf;
+              const count = categoryCounts[c] ?? 0;
+              const isActive = category === c;
               return (
                 <button
                   key={c}
                   onClick={() => setCategory(c)}
                   className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition sm:gap-1.5 sm:rounded-xl sm:px-3 sm:py-1.5 sm:text-xs xl:text-sm ${
-                    category === c
+                    isActive
                       ? 'border-[#2E7D32] bg-[#2E7D32] text-white shadow-sm'
                       : 'border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-900'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0 sm:h-5 sm:w-5" strokeWidth={1.75} />
-                  {c}
+                  <span>{c}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums sm:text-[11px] ${
+                      isActive
+                        ? 'bg-white/20 text-white'
+                        : 'bg-neutral-200/80 text-neutral-600'
+                    }`}
+                  >
+                    {count}
+                  </span>
                 </button>
               );
             })}
@@ -1509,7 +1528,7 @@ export function DashboardClient({
       {/* Modal Importar Catálogo */}
       {showCatalogModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-          <div className="flex max-h-[85vh] w-full max-w-xl flex-col rounded-3xl bg-white p-6 shadow-xl">
+          <div className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-3xl bg-white p-6 shadow-xl">
             <div className="mb-3 flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold">Importar desde Catálogo</h2>
@@ -1611,7 +1630,7 @@ export function DashboardClient({
                                 src={spec.default_image_url}
                                 alt={spec.name}
                                 loading="lazy"
-                                className="h-10 w-10 shrink-0 rounded-lg object-cover"
+                                className="h-16 w-16 shrink-0 rounded-xl bg-[#E8F5E9] object-cover shadow-sm sm:h-20 sm:w-20"
                               />
                             )}
                             <div className="min-w-0">
