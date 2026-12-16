@@ -905,7 +905,7 @@ export function DashboardClient({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar por nombre..."
+              placeholder="Buscar por nombre, científico o coloquial..."
               className="w-full rounded-xl border border-neutral-200 bg-neutral-50 py-2 pl-9 pr-3 text-sm outline-none focus:border-[#2E7D32] focus:bg-white"
             />
           </div>

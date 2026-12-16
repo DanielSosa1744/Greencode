@@ -71,6 +71,11 @@ export function matchesPlantQuery(
 
   if (haystack.includes(q)) return true;
 
+  const tokens = q.split(/\s+/).filter(Boolean);
+  if (tokens.length > 1 && tokens.every((t) => haystack.includes(t))) {
+    return true;
+  }
+
   for (const [alias, targets] of Object.entries(COLLOQUIAL_SYNONYMS)) {
     if ((q.length >= 3 && alias.includes(q)) || q.includes(alias)) {
       if (targets.some((t) => haystack.includes(t))) {
